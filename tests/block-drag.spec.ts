@@ -126,6 +126,16 @@ async function selectBlocks(page: Page, firstBlock: number, lastBlock: number) {
   await expect.poll(() => selectionRange(page)).toEqual(range);
 }
 
+const editorFocused = (page: Page) =>
+  page.evaluate(() => {
+    const win = window as DebugWindow;
+    const host = document.querySelector("angular-tiptap-editor");
+    const editor = win.ng!.getComponent(host!).getEditor()! as unknown as {
+      view: { hasFocus: () => boolean };
+    };
+    return editor.view.hasFocus();
+  });
+
 const dragState = (page: Page) =>
   page.evaluate(() => {
     const win = window as DebugWindow;
@@ -211,6 +221,34 @@ test.describe("Block drag handle", () => {
 
     await enableBlockControls(page);
     await setContent(page, BLOCKS, ["one", "two", "three", "four", "five"]);
+  });
+
+  test("deletes the block selected by a click on its handle with Backspace", async ({ page }) => {
+    const box = await handleBesides(page, block(page, "two"));
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+    await expect.poll(() => editorFocused(page)).toBe(true);
+    await page.keyboard.press("Backspace");
+
+    await expect.poll(() => topLevelBlocks(page)).toEqual(["one", "three", "four", "five"]);
+  });
+
+  test("deletes an image selected by a click on its handle with Delete", async ({ page }) => {
+    const pixel = "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=";
+    await setContent(page, `<p>one</p><img src="${pixel}" width="120" height="60"><p>last</p>`, [
+      "one",
+      "last",
+    ]);
+    await expect.poll(() => topLevelTypes(page)).toContain("resizableImage");
+
+    const box = await handleBesides(page, page.locator(".ProseMirror > *").nth(1));
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+    await expect.poll(() => editorFocused(page)).toBe(true);
+    await page.keyboard.press("Delete");
+
+    await expect.poll(() => topLevelTypes(page)).not.toContain("resizableImage");
+    await expect.poll(() => topLevelBlocks(page)).toEqual(["one", "last"]);
   });
 
   test("moves a single block to a top-level boundary", async ({ page }) => {

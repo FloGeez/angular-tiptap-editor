@@ -1,0 +1,1 @@
+**Deleting a Block Selected by Its Drag Handle**: A click on the drag handle selected the block but left the focus on the handle, so Backspace and Delete did nothing. The click now gives the focus back to the editor, and those keys delete the selected block.

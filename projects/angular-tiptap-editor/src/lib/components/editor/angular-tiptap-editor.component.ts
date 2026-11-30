@@ -126,6 +126,7 @@ import { concat, defer, Observable, of, tap } from "rxjs";
 import {
   AteImageUploadHandler,
   AteImageSrcResolver,
+  AteImageSizesConfig,
   AteImageUploadOptions,
   AteImageUploadResult,
   AteImageRejection,
@@ -253,6 +254,7 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
           [editor]="editor()!"
           [config]="finalImageBubbleMenuConfig()"
           [imageUpload]="finalImageUploadConfig()"
+          [sizes]="finalImageSizesConfig()"
           [style.display]="editorFullyInitialized() ? 'block' : 'none'"></ate-image-bubble-menu>
       }
 
@@ -1352,6 +1354,8 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
     transform: transformBooleanInput,
   });
   imageBubbleMenu = input<Partial<AteImageBubbleMenuConfig> | undefined>(undefined);
+  /** Widths of the Small, Medium and Large buttons of the image bubble menu, in px or as a percentage */
+  imageSizes = input<AteImageSizesConfig | undefined>(undefined);
 
   // Configuration de la toolbar
   toolbar = input<Partial<AteToolbarConfig> | undefined>(undefined);
@@ -1584,6 +1588,11 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   readonly finalShowImageBubbleMenu = computed(
     () => this.showImageBubbleMenu() ?? this.effectiveConfig().showImageBubbleMenu ?? true
   );
+
+  readonly finalImageSizesConfig = computed<AteImageSizesConfig>(() => ({
+    ...this.effectiveConfig().imageSizes,
+    ...this.imageSizes(),
+  }));
 
   readonly finalImageBubbleMenuConfig = computed(() => {
     const fromInput = this.imageBubbleMenu();

@@ -9,7 +9,7 @@ import {
 } from "../../../models/ate-bubble-menu.model";
 import { ATE_DEFAULT_IMAGE_BUBBLE_MENU_CONFIG } from "../../../config/ate-editor.config";
 import { AteBaseBubbleMenu } from "../base/ate-base-bubble-menu";
-import { AteImageUploadOptions } from "../../../models/ate-image.model";
+import { AteImageSizesConfig, AteImageUploadOptions } from "../../../models/ate-image.model";
 
 @Component({
   selector: "ate-image-bubble-menu",
@@ -110,6 +110,8 @@ export class AteImageBubbleMenuComponent extends AteBaseBubbleMenu {
 
   imageUpload = input<AteImageUploadOptions>({});
 
+  sizes = input<AteImageSizesConfig>({});
+
   imageBubbleMenuConfig = computed(() => {
     const c = this.config();
     const result: Record<string, boolean> = {};
@@ -197,15 +199,33 @@ export class AteImageBubbleMenuComponent extends AteBaseBubbleMenu {
       case "downloadImage":
         this.editorCommands.downloadImage(editor);
         break;
-      case "resizeSmall":
-        this.imageService.resizeImageToSmall(editor);
+      case "resizeSmall": {
+        const size = this.sizes().small;
+        if (size === undefined) {
+          this.imageService.resizeImageToSmall(editor);
+        } else {
+          this.imageService.resizeImageToSize(editor, size);
+        }
         break;
-      case "resizeMedium":
-        this.imageService.resizeImageToMedium(editor);
+      }
+      case "resizeMedium": {
+        const size = this.sizes().medium;
+        if (size === undefined) {
+          this.imageService.resizeImageToMedium(editor);
+        } else {
+          this.imageService.resizeImageToSize(editor, size);
+        }
         break;
-      case "resizeLarge":
-        this.imageService.resizeImageToLarge(editor);
+      }
+      case "resizeLarge": {
+        const size = this.sizes().large;
+        if (size === undefined) {
+          this.imageService.resizeImageToLarge(editor);
+        } else {
+          this.imageService.resizeImageToSize(editor, size);
+        }
         break;
+      }
       case "resizeOriginal":
         this.imageService.resizeImageToOriginal(editor);
         break;

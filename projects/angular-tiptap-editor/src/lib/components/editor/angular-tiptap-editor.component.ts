@@ -1445,6 +1445,7 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   private _characterCount = signal<number>(0);
   private _wordCount = signal<number>(0);
   private _isDragOver = signal<boolean>(false);
+  private draggingFromEditor = false;
   private _editorFullyInitialized = signal<boolean>(false);
   /** Technical config the current editor was created with, see `technicalConfig()` */
   private editorTechnicalConfig: unknown[] | null = null;
@@ -2414,6 +2415,11 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   }
 
   onDragOver(event: DragEvent) {
+    // Content dragged from this editor is moved by ProseMirror, never uploaded.
+    this.draggingFromEditor = !!this.editor()?.view.dragging;
+    if (this.draggingFromEditor) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     this._isDragOver.set(true);
@@ -2421,10 +2427,18 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
 
   onDrop(event: DragEvent) {
     const editor = this.editor();
-    if (editor) {
-      this.editorCommandsService.handleImageDrop(editor, event, this.getImageUploadOptions());
-      this._isDragOver.set(false);
+    if (!editor) {
+      return;
     }
+    // ProseMirror clears view.dragging in its own drop handler, before the event bubbles up here.
+    const fromEditor = this.draggingFromEditor || !!editor.view.dragging;
+    this.draggingFromEditor = false;
+    this._isDragOver.set(false);
+    // Chromium also puts a dragged <img> in dataTransfer.files: uploading it would add a copy.
+    if (fromEditor) {
+      return;
+    }
+    this.editorCommandsService.handleImageDrop(editor, event, this.getImageUploadOptions());
   }
 
   private getImageUploadOptions(): AteImageUploadOptions {

@@ -218,6 +218,9 @@ export const SPANISH_TRANSLATIONS: AteTranslations = {
       "Con un filtro activo no se puede insertar ninguna columna: borra los filtros.",
     filteredCells:
       "Con un filtro activo no se pueden combinar ni dividir estas celdas: borra los filtros.",
+    moveRow: "Mover fila",
+    moveColumn: "Mover columna",
+    filteredMove: "Con un filtro activo no se pueden mover filas ni columnas: borra los filtros.",
   },
   imageUpload: {
     selectImage: "Seleccionar imagen",

@@ -196,6 +196,9 @@ export const PORTUGUESE_TRANSLATIONS: AteTranslations = {
     filteredInsertColumn: "Com filtro ativo nenhuma coluna pode ser inserida: limpe os filtros.",
     filteredCells:
       "Com filtro ativo estas células não podem ser mescladas nem divididas: limpe os filtros.",
+    moveRow: "Mover linha",
+    moveColumn: "Mover coluna",
+    filteredMove: "Com filtro ativo, linhas e colunas não podem ser movidas: limpe os filtros.",
   },
   imageUpload: {
     selectImage: "Selecionar imagem",

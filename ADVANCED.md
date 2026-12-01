@@ -370,6 +370,7 @@ Opt-in via `enableTableHandles: true` in `AteEditorConfig` or `[enableTableHandl
 - The table handle opens "Table": Header row and Header column, switches showing whether the table has them, and Delete table.
 - `+` between the handle of a row and the next one (or of a column and the next one) inserts a row (or a column) there.
 - Hovering a delete item paints the row, the column or the table about to go; hovering an insert item or `+` draws a line where the new row or column goes. These previews are an overlay: they never create a transaction, so the document, the history and collaboration never see them.
+- Dragging the row or column handle moves that row or column: the source fades, a ghost follows the pointer and a line shows the gap where it lands (the nearest one, never inside a merged cell). Releasing moves it as one undo step and keeps it selected; Escape cancels. A click without dragging still opens the menu. A row or column held by a merged cell does not drag, and while a filter is on nothing drags: the menu shows a disabled "Move row" or "Move column" with the reason. The move rebuilds the table node, so in a collaborative session it replaces the table for the other participants.
 - A cell range that is not a whole row or column shows Merge cells and Split cell, each enabled when the range allows it (`can().mergeCells()` / `can().splitCell()`: split only for a merged cell).
 - The table and cell bubble menus are not shown (`showTableMenu` and `showCellMenu` do not apply while the handles are on), but their keys still choose the actions: a `tableBubbleMenu` key set to `false` removes its item from the handle menus (`addRowBefore` Insert above, `addRowAfter` Insert below and the row `+`, `deleteRow` Delete row and Delete or Backspace on a whole selected row, `addColumnBefore` Insert left, `addColumnAfter` Insert right and the column `+`, `deleteColumn`, `toggleHeaderRow` Header row, `toggleHeaderColumn` Header column, `deleteTable`; with these last three all `false` the table handle is not shown), and `cellBubbleMenu: { mergeCells: false }` or `{ splitCell: false }` removes Merge cells or Split cell from the menus and the range bar.
 - A read-only editor shows no handle, `+`, menu or range bar.
@@ -388,6 +389,9 @@ Restyle them with these tokens:
 | `--ate-table-preview-remove-background`   | `--ate-error-color` at 12%    | Row, column or table about to be deleted     |
 | `--ate-table-preview-remove-border-color` | `var(--ate-error-color)`      | Its outline                                  |
 | `--ate-table-preview-insert-color`        | `var(--ate-primary)`          | Line where a row or column will be inserted  |
+| `--ate-table-drag-source-background`      | `--ate-surface` at 70%        | Row or column being dragged, left behind     |
+| `--ate-table-drag-ghost-background`       | `--ate-primary` at 15%        | The ghost that follows the pointer           |
+| `--ate-table-drag-ghost-shadow`           | `0 4px 12px` at 18%           | The shadow of the ghost                      |
 
 The selected row or column uses `--ate-table-cell-selected-background`, like any cell selection.
 

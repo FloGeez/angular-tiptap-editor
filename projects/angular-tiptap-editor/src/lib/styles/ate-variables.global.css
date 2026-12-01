@@ -133,6 +133,9 @@
   --ate-table-preview-remove-background: color-mix(in srgb, var(--ate-error-color), transparent 88%);
   --ate-table-preview-remove-border-color: var(--ate-error-color);
   --ate-table-preview-insert-color: var(--ate-primary);
+  --ate-table-drag-source-background: color-mix(in srgb, var(--ate-surface), transparent 30%);
+  --ate-table-drag-ghost-background: color-mix(in srgb, var(--ate-primary), transparent 85%);
+  --ate-table-drag-ghost-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 
   /* Floating UI & Tooltips */
   --ate-tooltip-bg: var(--ate-code-block-background, #0f172a);

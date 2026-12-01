@@ -220,6 +220,10 @@ export const ITALIAN_TRANSLATIONS: AteTranslations = {
       "Con un filtro attivo non si possono inserire colonne: cancella i filtri.",
     filteredCells:
       "Con un filtro attivo queste celle non possono essere unite né divise: cancella i filtri.",
+    moveRow: "Sposta riga",
+    moveColumn: "Sposta colonna",
+    filteredMove:
+      "Con un filtro attivo righe e colonne non possono essere spostate: cancella i filtri.",
   },
   imageUpload: {
     selectImage: "Seleziona immagine",

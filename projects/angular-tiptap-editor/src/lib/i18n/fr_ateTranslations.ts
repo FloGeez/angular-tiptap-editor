@@ -175,6 +175,10 @@ export const FRENCH_TRANSLATIONS: AteTranslations = {
       "Avec un filtre actif, aucune colonne ne peut être insérée : effacez les filtres.",
     filteredCells:
       "Avec un filtre actif, ces cellules ne peuvent être ni fusionnées ni divisées : effacez les filtres.",
+    moveRow: "Déplacer la ligne",
+    moveColumn: "Déplacer la colonne",
+    filteredMove:
+      "Avec un filtre actif, les lignes et les colonnes ne peuvent pas être déplacées : effacez les filtres.",
   },
   imageUpload: {
     selectImage: "Sélectionner une image",

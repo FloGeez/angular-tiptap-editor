@@ -186,6 +186,10 @@ export const GERMAN_TRANSLATIONS: AteTranslations = {
     filteredInsertColumn: "Bei aktivem Filter kann keine Spalte eingefügt werden: Filter löschen.",
     filteredCells:
       "Bei aktivem Filter können diese Zellen nicht verbunden oder geteilt werden: Filter löschen.",
+    moveRow: "Zeile verschieben",
+    moveColumn: "Spalte verschieben",
+    filteredMove:
+      "Bei aktivem Filter können Zeilen und Spalten nicht verschoben werden: Filter löschen.",
   },
 
   imageUpload: {

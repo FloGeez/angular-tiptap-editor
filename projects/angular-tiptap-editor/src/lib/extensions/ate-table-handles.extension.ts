@@ -10,6 +10,8 @@ import {
   cellAround,
   columnIsHeader,
   mergeCells,
+  moveTableColumn,
+  moveTableRow,
   removeColumn,
   removeRow,
   rowIsHeader,
@@ -25,6 +27,7 @@ import {
   rowsShownBySelection,
   selectionTouchesHiddenRows,
   tableAt,
+  tableHasFilters,
   tableHasHiddenRows,
   tableHiddenRows,
 } from "./ate-table-sort.extension";
@@ -461,6 +464,86 @@ export function runTableHandleAction(
     return false;
   }
   view.dispatch(closeHistory(tr).scrollIntoView());
+  return true;
+}
+
+/** Drop gaps 0..size; a gap inside a merged cell is not one, moveTableRow would split it */
+export function tableMoveBoundaries(state: EditorState, target: AteTableHandleTarget): number[] {
+  const table = tableAt(state.doc, target.tablePos);
+  if (!table || target.kind === "table") {
+    return [];
+  }
+  const map = TableMap.get(table);
+  const byRow = target.kind === "row";
+  const size = byRow ? map.height : map.width;
+  const lines = byRow ? map.width : map.height;
+  const cellAt = (line: number, index: number) =>
+    byRow ? map.map[index * map.width + line] : map.map[line * map.width + index];
+  const cutsMergedCell = (boundary: number) => {
+    for (let line = 0; line < lines; line++) {
+      if (cellAt(line, boundary - 1) === cellAt(line, boundary)) {
+        return true;
+      }
+    }
+    return false;
+  };
+  const boundaries: number[] = [];
+  for (let boundary = 0; boundary <= size; boundary++) {
+    if (boundary === 0 || boundary === size || !cutsMergedCell(boundary)) {
+      boundaries.push(boundary);
+    }
+  }
+  return boundaries;
+}
+
+export function tableHandleMoveState(
+  state: EditorState,
+  target: AteTableHandleTarget
+): AteTableHandleActionState {
+  const table = tableAt(state.doc, target.tablePos);
+  if (!table || target.kind === "table") {
+    return { enabled: false, blockedByFilter: false };
+  }
+  if (tableHasHiddenRows(state, target.tablePos) || tableHasFilters(state, target.tablePos)) {
+    return { enabled: false, blockedByFilter: true };
+  }
+  const map = TableMap.get(table);
+  const size = target.kind === "row" ? map.height : map.width;
+  const boundaries = tableMoveBoundaries(state, target);
+  const isOneLine = boundaries.includes(target.index) && boundaries.includes(target.index + 1);
+  return { enabled: size > 1 && isOneLine, blockedByFilter: false };
+}
+
+export function runTableHandleMove(
+  view: EditorView,
+  target: AteTableHandleTarget,
+  boundary: number
+): boolean {
+  const table = tableAt(view.state.doc, target.tablePos);
+  if (
+    !view.editable ||
+    !table ||
+    !tableHandleMoveState(view.state, target).enabled ||
+    !tableMoveBoundaries(view.state, target).includes(boundary)
+  ) {
+    return false;
+  }
+  const to = boundary > target.index ? boundary - 1 : boundary;
+  if (to === target.index) {
+    return false;
+  }
+  const selection = handleSelection(view.state, target);
+  if (selection && !view.state.selection.eq(selection)) {
+    view.dispatch(view.state.tr.setSelection(selection));
+  }
+  const move = target.kind === "row" ? moveTableRow : moveTableColumn;
+  const transactions: Transaction[] = [];
+  const pos = tableCellPos(table, target.tablePos, 0, 0) + 1;
+  const moved = move({ from: target.index, to, pos })(view.state, tr => transactions.push(tr));
+  if (!moved || !transactions[0]) {
+    return false;
+  }
+  view.dispatch(closeHistory(transactions[0]).scrollIntoView());
   return true;
 }
 

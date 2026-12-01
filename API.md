@@ -4,49 +4,50 @@ Detailed documentation for `AngularTiptapEditorComponent` inputs, outputs, and c
 
 ## 📥 Inputs
 
-| Input                  | Type                                             | Default             | Description                                         |
-| ---------------------- | ------------------------------------------------ | ------------------- | --------------------------------------------------- |
-| `config`               | `AteEditorConfig`                                | `{}`                | **Global configuration object** (Recommended)       |
-| `content`              | `string`                                         | `""`                | Initial HTML content                                |
-| `placeholder`          | `string`                                         | `"Start typing..."` | Placeholder text (overrides config)                 |
-| `locale`               | `'en' \| 'fr' \| 'de' \| 'pt' \| 'es' \| 'it'`   | Auto-detect         | Editor language, per instance (overrides config)    |
-| `editable`             | `boolean`                                        | `true`              | Whether editor is editable                          |
-| `disabled`             | `boolean`                                        | `false`             | Disabled state (for forms)                          |
-| `mode`                 | `'classic' \| 'seamless'`                        | `'classic'`         | Seamless mode removes borders and background        |
-| `height`               | `string \| number`                               | `undefined`         | Editor height (e.g. '400px', 400, 'auto')           |
-| `maxHeight`            | `string \| number`                               | `undefined`         | Maximum height                                      |
-| `minHeight`            | `string \| number`                               | `undefined`         | Minimum height                                      |
-| `fillContainer`        | `boolean`                                        | `false`             | Fill parent container height                        |
-| `autofocus`            | `boolean \| 'start' \| 'end' \| 'all' \| number` | `false`             | Auto-focus behavior                                 |
-| `spellcheck`           | `boolean`                                        | `true`              | Enable browser spellcheck                           |
-| `showToolbar`          | `boolean`                                        | `true`              | Show toolbar                                        |
-| `floatingToolbar`      | `boolean`                                        | `false`             | Show floating toolbar on focus                      |
-| `showFooter`           | `boolean`                                        | `false`             | Show footer (counters)                              |
-| `showEditToggle`       | `boolean`                                        | `false`             | Show read-only/edit toggle button                   |
-| `showCharacterCount`   | `boolean`                                        | `true`              | Show character counter                              |
-| `showWordCount`        | `boolean`                                        | `true`              | Show word counter                                   |
-| `maxCharacters`        | `number`                                         | `undefined`         | Character limit                                     |
-| `showBubbleMenu`       | `boolean`                                        | `true`              | Show text bubble menu                               |
-| `showImageBubbleMenu`  | `boolean`                                        | `true`              | Show image bubble menu                              |
-| `showTableMenu`        | `boolean`                                        | `true`              | Show table bubble menu                              |
-| `showCellMenu`         | `boolean`                                        | `true`              | Show cell bubble menu                               |
-| `enableSlashCommands`  | `boolean`                                        | `true`              | Enable slash commands functionality                 |
-| `blockControls`        | `'inside' \| 'outside' \| 'none'`                | `'none'`            | Plus button and drag handle mode                    |
-| `enableBlockShortcuts` | `boolean`                                        | `true`              | Enable block duplicate and move shortcuts           |
-| `enableTextAlign`      | `boolean`                                        | `true`              | Enable text alignment                               |
-| `enableTableSort`      | `boolean`                                        | `false`             | Enable sorting table rows by column (opt-in)        |
-| `enableTableFilter`    | `boolean`                                        | `false`             | Enable filtering table rows by column (opt-in)      |
-| `enableOfficePaste`    | `boolean`                                        | `true`              | Enable smart Office pasting                         |
-| `paste`                | `AtePasteConfig`                                 | All kept            | Formats kept from other apps, `transformHTML` hook  |
-| `toolbar`              | `AteToolbarConfig`                               | All enabled         | Detailed toolbar configuration                      |
-| `bubbleMenu`           | `AteBubbleMenuConfig`                            | All enabled         | Detailed bubble menu configuration                  |
-| `slashCommands`        | `AteSlashCommandsConfig`                         | All enabled         | Detailed slash commands config                      |
-| `imageUploadHandler`   | `AteImageUploadHandler`                          | `undefined`         | Custom image upload function (toolbar, drop, paste) |
-| `imageSrcResolver`     | `AteImageSrcResolver`                            | `undefined`         | Maps a stored image `src` to the URL to display     |
-| `stateCalculators`     | `AteStateCalculator[]`                           | `[]`                | Custom reactive state logic                         |
-| `tiptapExtensions`     | `(Extension \| Node \| Mark)[]`                  | `[]`                | Additional Tiptap extensions                        |
-| `tiptapOptions`        | `Partial<EditorOptions>`                         | `{}`                | Additional Tiptap editor options                    |
-| `starterKitOptions`    | `Partial<StarterKitOptions>`                     | `{}`                | Options for Tiptap's `StarterKit` (see below)       |
+| Input                    | Type                                             | Default             | Description                                         |
+| ------------------------ | ------------------------------------------------ | ------------------- | --------------------------------------------------- |
+| `config`                 | `AteEditorConfig`                                | `{}`                | **Global configuration object** (Recommended)       |
+| `content`                | `string`                                         | `""`                | Initial HTML content                                |
+| `placeholder`            | `string`                                         | `"Start typing..."` | Placeholder text (overrides config)                 |
+| `locale`                 | `'en' \| 'fr' \| 'de' \| 'pt' \| 'es' \| 'it'`   | Auto-detect         | Editor language, per instance (overrides config)    |
+| `editable`               | `boolean`                                        | `true`              | Whether editor is editable                          |
+| `disabled`               | `boolean`                                        | `false`             | Disabled state (for forms)                          |
+| `mode`                   | `'classic' \| 'seamless'`                        | `'classic'`         | Seamless mode removes borders and background        |
+| `height`                 | `string \| number`                               | `undefined`         | Editor height (e.g. '400px', 400, 'auto')           |
+| `maxHeight`              | `string \| number`                               | `undefined`         | Maximum height                                      |
+| `minHeight`              | `string \| number`                               | `undefined`         | Minimum height                                      |
+| `fillContainer`          | `boolean`                                        | `false`             | Fill parent container height                        |
+| `autofocus`              | `boolean \| 'start' \| 'end' \| 'all' \| number` | `false`             | Auto-focus behavior                                 |
+| `spellcheck`             | `boolean`                                        | `true`              | Enable browser spellcheck                           |
+| `showToolbar`            | `boolean`                                        | `true`              | Show toolbar                                        |
+| `floatingToolbar`        | `boolean`                                        | `false`             | Show floating toolbar on focus                      |
+| `showFooter`             | `boolean`                                        | `false`             | Show footer (counters)                              |
+| `showEditToggle`         | `boolean`                                        | `false`             | Show read-only/edit toggle button                   |
+| `showCharacterCount`     | `boolean`                                        | `true`              | Show character counter                              |
+| `showWordCount`          | `boolean`                                        | `true`              | Show word counter                                   |
+| `maxCharacters`          | `number`                                         | `undefined`         | Character limit                                     |
+| `showBubbleMenu`         | `boolean`                                        | `true`              | Show text bubble menu                               |
+| `showImageBubbleMenu`    | `boolean`                                        | `true`              | Show image bubble menu                              |
+| `showTableMenu`          | `boolean`                                        | `true`              | Show table bubble menu                              |
+| `showCellMenu`           | `boolean`                                        | `true`              | Show cell bubble menu                               |
+| `enableSlashCommands`    | `boolean`                                        | `true`              | Enable slash commands functionality                 |
+| `blockControls`          | `'inside' \| 'outside' \| 'none'`                | `'none'`            | Plus button and drag handle mode                    |
+| `enableBlockShortcuts`   | `boolean`                                        | `true`              | Enable block duplicate and move shortcuts           |
+| `enableTextAlign`        | `boolean`                                        | `true`              | Enable text alignment                               |
+| `enableTableSort`        | `boolean`                                        | `false`             | Enable sorting table rows by column (opt-in)        |
+| `enableTableFilter`      | `boolean`                                        | `false`             | Enable filtering table rows by column (opt-in)      |
+| `enableImageMultiSelect` | `boolean`                                        | `false`             | Ctrl/Cmd + click selects several images (opt-in)    |
+| `enableOfficePaste`      | `boolean`                                        | `true`              | Enable smart Office pasting                         |
+| `paste`                  | `AtePasteConfig`                                 | All kept            | Formats kept from other apps, `transformHTML` hook  |
+| `toolbar`                | `AteToolbarConfig`                               | All enabled         | Detailed toolbar configuration                      |
+| `bubbleMenu`             | `AteBubbleMenuConfig`                            | All enabled         | Detailed bubble menu configuration                  |
+| `slashCommands`          | `AteSlashCommandsConfig`                         | All enabled         | Detailed slash commands config                      |
+| `imageUploadHandler`     | `AteImageUploadHandler`                          | `undefined`         | Custom image upload function (toolbar, drop, paste) |
+| `imageSrcResolver`       | `AteImageSrcResolver`                            | `undefined`         | Maps a stored image `src` to the URL to display     |
+| `stateCalculators`       | `AteStateCalculator[]`                           | `[]`                | Custom reactive state logic                         |
+| `tiptapExtensions`       | `(Extension \| Node \| Mark)[]`                  | `[]`                | Additional Tiptap extensions                        |
+| `tiptapOptions`          | `Partial<EditorOptions>`                         | `{}`                | Additional Tiptap editor options                    |
+| `starterKitOptions`      | `Partial<StarterKitOptions>`                     | `{}`                | Options for Tiptap's `StarterKit` (see below)       |
 
 > **Note on Precedence**: Values provided in individual inputs (e.g., `[editable]="false"`) always take precedence over values defined inside the `[config]` object.
 
@@ -73,6 +74,8 @@ Detailed documentation for `AngularTiptapEditorComponent` inputs, outputs, and c
 > **Table sorting**: opt-in via `enableTableSort: true` (`false` by default). Every table with a header row shows a menu button in each header cell that sorts the rows by that column, ascending or descending. The button is hidden in a read-only editor. From code, `editor.commands.sortTableColumn(column, direction, tablePos?)` (`direction` is an `AteTableSortDirection`, `"asc"` or `"desc"`). See [Table Sorting](ADVANCED.md#-table-sorting).
 >
 > **Table filtering**: opt-in via `enableTableFilter: true` (`false` by default; can be used with or without `enableTableSort`). The column menu filters the rows by that column (text, a list of values, a number range or a date range, picked from the values) and filters of several columns combine. A filter only hides rows on screen: it is not saved, exported or shared. From code, `editor.commands.setTableColumnFilter(column, filter, tablePos?)` (`filter` is an `AteTableFilter`, or `null` to remove it), `clearTableFilters(tablePos?)` and `revealTableRow(pos)`. See [Table Filtering](ADVANCED.md#-table-filtering).
+>
+> **Several images**: opt-in via `enableImageMultiSelect: true` (`false` by default). Ctrl/Cmd + click adds an image to the selection or removes it; a plain click selects one image as before. Dragging a side handle of a selected image gives every selected image that width, each with its own aspect ratio, and the image bubble menu shows only the size, alignment and delete buttons, which apply to all of them (one undo restores them). The selection is an `AteImageSetSelection`; `ateSelectedImagePositions(selection)` lists the selected images and `ateImageSelection(doc, positions)` builds one.
 >
 > **Block drag handle**: with `blockControls` enabled, the `⋮⋮` handle drags the whole top-level block. If the selection spans several blocks and you grab the handle of one of them, all the selected blocks move together and keep their order. The drop always lands on a top-level block boundary (never inside a list, blockquote or table cell) and a drop indicator line is shown before or after the target block (`.ate-block-drop-before` / `.ate-block-drop-after`, which you can restyle). The native drop cursor is hidden during a block drag, and the drag state is cleared on drop, `dragend` (also when the drop happens outside the editor) or Escape.
 
@@ -118,6 +121,7 @@ export interface AteEditorConfig {
   enableTextAlign?: boolean; // Alignment extension, shortcuts and buttons (default: true)
   enableTableSort?: boolean; // Sort table rows by column (default: false)
   enableTableFilter?: boolean; // Filter table rows by column (default: false)
+  enableImageMultiSelect?: boolean; // Ctrl/Cmd + click selects several images (default: false)
   maxCharacters?: number;
   blockControls?: AteBlockControlsMode; // "inside" | "outside" | "none"
 

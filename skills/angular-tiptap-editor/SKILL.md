@@ -304,6 +304,14 @@ Opt-in: `toolbar: { fontFamily: true, fontSize: true }` and/or `bubbleMenu: { fo
 - Choices: `fonts: { families: [{ label, value }], sizes: ["16px", ...] }` (defaults `ATE_DEFAULT_FONT_FAMILIES`, `ATE_DEFAULT_FONT_SIZES`). The editor does not load fonts: list fonts the app loads.
 - Stored as `textStyle` attributes (`<span style="font-family; font-size">`), exported to Markdown as HTML blocks, kept on paste while the matching menu is shown, unless `paste.fontFamilies` / `paste.fontSizes` say otherwise.
 
+## 🖼️ Several Images
+
+Opt-in (`enableImageMultiSelect: true`, default `false`): Ctrl/Cmd + click adds an image to the selection or removes it, a plain click selects one image.
+
+- Selection: `AteImageSetSelection`, one range per image (like `CellSelection`). `ateSelectedImagePositions(selection)` lists the selected images, `ateImageSelection(doc, positions)` builds the selection (one image gives a `NodeSelection`).
+- Side handle of a selected image: every selected image gets the dragged width, each with its own aspect ratio, in one transaction.
+- Image bubble menu with several images: only size, alignment and delete, applied to all of them; change and download are hidden.
+
 ## 📊 Table Sorting
 
 Opt-in (`enableTableSort: true`, default `false`): every table with a header row shows a menu button in each header cell to sort the rows by that column (ascending / descending). Hidden in a read-only editor.

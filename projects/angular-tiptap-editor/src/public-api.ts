@@ -56,6 +56,13 @@ export {
   type AtePastedImageSource,
 } from "./lib/extensions/ate-pasted-image.extension";
 export {
+  AteImageMultiSelect,
+  AteImageSetSelection,
+  ateImageSelection,
+  ateSelectedImagePositions,
+  type AteImageMultiSelectOptions,
+} from "./lib/extensions/ate-image-multi-select.extension";
+export {
   AteResizableImage,
   type AteResizableImageMarkdownState,
   type AteResizableImageOptions,

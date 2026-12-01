@@ -18,19 +18,24 @@ import { AteImageUploadOptions } from "../../../models/ate-image.model";
   imports: [AteButtonComponent, AteSeparatorComponent],
   template: `
     <div #menuRef class="bubble-menu" (mousedown)="$event.preventDefault()">
-      @if (imageBubbleMenuConfig().changeImage && editor().isEditable) {
+      @if (imageBubbleMenuConfig().changeImage && editor().isEditable && !multipleImages()) {
         <ate-button
           icon="changeImage"
           [title]="t().changeImage"
           (buttonClick)="onCommand('changeImage', $event)"></ate-button>
       }
-      @if (imageBubbleMenuConfig().downloadImage) {
+      @if (imageBubbleMenuConfig().downloadImage && !multipleImages()) {
         <ate-button
           icon="downloadImage"
           [title]="t().downloadImage"
           (buttonClick)="onCommand('downloadImage', $event)"></ate-button>
       }
-      @if (imageBubbleMenuConfig().separator && hasResizeButtons() && editor().isEditable) {
+      @if (
+        imageBubbleMenuConfig().separator &&
+        hasResizeButtons() &&
+        editor().isEditable &&
+        !multipleImages()
+      ) {
         <ate-separator />
       }
       @if (imageBubbleMenuConfig().resizeSmall && editor().isEditable) {
@@ -125,6 +130,9 @@ export class AteImageBubbleMenuComponent extends AteBaseBubbleMenu {
       this.imageBubbleMenuConfig().alignCenter ||
       this.imageBubbleMenuConfig().alignRight
   );
+
+  /** Several images are selected: only the buttons that apply to all of them are shown */
+  multipleImages = computed(() => this.state().selection.type === "images");
 
   hasResizeButtons = computed(() => {
     const c = this.imageBubbleMenuConfig();

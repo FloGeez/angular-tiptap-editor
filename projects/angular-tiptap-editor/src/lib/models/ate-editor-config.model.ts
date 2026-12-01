@@ -102,6 +102,11 @@ export interface AteEditorConfig {
   enableTableSort?: boolean;
   /** Enable filtering table rows by column from the header cells (opt-in, `false` by default) */
   enableTableFilter?: boolean;
+  /**
+   * Enable selecting several images with Ctrl/Cmd + click (opt-in, `false` by default). The side handles
+   * and the image bubble menu size, alignment and delete buttons then apply to every selected image.
+   */
+  enableImageMultiSelect?: boolean;
   /** Maximum number of characters allowed */
   maxCharacters?: number;
   /**

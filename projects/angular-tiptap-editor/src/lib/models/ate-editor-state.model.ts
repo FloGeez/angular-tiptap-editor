@@ -15,7 +15,7 @@ export interface AteEditorStateSnapshot {
    * Detailed selection information to avoid overlap between menus
    */
   selection: {
-    type: "text" | "node" | "cell" | "none";
+    type: "text" | "node" | "cell" | "images" | "none";
     from: number;
     to: number;
     empty: boolean;

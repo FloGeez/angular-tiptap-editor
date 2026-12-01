@@ -2,6 +2,7 @@ import { Injectable, signal, computed, inject } from "@angular/core";
 import { Editor } from "@tiptap/core";
 import { Node as PMNode } from "@tiptap/pm/model";
 import { NodeSelection, Transaction } from "@tiptap/pm/state";
+import { ateSelectedImagePositions } from "../extensions/ate-image-multi-select.extension";
 import { isObservable, firstValueFrom } from "rxjs";
 import { AteEditorI18n } from "./ate-editor-i18n.service";
 import { ateResolveImageSrc } from "../utils/ate-image-src-resolver.utils";
@@ -113,13 +114,46 @@ export class AteImageService {
     }
   }
 
-  /** Resize image with optional aspect ratio maintenance */
+  /** Resize image with optional aspect ratio maintenance; with several images selected, resizes each of them */
   resizeImage(editor: Editor, options: AteResizeOptions): void {
-    if (!editor.isActive("resizableImage")) {
+    const positions = ateSelectedImagePositions(editor.state.selection);
+    if (positions.length > 1) {
+      this.resizeImages(
+        editor,
+        positions.map(pos => ({ pos, options }))
+      );
       return;
     }
 
-    const currentAttrs = editor.getAttributes("resizableImage");
+    if (editor.isActive("resizableImage")) {
+      this.updateImageAttributes(
+        editor,
+        this.resizedSize(editor.getAttributes("resizableImage"), options)
+      );
+    }
+  }
+
+  /** Sets each listed image to its own size in one transaction, so a single undo restores them all */
+  private resizeImages(editor: Editor, sizes: { pos: number; options: AteResizeOptions }[]): void {
+    editor
+      .chain()
+      .focus()
+      .command(({ tr }) => {
+        sizes.forEach(({ pos, options }) => {
+          const attrs = tr.doc.nodeAt(pos)?.attrs;
+          if (attrs) {
+            tr.setNodeMarkup(pos, undefined, { ...attrs, ...this.resizedSize(attrs, options) });
+          }
+        });
+        return true;
+      })
+      .run();
+  }
+
+  private resizedSize(
+    currentAttrs: Record<string, number | undefined>,
+    options: AteResizeOptions
+  ): { width?: number; height?: number } {
     let newWidth = options.width;
     let newHeight = options.height;
 
@@ -142,10 +176,7 @@ export class AteImageService {
       newHeight = Math.max(50, newHeight);
     }
 
-    this.updateImageAttributes(editor, {
-      width: newWidth,
-      height: newHeight,
-    });
+    return { width: newWidth, height: newHeight };
   }
 
   /** Predetermined resize helpers used by UI */
@@ -162,6 +193,11 @@ export class AteImageService {
   }
 
   resizeImageToOriginal(editor: Editor): void {
+    const positions = ateSelectedImagePositions(editor.state.selection);
+    if (positions.length > 1) {
+      this.resizeImagesToOriginal(editor, positions);
+      return;
+    }
     if (!editor.isActive("resizableImage")) {
       return;
     }
@@ -172,6 +208,30 @@ export class AteImageService {
     const storedSrc = editor.getAttributes("resizableImage")["src"];
     ateResolveImageSrc(this.srcResolver, storedSrc).then(src => {
       img.src = src;
+    });
+  }
+
+  private resizeImagesToOriginal(editor: Editor, positions: number[]): void {
+    const loads = positions.map(pos => {
+      const storedSrc = editor.state.doc.nodeAt(pos)?.attrs["src"];
+      return ateResolveImageSrc(this.srcResolver, storedSrc).then(
+        src =>
+          new Promise<{ pos: number; options: AteResizeOptions } | null>(resolve => {
+            const img = new Image();
+            img.onload = () =>
+              resolve({ pos, options: { width: img.naturalWidth, height: img.naturalHeight } });
+            img.onerror = () => resolve(null);
+            img.src = src;
+          })
+      );
+    });
+    Promise.all(loads).then(sizes => {
+      const loaded = sizes.filter(
+        (size): size is { pos: number; options: AteResizeOptions } => size !== null
+      );
+      if (loaded.length && !editor.isDestroyed) {
+        this.resizeImages(editor, loaded);
+      }
     });
   }
 

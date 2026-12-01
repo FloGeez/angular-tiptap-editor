@@ -31,7 +31,9 @@ export class AteImageSetSelection extends Selection {
     const ranges = positions.map(
       pos => new SelectionRange(doc.resolve(pos), doc.resolve(pos + doc.nodeAt(pos)!.nodeSize))
     );
-    super(ranges[0].$from, ranges[ranges.length - 1].$to, ranges);
+    // anchor and head meet at the last image, so the browser does not paint the text between the images as selected
+    const $last = ranges[ranges.length - 1].$from;
+    super($last, $last, ranges);
     this.positions = positions;
     this.visible = false;
   }

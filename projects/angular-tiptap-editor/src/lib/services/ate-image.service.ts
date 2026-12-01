@@ -140,9 +140,12 @@ export class AteImageService {
       .focus()
       .command(({ tr }) => {
         sizes.forEach(({ pos, options }) => {
-          const attrs = tr.doc.nodeAt(pos)?.attrs;
-          if (attrs) {
-            tr.setNodeMarkup(pos, undefined, { ...attrs, ...this.resizedSize(attrs, options) });
+          const node = tr.doc.nodeAt(pos);
+          if (node?.type.name === "resizableImage") {
+            tr.setNodeMarkup(pos, undefined, {
+              ...node.attrs,
+              ...this.resizedSize(node.attrs, options),
+            });
           }
         });
         return true;
@@ -212,6 +215,7 @@ export class AteImageService {
   }
 
   private resizeImagesToOriginal(editor: Editor, positions: number[]): void {
+    const docAtClick = editor.state.doc;
     const loads = positions.map(pos => {
       const storedSrc = editor.state.doc.nodeAt(pos)?.attrs["src"];
       return ateResolveImageSrc(this.srcResolver, storedSrc).then(
@@ -229,7 +233,7 @@ export class AteImageService {
       const loaded = sizes.filter(
         (size): size is { pos: number; options: AteResizeOptions } => size !== null
       );
-      if (loaded.length && !editor.isDestroyed) {
+      if (loaded.length && !editor.isDestroyed && editor.state.doc === docAtClick) {
         this.resizeImages(editor, loaded);
       }
     });

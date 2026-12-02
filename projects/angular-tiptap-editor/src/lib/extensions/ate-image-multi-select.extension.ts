@@ -176,6 +176,28 @@ export const AteImageMultiSelect = Extension.create<AteImageMultiSelectOptions>(
             view.dispatch(transaction);
             return true;
           },
+          handleDOMEvents: {
+            // ProseMirror only drags the whole selection when the drag starts in its first range
+            dragstart: (view, event) => {
+              const { selection } = view.state;
+              const target = view.posAtCoords({ left: event.clientX, top: event.clientY });
+              if (
+                !(selection instanceof AteImageSetSelection) ||
+                !event.dataTransfer ||
+                !target ||
+                !selection.positions.includes(target.inside)
+              ) {
+                return false;
+              }
+              const { dom, text, slice } = view.serializeForClipboard(selection.content());
+              event.dataTransfer.clearData();
+              event.dataTransfer.setData("text/html", dom.innerHTML);
+              event.dataTransfer.setData("text/plain", text);
+              event.dataTransfer.effectAllowed = "copyMove";
+              view.dragging = { slice, move: true };
+              return true;
+            },
+          },
           decorations: state => {
             const { selection } = state;
             if (!(selection instanceof AteImageSetSelection)) {

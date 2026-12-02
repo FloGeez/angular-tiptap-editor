@@ -10,6 +10,8 @@ import {
   OnDestroy,
   HostListener,
   booleanAttribute,
+  viewChild,
+  ElementRef,
 } from "@angular/core";
 import { Editor } from "@tiptap/core";
 import { AteEditorRef } from "../../models/ate-editor-ref";
@@ -62,11 +64,12 @@ import { AteTocItem, AteTocVariant } from "../../models/ate-toc.model";
           @if (showTitle()) {
             <div class="ate-toc-header">{{ headerTitle() }}</div>
           }
-          <div class="ate-toc-list">
+          <div class="ate-toc-list" #tocList>
             @for (item of items(); track item.id) {
               <button
                 type="button"
                 class="ate-toc-item"
+                [attr.data-toc-id]="item.id"
                 [class.ate-toc-active]="item.active"
                 [attr.aria-current]="item.active ? 'true' : null"
                 [attr.data-level]="item.level"
@@ -230,6 +233,30 @@ import { AteTocItem, AteTocVariant } from "../../models/ate-toc.model";
         gap: var(--ate-toc-text-gap, var(--ate-toc-gap, 2px));
         position: relative;
         transition: gap 0.2s ease;
+      }
+
+      /* Floating mode: the list scrolls when headings overflow the max-height */
+      .ate-toc.ate-toc-floating .ate-toc-header {
+        flex-shrink: 0;
+      }
+
+      .ate-toc.ate-toc-floating .ate-toc-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--ate-toc-scrollbar-color, var(--ate-border, #cbd5e1)) transparent;
+      }
+
+      .ate-toc.ate-toc-floating .ate-toc-item {
+        flex-shrink: 0;
+      }
+
+      /* Collapsed (dashes only): no scrollbar, the list scrolls once expanded */
+      .ate-toc.ate-toc-hover-expand:not(.ate-toc-hovered) .ate-toc-list {
+        overflow-y: hidden;
       }
 
       /* Base Item (Expanded / Text mode default) */
@@ -486,6 +513,9 @@ export class AteTableOfContentsComponent implements OnDestroy {
   // Table of Contents items
   readonly items = signal<AteTocItem[]>([]);
 
+  // Scrollable list of headings (floating mode overflows past max-height)
+  private readonly tocList = viewChild<ElementRef<HTMLElement>>("tocList");
+
   // Distinct mouse hover and keyboard focus state tracking
   isMouseHovered = signal<boolean>(false);
   isFocused = signal<boolean>(false);
@@ -668,8 +698,37 @@ export class AteTableOfContentsComponent implements OnDestroy {
         const isDifferent = updated.some((item, idx) => item.active !== currentItems[idx].active);
         if (isDifferent) {
           this.items.set(updated);
+          this.revealActiveItem(activeItem.id);
         }
       }
     });
+  }
+
+  // Scroll the TOC list (never the page) so the active heading stays visible.
+  // Skipped while the mouse is over the TOC, so the list doesn't move under the cursor.
+  private revealActiveItem(id: string) {
+    if (this.isMouseHovered()) {
+      return;
+    }
+
+    const list = this.tocList()?.nativeElement;
+    if (!list || list.scrollHeight <= list.clientHeight) {
+      return;
+    }
+
+    const button = list.querySelector<HTMLElement>(`[data-toc-id="${id}"]`);
+    if (!button) {
+      return;
+    }
+
+    const margin = button.offsetHeight;
+    const top = button.offsetTop;
+    const bottom = top + button.offsetHeight;
+
+    if (top - margin < list.scrollTop) {
+      list.scrollTo({ top: Math.max(0, top - margin), behavior: "smooth" });
+    } else if (bottom + margin > list.scrollTop + list.clientHeight) {
+      list.scrollTo({ top: bottom + margin - list.clientHeight, behavior: "smooth" });
+    }
   }
 }

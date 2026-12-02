@@ -1,6 +1,19 @@
 import { Node, mergeAttributes, nodeInputRule } from "@tiptap/core";
 import { AteImageSrcResolver } from "../models/ate-image.model";
 import { ateResolveImageSrc } from "../utils/ate-image-src-resolver.utils";
+import { AteImageSetSelection } from "./ate-image-multi-select.extension";
+
+const MIN_IMAGE_SIZE = 50;
+const MAX_IMAGE_SIZE = 2000;
+
+const clampImageSize = (size: number): number =>
+  Math.max(MIN_IMAGE_SIZE, Math.min(MAX_IMAGE_SIZE, size));
+
+interface AteResizeGroupMember {
+  pos: number;
+  img: HTMLImageElement;
+  aspectRatio: number;
+}
 
 export interface AteResizableImageOptions {
   inline: boolean;
@@ -325,6 +338,35 @@ export const AteResizableImage = Node.create<AteResizableImageOptions, AteResiza
         aspectRatio = img.naturalWidth / img.naturalHeight;
       };
 
+      /** The other images of a multi-image selection that holds this one: they follow its width */
+      const resizeGroup = (): AteResizeGroupMember[] => {
+        const ownPos = getPos();
+        const { selection, doc } = editor.state;
+        if (
+          typeof ownPos !== "number" ||
+          !(selection instanceof AteImageSetSelection) ||
+          !selection.positions.includes(ownPos)
+        ) {
+          return [];
+        }
+        return selection.positions
+          .filter(pos => pos !== ownPos)
+          .flatMap(pos => {
+            const dom = editor.view.nodeDOM(pos);
+            const other = dom instanceof HTMLElement ? dom.querySelector("img") : null;
+            const attrs = doc.nodeAt(pos)?.attrs;
+            if (!other || !attrs) {
+              return [];
+            }
+            const aspectRatio = other.naturalHeight
+              ? other.naturalWidth / other.naturalHeight
+              : attrs["width"] && attrs["height"]
+                ? attrs["width"] / attrs["height"]
+                : 1;
+            return [{ pos, img: other, aspectRatio }];
+          });
+      };
+
       // Resizing logic
       const handleMouseDown = (e: MouseEvent, direction: string) => {
         e.preventDefault();
@@ -349,6 +391,8 @@ export const AteResizableImage = Node.create<AteResizableImageOptions, AteResiza
         if (shown.width && shown.height) {
           aspectRatio = shown.width / shown.height;
         }
+
+        const group = resizeGroup();
 
         // Add resizing class to body
         document.body.classList.add("resizing");
@@ -376,12 +420,19 @@ export const AteResizableImage = Node.create<AteResizableImageOptions, AteResiza
           }
 
           // Limits
-          newWidth = Math.max(50, Math.min(2000, newWidth));
-          newHeight = Math.max(50, Math.min(2000, newHeight));
+          newWidth = clampImageSize(newWidth);
+          newHeight = clampImageSize(newHeight);
 
           // Update image attributes directly
           img.setAttribute("width", Math.round(newWidth).toString());
           img.setAttribute("height", Math.round(newHeight).toString());
+          group.forEach(member => {
+            member.img.setAttribute("width", Math.round(newWidth).toString());
+            member.img.setAttribute(
+              "height",
+              Math.round(clampImageSize(newWidth / member.aspectRatio)).toString()
+            );
+          });
         };
 
         const handleMouseUp = () => {
@@ -395,13 +446,22 @@ export const AteResizableImage = Node.create<AteResizableImageOptions, AteResiza
             const finalHeight = parseInt(img.getAttribute("height") || "0");
 
             if (finalWidth && finalHeight) {
-              editor.view.dispatch(
-                editor.view.state.tr.setNodeMarkup(pos, undefined, {
-                  ...currentNode.attrs,
-                  width: finalWidth,
-                  height: finalHeight,
-                })
-              );
+              const tr = editor.view.state.tr.setNodeMarkup(pos, undefined, {
+                ...currentNode.attrs,
+                width: finalWidth,
+                height: finalHeight,
+              });
+              group.forEach(member => {
+                const attrs = tr.doc.nodeAt(member.pos)?.attrs;
+                if (attrs) {
+                  tr.setNodeMarkup(member.pos, undefined, {
+                    ...attrs,
+                    width: finalWidth,
+                    height: Math.round(clampImageSize(finalWidth / member.aspectRatio)),
+                  });
+                }
+              });
+              editor.view.dispatch(tr);
             }
           }
 

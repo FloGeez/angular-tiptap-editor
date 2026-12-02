@@ -49,6 +49,7 @@ import { AtePaste } from "../../extensions/ate-paste.extension";
 import { AteTableExtension } from "../../extensions/ate-table.extension";
 import { AteSourceStyles } from "../../extensions/ate-source-styles.extension";
 import { AteTableSort, refreshTableSort } from "../../extensions/ate-table-sort.extension";
+import { AteImageMultiSelect } from "../../extensions/ate-image-multi-select.extension";
 import { AteTocNodeOptions } from "../table-of-contents/ate-toc-node.component";
 import { AteTiptapStateExtension } from "../../extensions/ate-tiptap-state.extension";
 import { AteToolbarComponent } from "../toolbar/ate-toolbar.component";
@@ -913,7 +914,8 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
       }
 
       :host ::ng-deep .ProseMirror img.ProseMirror-selectednode,
-      :host ::ng-deep .resizable-image-container.selected img {
+      :host ::ng-deep .resizable-image-container.selected img,
+      :host ::ng-deep .ate-image-set-selected img {
         border-color: var(--ate-image-selected-color);
         transition: all 0.2s ease;
       }
@@ -1323,6 +1325,9 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   enableTableSort = input<boolean | undefined, unknown>(undefined, {
     transform: transformBooleanInput,
   });
+  enableImageMultiSelect = input<boolean | undefined, unknown>(undefined, {
+    transform: transformBooleanInput,
+  });
   enableTableFilter = input<boolean | undefined, unknown>(undefined, {
     transform: transformBooleanInput,
   });
@@ -1694,6 +1699,9 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   );
   readonly finalEnableTableFilter = computed(
     () => this.enableTableFilter() ?? this.effectiveConfig().enableTableFilter ?? false
+  );
+  readonly finalEnableImageMultiSelect = computed(
+    () => this.enableImageMultiSelect() ?? this.effectiveConfig().enableImageMultiSelect ?? false
   );
   readonly finalBlockControls = computed(
     () => this.blockControls() ?? this.effectiveConfig().blockControls ?? "none"
@@ -2133,6 +2141,9 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
           class: "ate-image",
         },
         srcResolver: () => this.editorCommandsService.srcResolver,
+      }),
+      AteImageMultiSelect.configure({
+        enabled: () => untracked(() => this.finalEnableImageMultiSelect()),
       }),
       AtePastedImage.configure({
         shouldRehost: () => this.editorCommandsService.hasUploadHandler,

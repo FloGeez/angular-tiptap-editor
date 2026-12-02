@@ -6,6 +6,7 @@ import { isObservable, firstValueFrom } from "rxjs";
 import { AteEditorI18n } from "./ate-editor-i18n.service";
 import { ateResolveImageSrc } from "../utils/ate-image-src-resolver.utils";
 import {
+  AteImageSize,
   AteResizeOptions,
   AteImageUploadOptions,
   AteImageUploadHandler,
@@ -159,6 +160,28 @@ export class AteImageService {
 
   resizeImageToLarge(editor: Editor): void {
     this.resizeImage(editor, { width: 800, height: 600, maintainAspectRatio: true });
+  }
+
+  /** Resize the selected image to a width in pixels or to a percentage of the width available to it */
+  resizeImageToSize(editor: Editor, size: AteImageSize): void {
+    if (!editor.isActive("resizableImage")) {
+      return;
+    }
+    const dom = editor.view.nodeDOM(editor.state.selection.from);
+    const img = dom instanceof HTMLElement ? (dom.querySelector("img") ?? dom) : null;
+    const width =
+      typeof size === "number"
+        ? size
+        : Math.round((availableWidth(dom) * Number.parseFloat(size)) / 100);
+    if (!Number.isFinite(width) || width <= 0) {
+      return;
+    }
+    const ratio =
+      img instanceof HTMLImageElement && img.naturalWidth && img.naturalHeight
+        ? img.naturalHeight / img.naturalWidth
+        : 0;
+    const height = ratio ? Math.round(width * ratio) : undefined;
+    this.resizeImage(editor, { width, height, maintainAspectRatio: true });
   }
 
   resizeImageToOriginal(editor: Editor): void {
@@ -703,4 +726,18 @@ export class AteImageService {
     this.uploadAndInsertImage(editor, imageFile, options, "paste").catch(() => undefined);
     return true;
   }
+}
+
+/** Content width of the block that holds the image (the editor, a blockquote, a list item...) */
+function availableWidth(dom: Node | null): number {
+  const block = dom instanceof HTMLElement ? dom.parentElement : null;
+  if (!block) {
+    return 0;
+  }
+  const style = getComputedStyle(block);
+  return (
+    block.clientWidth -
+    (Number.parseFloat(style.paddingLeft) || 0) -
+    (Number.parseFloat(style.paddingRight) || 0)
+  );
 }

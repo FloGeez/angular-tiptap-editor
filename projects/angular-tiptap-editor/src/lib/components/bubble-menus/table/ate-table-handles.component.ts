@@ -19,6 +19,8 @@ import type { EditorState, Transaction } from "@tiptap/pm/state";
 import { TableMap, columnIsHeader, rowIsHeader } from "@tiptap/pm/tables";
 import type { EditorView } from "@tiptap/pm/view";
 import { AteEditorI18n } from "../../../services/ate-editor-i18n.service";
+import { AteTooltipDirective } from "../../../directives/ate-tooltip.directive";
+import { AteIconKey } from "../../../services/ate-icon-registry.service";
 import { AteIconComponent } from "../../ui/ate-icon.component";
 import { ATE_EFFECT_OPTIONS } from "../../../utils/ate-effect.utils";
 import { AteTranslations } from "../../../i18n/ateTranslationsModel";
@@ -97,6 +99,8 @@ interface AteTablePreview {
 interface AteHandleMenuItem {
   id: string;
   label: string;
+  icon?: AteIconKey;
+  glyph?: string;
   danger: boolean;
   separated: boolean;
   active: boolean;
@@ -110,6 +114,7 @@ interface AteHandleMenuItem {
 interface AteActionOptions {
   /** Why the item is disabled when a filter blocks it */
   filtered: string;
+  icon?: AteIconKey;
   preview?: AteTablePreview;
   danger?: boolean;
   checked?: boolean;
@@ -310,7 +315,7 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
   selector: "ate-table-handles",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AteIconComponent],
+  imports: [AteIconComponent, AteTooltipDirective],
   host: {
     "(focusout)": "onFocusOut($event)",
   },
@@ -321,6 +326,7 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
           class="ate-table-preview"
           [class.is-remove]="preview()?.kind === 'remove'"
           [class.is-insert]="preview()?.kind === 'insert'"
+          [class.is-table-band]="preview()?.band === 'table'"
           [attr.data-ate-table-preview]="preview()?.kind"
           [style.left.px]="box.left"
           [style.top.px]="box.top"
@@ -335,9 +341,10 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
           aria-haspopup="menu"
           [attr.aria-expanded]="menu()?.kind === 'row'"
           [attr.aria-label]="rowLabel()"
-          [attr.title]="rowLabel()"
-          [style.left.px]="l.table.left - 7"
-          [style.top.px]="l.row.top + l.row.height / 2 - 10"
+          [ateTooltip]="rowLabel()"
+          ateTooltipPlacement="left"
+          [style.left.px]="l.table.left - 8"
+          [style.top.px]="l.row.top + l.row.height / 2 - 12"
           (mousedown)="$event.preventDefault()"
           (click)="toggleMenu('row')"
           (focus)="onHandleFocus()"
@@ -353,14 +360,15 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
           aria-haspopup="menu"
           [attr.aria-expanded]="menu()?.kind === 'table'"
           [attr.aria-label]="t().tableHandle"
-          [attr.title]="t().tableHandle"
-          [style.left.px]="l.table.left - 16"
-          [style.top.px]="l.table.top - 16"
+          [ateTooltip]="t().tableHandle"
+          ateTooltipPlacement="top"
+          [style.left.px]="l.table.left - 22"
+          [style.top.px]="l.table.top - 22"
           (mousedown)="$event.preventDefault()"
           (click)="toggleMenu('table')"
           (focus)="onHandleFocus()"
           (keydown)="onHandleKeyDown($event, 'table')">
-          <ate-icon name="blockDrag" />
+          <ate-icon name="table" />
         </button>
       }
       @if (l.topShown && l.columnShown) {
@@ -371,9 +379,10 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
           aria-haspopup="menu"
           [attr.aria-expanded]="menu()?.kind === 'column'"
           [attr.aria-label]="columnLabel()"
-          [attr.title]="columnLabel()"
-          [style.left.px]="l.column.left + l.column.width / 2 - 10"
-          [style.top.px]="l.table.top - 7"
+          [ateTooltip]="columnLabel()"
+          ateTooltipPlacement="top"
+          [style.left.px]="l.column.left + l.column.width / 2 - 12"
+          [style.top.px]="l.table.top - 8"
           (mousedown)="$event.preventDefault()"
           (click)="toggleMenu('column')"
           (focus)="onHandleFocus()"
@@ -390,9 +399,10 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
           [attr.aria-disabled]="!rowGap().enabled || null"
           [attr.aria-label]="t().insertRow"
           [attr.aria-describedby]="rowGap().blockedByFilter ? gapReasonIds.row : null"
-          [attr.title]="rowGap().blockedByFilter ? t().filteredHeader : t().insertRow"
-          [style.left.px]="l.table.left - 8"
-          [style.top.px]="l.rowBand.top + l.rowBand.height - 8"
+          [ateTooltip]="rowGap().blockedByFilter ? t().filteredHeader : t().insertRow"
+          ateTooltipPlacement="left"
+          [style.left.px]="l.table.left - 9"
+          [style.top.px]="l.rowBand.top + l.rowBand.height - 9"
           (mousedown)="$event.preventDefault()"
           (mouseenter)="showPreview(rowGap().enabled ? rowGapPreview : null)"
           (mouseleave)="hidePreview()"
@@ -411,9 +421,10 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
           [attr.aria-disabled]="!columnGap().enabled || null"
           [attr.aria-label]="t().insertColumn"
           [attr.aria-describedby]="columnGap().blockedByFilter ? gapReasonIds.column : null"
-          [attr.title]="columnGap().blockedByFilter ? t().filteredInsertColumn : t().insertColumn"
-          [style.left.px]="l.columnBand.left + l.columnBand.width - 8"
-          [style.top.px]="l.table.top - 8"
+          [ateTooltip]="columnGap().blockedByFilter ? t().filteredInsertColumn : t().insertColumn"
+          ateTooltipPlacement="top"
+          [style.left.px]="l.columnBand.left + l.columnBand.width - 9"
+          [style.top.px]="l.table.top - 9"
           (mousedown)="$event.preventDefault()"
           (mouseenter)="showPreview(columnGap().enabled ? columnGapPreview : null)"
           (mouseleave)="hidePreview()"
@@ -458,6 +469,11 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
           (mouseleave)="hidePreview()"
           (focus)="onPreviewFocus($event, item.disabled ? null : item.preview)"
           (blur)="hidePreview()">
+          @if (item.icon) {
+            <ate-icon class="ate-table-handle-menu-icon" [name]="item.icon" />
+          } @else if (item.glyph) {
+            <span class="ate-table-handle-menu-glyph" aria-hidden="true">{{ item.glyph }}</span>
+          }
           <span class="ate-table-handle-menu-label">{{ item.label }}</span>
           @if (item.checked !== null) {
             <span
@@ -491,11 +507,19 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
         box-sizing: border-box;
         padding: 0;
         border: 1px solid var(--ate-table-handle-border-color);
-        border-radius: 4px;
+        border-radius: 999px;
         background: var(--ate-table-handle-background);
         color: var(--ate-table-handle-color);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
         cursor: pointer;
         pointer-events: auto;
+        transition:
+          background-color 120ms ease-out,
+          border-color 120ms ease-out,
+          color 120ms ease-out,
+          opacity 120ms ease-out,
+          transform 120ms ease-out,
+          box-shadow 120ms ease-out;
       }
 
       .ate-table-handle .ate-icon,
@@ -504,13 +528,13 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
       }
 
       .ate-table-handle.is-row {
-        width: 14px;
-        height: 20px;
+        width: 16px;
+        height: 24px;
       }
 
       .ate-table-handle.is-column {
-        width: 20px;
-        height: 14px;
+        width: 24px;
+        height: 16px;
       }
 
       .ate-table-handle.is-column .ate-icon {
@@ -518,70 +542,97 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
       }
 
       .ate-table-handle.is-table {
-        width: 14px;
-        height: 14px;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+      }
+
+      .ate-table-handle.is-table .ate-icon {
+        font-size: 13px;
       }
 
       .ate-table-insert {
-        width: 16px;
-        height: 16px;
+        width: 18px;
+        height: 18px;
         border-radius: 50%;
       }
 
       .ate-table-handle:hover,
-      .ate-table-handle[aria-expanded="true"],
-      .ate-table-insert:hover:not(.is-disabled) {
+      .ate-table-handle[aria-expanded="true"] {
         border-color: var(--ate-table-handle-active-background);
         background: var(--ate-table-handle-active-background);
         color: var(--ate-table-handle-active-color);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+        transform: scale(1.06);
+      }
+
+      .ate-table-insert:hover:not(.is-disabled),
+      .ate-table-insert:focus-visible:not(.is-disabled) {
+        opacity: 1;
+        transform: scale(1);
+        border-color: var(--ate-table-handle-active-background);
+        background: var(--ate-table-handle-active-background);
+        color: var(--ate-table-handle-active-color);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
       }
 
       .ate-table-insert.is-disabled {
         cursor: not-allowed;
-        opacity: 0.5;
+        opacity: 0.35;
       }
 
       .ate-table-handle:focus-visible,
       .ate-table-insert:focus-visible {
+        opacity: 1;
         outline: 2px solid var(--ate-primary);
-        outline-offset: 1px;
+        outline-offset: 2px;
       }
 
       .ate-table-preview {
         position: absolute;
         pointer-events: none;
+        transition: opacity 120ms ease-out;
       }
 
       .ate-table-preview.is-remove {
+        border-radius: 4px;
         background: var(--ate-table-preview-remove-background);
         box-shadow: inset 0 0 0 1px var(--ate-table-preview-remove-border-color);
       }
 
+      .ate-table-preview.is-remove.is-table-band {
+        border-radius: 8px;
+      }
+
       .ate-table-preview.is-insert {
+        border-radius: 999px;
         background: var(--ate-table-preview-insert-color);
+        box-shadow: 0 0 0 2px var(--ate-primary-light, rgba(37, 99, 235, 0.15));
       }
 
       .ate-table-handle-menu {
         display: flex;
         flex-direction: column;
-        gap: 2px;
-        min-width: 200px;
+        gap: 1px;
+        min-width: 210px;
         max-width: 280px;
-        padding: var(--ate-menu-padding, 4px);
+        padding: 5px;
         background: var(--ate-menu-bg, #ffffff);
         border: 1px solid var(--ate-menu-border, rgba(0, 0, 0, 0.1));
         border-radius: var(--ate-menu-border-radius, 12px);
         box-shadow: var(--ate-menu-shadow, 0 8px 32px rgba(0, 0, 0, 0.12));
         color: var(--ate-text, #2d3748);
-        font-size: 14px;
+        font-size: 13px;
         outline: none;
       }
 
       .ate-table-handle-menu-title {
-        padding: 4px 10px 2px;
-        color: var(--ate-text-secondary, #64748b);
-        font-size: 12px;
+        padding: 4px 8px 5px;
+        color: var(--ate-text-muted, #94a3b8);
+        font-size: 11px;
         font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
       }
 
       .ate-table-handle-menu-item {
@@ -590,7 +641,7 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
         align-items: center;
         gap: 2px 8px;
         width: 100%;
-        padding: 6px 10px;
+        padding: 6px 8px;
         border: none;
         border-radius: var(--ate-sub-border-radius, 8px);
         background: transparent;
@@ -598,11 +649,38 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
         font: inherit;
         text-align: left;
         cursor: pointer;
+        transition:
+          background-color 120ms ease-out,
+          color 120ms ease-out;
+      }
+
+      .ate-table-handle-menu-icon {
+        font-size: 16px;
+        color: var(--ate-text-secondary, #64748b);
+        flex-shrink: 0;
+        transition: color 120ms ease-out;
+      }
+
+      .ate-table-handle-menu-glyph {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        font-size: 13px;
+        line-height: 1;
+        color: var(--ate-text-secondary, #64748b);
+        flex-shrink: 0;
       }
 
       .ate-table-handle-menu-item:hover:not(.is-disabled),
       .ate-table-handle-menu-item:focus-visible {
         background: var(--ate-surface-tertiary, #f1f5f9);
+      }
+
+      .ate-table-handle-menu-item:hover:not(.is-disabled) .ate-table-handle-menu-icon,
+      .ate-table-handle-menu-item:hover:not(.is-disabled) .ate-table-handle-menu-glyph {
+        color: var(--ate-text, #2d3748);
       }
 
       .ate-table-handle-menu-item:focus-visible {
@@ -615,7 +693,17 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
         font-weight: 600;
       }
 
+      .ate-table-handle-menu-item.is-active .ate-table-handle-menu-icon,
+      .ate-table-handle-menu-item.is-active .ate-table-handle-menu-glyph {
+        color: var(--ate-primary, #2563eb);
+      }
+
       .ate-table-handle-menu-item.is-danger {
+        color: var(--ate-error-color, #c53030);
+      }
+
+      .ate-table-handle-menu-item.is-danger .ate-table-handle-menu-icon,
+      .ate-table-handle-menu-item.is-danger:hover:not(.is-disabled) .ate-table-handle-menu-icon {
         color: var(--ate-error-color, #c53030);
       }
 
@@ -627,8 +715,10 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
         cursor: not-allowed;
       }
 
-      .ate-table-handle-menu-item.is-disabled .ate-table-handle-menu-label {
-        opacity: 0.5;
+      .ate-table-handle-menu-item.is-disabled .ate-table-handle-menu-label,
+      .ate-table-handle-menu-item.is-disabled .ate-table-handle-menu-icon,
+      .ate-table-handle-menu-item.is-disabled .ate-table-handle-menu-glyph {
+        opacity: 0.45;
       }
 
       .ate-table-handle-menu-label {
@@ -637,18 +727,21 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
 
       .ate-table-handle-menu-reason {
         flex-basis: 100%;
+        padding-left: 24px;
         color: var(--ate-text-secondary, #64748b);
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: normal;
         white-space: normal;
       }
 
       .ate-table-handle-menu-switch {
         position: relative;
-        width: 26px;
-        height: 14px;
-        border-radius: 7px;
+        width: 28px;
+        height: 16px;
+        border-radius: 999px;
         background: var(--ate-border, #e2e8f0);
+        transition: background-color 150ms ease;
+        flex-shrink: 0;
       }
 
       .ate-table-handle-menu-switch::after {
@@ -656,10 +749,12 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
         position: absolute;
         top: 2px;
         left: 2px;
-        width: 10px;
-        height: 10px;
+        width: 12px;
+        height: 12px;
         border-radius: 50%;
         background: var(--ate-surface, #ffffff);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+        transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
       }
 
       .ate-table-handle-menu-switch.is-on {
@@ -667,13 +762,13 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
       }
 
       .ate-table-handle-menu-switch.is-on::after {
-        left: 14px;
+        transform: translateX(12px);
       }
 
       .ate-table-handle-menu-separator {
         height: 1px;
-        margin: 4px 0;
-        background: var(--ate-menu-border, rgba(0, 0, 0, 0.1));
+        margin: 4px 6px;
+        background: var(--ate-menu-border, rgba(0, 0, 0, 0.08));
       }
     `,
   ],
@@ -1307,6 +1402,7 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
     return {
       id,
       label,
+      icon: options.icon,
       danger: !!options.danger,
       separated: false,
       active: false,
@@ -1338,16 +1434,19 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
       groups = [
         [
           ...item("addRowBefore", "insertAbove", t.insertAbove, "insertBefore", {
+            icon: "addRowBefore",
             filtered: t.filteredHeader,
             preview: { kind: "insert", band: "row", edge: "start" },
           }),
           ...item("addRowAfter", "insertBelow", t.insertBelow, "insertAfter", {
+            icon: "addRowAfter",
             filtered: t.filteredHeader,
             preview: { kind: "insert", band: "row", edge: "end" },
           }),
         ],
         this.cellsItems(state, target, settings),
         item("deleteRow", "deleteRow", t.deleteRow, "delete", {
+          icon: "deleteRow",
           filtered: t.filteredHeader,
           preview: { kind: "remove", band: "row", edge: "start" },
           danger: true,
@@ -1358,17 +1457,20 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
       groups = [
         [
           ...item("toggleHeaderRow", "headerRow", t.headerRow, "toggleHeaderRow", {
+            icon: "toggleHeaderRow",
             filtered: t.filteredHeader,
             checked: rowIsHeader(map, table, 0),
             keepOpen: true,
           }),
           ...item("toggleHeaderColumn", "headerColumn", t.headerColumn, "toggleHeaderColumn", {
+            icon: "toggleHeaderColumn",
             filtered: t.filteredHeader,
             checked: columnIsHeader(map, table, 0),
             keepOpen: true,
           }),
         ],
         item("deleteTable", "deleteTable", t.deleteTable, "delete", {
+          icon: "deleteTable",
           filtered: t.filteredDeleteTable,
           preview: { kind: "remove", band: "table", edge: "start" },
           danger: true,
@@ -1379,16 +1481,19 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
         this.sortFilterItems(state, table, target, settings),
         [
           ...item("addColumnBefore", "insertLeft", t.insertLeft, "insertBefore", {
+            icon: "addColumnBefore",
             filtered: t.filteredInsertColumn,
             preview: { kind: "insert", band: "column", edge: "start" },
           }),
           ...item("addColumnAfter", "insertRight", t.insertRight, "insertAfter", {
+            icon: "addColumnAfter",
             filtered: t.filteredInsertColumn,
             preview: { kind: "insert", band: "column", edge: "end" },
           }),
         ],
         this.cellsItems(state, target, settings),
         item("deleteColumn", "deleteColumn", t.deleteColumn, "delete", {
+          icon: "deleteColumn",
           filtered: t.filteredDeleteColumn,
           preview: { kind: "remove", band: "column", edge: "start" },
           danger: true,
@@ -1417,6 +1522,7 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
         return [];
       }
       const entry = this.actionItem(state, target, action, label, action, {
+        icon: action,
         filtered: t.filteredCells,
       });
       return entry.disabled && !entry.reason ? [] : [entry];
@@ -1438,15 +1544,16 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
     const items: AteHandleMenuItem[] = [];
     if (sort) {
       const current = columnSortDirection(state, target.tablePos, target.index);
-      const options: [string, string, AteTableSortDirection][] = [
-        ["sortAscending", t.sortAscending, "asc"],
-        ["sortDescending", t.sortDescending, "desc"],
+      const options: [string, string, AteTableSortDirection, string][] = [
+        ["sortAscending", t.sortAscending, "asc", "↑"],
+        ["sortDescending", t.sortDescending, "desc", "↓"],
       ];
-      for (const [id, label, dir] of options) {
+      for (const [id, label, dir, glyph] of options) {
         items.push({
           ...base,
           id,
           label,
+          glyph,
           active: current === dir,
           disabled: !sortable,
           reason: !sortable && merged ? t.sortMergedCells : null,
@@ -1460,6 +1567,7 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
         ...base,
         id: "filter",
         label: t.filterColumn,
+        glyph: "⏷",
         active: !!info?.filter,
         disabled: !sortable,
         reason: !sortable && merged ? t.filterMergedCells : null,

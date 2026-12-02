@@ -53,7 +53,10 @@ export const ATE_IMAGE_BUBBLE_MENU_KEYS = [
 
 export type AteImageBubbleMenuKey = (typeof ATE_IMAGE_BUBBLE_MENU_KEYS)[number];
 
-export type AteImageBubbleMenuConfig = Partial<Record<AteImageBubbleMenuKey, boolean>>;
+export interface AteImageBubbleMenuConfig extends Partial<Record<AteImageBubbleMenuKey, boolean>> {
+  /** Extra buttons shown before the delete button, only while the editor is editable */
+  custom?: AteCustomBubbleMenuItem[];
+}
 
 /**
  * Clés des options du menu de table

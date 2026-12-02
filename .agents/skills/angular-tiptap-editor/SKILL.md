@@ -297,6 +297,10 @@ The built-in `resizableImage` node (exported as `AteResizableImage`) serializes 
 - **`(imageRejected)` (`AteImageRejection`)**: Emitted when a **file** (from clipboard paste, drag-and-drop, toolbar/slash-menu/bubble-menu file picker, or `uploadImage` API) is rejected (`reason: 'invalid-type' | 'too-large' | 'upload-failed'`, `file: File`, `source: 'paste' | 'drop' | 'picker' | 'api'`).
 - **`(pastedImageRejected)` (`AtePastedImageRejection`)**: Emitted when an **`<img src="...">` inside pasted HTML** (e.g. from Google Docs, Notion, or Word) is dropped because its source is unreachable (`reason: 'unreachable'` for `attachment:`, `file:`, `cid:`, foreign `blob:`) or because a base64 image inside pasted HTML failed validation or upload (`reason: 'invalid-type' | 'too-large' | 'upload-failed'`, `src: string`).
 
+### Custom Image Menu Buttons
+
+`imageBubbleMenu: { custom: [{ key: "caption", label: "Add caption", icon: "edit", command: editor => ... }] }` adds buttons to the image bubble menu (same `AteCustomBubbleMenuItem` as `bubbleMenu.custom`). They show before the delete button, only while the editor is editable, and `command` runs with the image selected.
+
 ---
 
 ## 🔤 Font Family and Font Size

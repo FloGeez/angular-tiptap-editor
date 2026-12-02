@@ -6,6 +6,7 @@ import { AteImageService } from "../../../services/ate-image.service";
 import {
   AteImageBubbleMenuConfig,
   ATE_IMAGE_BUBBLE_MENU_KEYS,
+  AteImageBubbleMenuKey,
 } from "../../../models/ate-bubble-menu.model";
 import { ATE_DEFAULT_IMAGE_BUBBLE_MENU_CONFIG } from "../../../config/ate-editor.config";
 import { AteBaseBubbleMenu } from "../base/ate-base-bubble-menu";
@@ -85,6 +86,18 @@ import { AteImageSizesConfig, AteImageUploadOptions } from "../../../models/ate-
           (buttonClick)="onCommand('alignRight', $event)"></ate-button>
       }
 
+      @if (customItems().length && state().isEditable) {
+        @if (imageBubbleMenuConfig().separator) {
+          <ate-separator />
+        }
+        @for (item of customItems(); track item.key) {
+          <ate-button
+            [icon]="item.icon"
+            [title]="item.label"
+            (buttonClick)="item.command(editor())"></ate-button>
+        }
+      }
+
       @if (
         imageBubbleMenuConfig().separator &&
         imageBubbleMenuConfig().deleteImage &&
@@ -118,8 +131,10 @@ export class AteImageBubbleMenuComponent extends AteBaseBubbleMenu {
     ATE_IMAGE_BUBBLE_MENU_KEYS.forEach(key => {
       result[key] = c[key] ?? true;
     });
-    return result as Required<AteImageBubbleMenuConfig>;
+    return result as Required<Record<AteImageBubbleMenuKey, boolean>>;
   });
+
+  readonly customItems = computed(() => this.config().custom ?? []);
 
   hasAlignmentButtons = computed(
     () =>

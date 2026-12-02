@@ -518,7 +518,6 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
           border-color 120ms ease-out,
           color 120ms ease-out,
           opacity 120ms ease-out,
-          transform 120ms ease-out,
           box-shadow 120ms ease-out;
       }
 
@@ -558,18 +557,9 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
       }
 
       .ate-table-handle:hover,
-      .ate-table-handle[aria-expanded="true"] {
-        border-color: var(--ate-table-handle-active-background);
-        background: var(--ate-table-handle-active-background);
-        color: var(--ate-table-handle-active-color);
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-        transform: scale(1.06);
-      }
-
+      .ate-table-handle[aria-expanded="true"],
       .ate-table-insert:hover:not(.is-disabled),
       .ate-table-insert:focus-visible:not(.is-disabled) {
-        opacity: 1;
-        transform: scale(1);
         border-color: var(--ate-table-handle-active-background);
         background: var(--ate-table-handle-active-background);
         color: var(--ate-table-handle-active-color);
@@ -613,16 +603,16 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
       .ate-table-handle-menu {
         display: flex;
         flex-direction: column;
-        gap: 1px;
+        gap: 2px;
         min-width: 210px;
         max-width: 280px;
-        padding: 5px;
+        padding: var(--ate-menu-padding, 4px);
         background: var(--ate-menu-bg, #ffffff);
         border: 1px solid var(--ate-menu-border, rgba(0, 0, 0, 0.1));
         border-radius: var(--ate-menu-border-radius, 12px);
         box-shadow: var(--ate-menu-shadow, 0 8px 32px rgba(0, 0, 0, 0.12));
         color: var(--ate-text, #2d3748);
-        font-size: 13px;
+        font-size: 14px;
         outline: none;
       }
 
@@ -1312,6 +1302,22 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
     if (this.menu() !== target) {
       return;
     }
+    const isRow = target.kind === "row";
+    this.tippyInstance?.setProps({
+      placement: isRow ? "right-start" : "bottom-start",
+      popperOptions: {
+        modifiers: [
+          {
+            name: "flip",
+            options: {
+              fallbackPlacements: isRow
+                ? ["left-start", "bottom-start", "top-start"]
+                : ["top-start", "bottom-end", "top-end"],
+            },
+          },
+        ],
+      },
+    });
     this.tippyInstance?.show();
     this.focusLater(() => {
       const items = Array.from(
@@ -1340,21 +1346,10 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
   private menuAnchor(): DOMRect {
     const target = this.menu();
     const handle = target ? this.handleElement(target.kind) : null;
-    const layout = this.layout();
     if (!target || !handle) {
       return new DOMRect(-9999, -9999, 0, 0);
     }
-    const rect = handle.getBoundingClientRect();
-    if (target.kind !== "row" || !layout) {
-      return rect;
-    }
-    const origin = this.host.nativeElement.getBoundingClientRect();
-    return new DOMRect(
-      rect.left,
-      origin.top + layout.rowBand.top,
-      rect.width,
-      layout.rowBand.height
-    );
+    return handle.getBoundingClientRect();
   }
 
   private act(target: AteTableHandleTarget, action: AteTableHandleAction) {

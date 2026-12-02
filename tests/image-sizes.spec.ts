@@ -56,11 +56,15 @@ async function selectImageIn(page: Page, html: string) {
     editor.view.focus();
   }, html);
   await expect(page.getByRole("button", { name: "Download Image" })).toBeVisible();
+  // WebKit reports an SVG's rendered width as naturalWidth, so wait for the load instead of 2000
   await expect
     .poll(() =>
-      page.locator(".ProseMirror img").evaluate(img => (img as HTMLImageElement).naturalWidth)
+      page.locator(".ProseMirror img").evaluate(img => {
+        const image = img as HTMLImageElement;
+        return image.complete && image.naturalWidth > 0;
+      })
     )
-    .toBe(2000);
+    .toBe(true);
 }
 
 const imageSize = (page: Page) =>

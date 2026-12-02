@@ -100,7 +100,7 @@ interface AteHandleMenuItem {
   id: string;
   label: string;
   icon?: AteIconKey;
-  glyph?: string;
+  glyph?: "asc" | "desc" | "filter";
   danger: boolean;
   separated: boolean;
   active: boolean;
@@ -472,7 +472,23 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
           @if (item.icon) {
             <ate-icon class="ate-table-handle-menu-icon" [name]="item.icon" />
           } @else if (item.glyph) {
-            <span class="ate-table-handle-menu-glyph" aria-hidden="true">{{ item.glyph }}</span>
+            <svg
+              class="ate-table-handle-menu-glyph"
+              viewBox="0 -960 960 960"
+              fill="currentColor"
+              aria-hidden="true">
+              @switch (item.glyph) {
+                @case ("asc") {
+                  <path d="M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z" />
+                }
+                @case ("desc") {
+                  <path d="M440-800v487L216-537l-56 57 320 320 320-320-56-57-224 224v-487h-80Z" />
+                }
+                @case ("filter") {
+                  <path d="M400-240v-80h160v80H400ZM240-440v-80h480v80H240ZM120-640v-80h720v80H120Z" />
+                }
+              }
+            </svg>
           }
           <span class="ate-table-handle-menu-label">{{ item.label }}</span>
           @if (item.checked !== null) {
@@ -1539,9 +1555,9 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
     const items: AteHandleMenuItem[] = [];
     if (sort) {
       const current = columnSortDirection(state, target.tablePos, target.index);
-      const options: [string, string, AteTableSortDirection, string][] = [
-        ["sortAscending", t.sortAscending, "asc", "↑"],
-        ["sortDescending", t.sortDescending, "desc", "↓"],
+      const options: [string, string, AteTableSortDirection, "asc" | "desc"][] = [
+        ["sortAscending", t.sortAscending, "asc", "asc"],
+        ["sortDescending", t.sortDescending, "desc", "desc"],
       ];
       for (const [id, label, dir, glyph] of options) {
         items.push({
@@ -1562,7 +1578,7 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
         ...base,
         id: "filter",
         label: t.filterColumn,
-        glyph: "⏷",
+        glyph: "filter",
         active: !!info?.filter,
         disabled: !sortable,
         reason: !sortable && merged ? t.filterMergedCells : null,

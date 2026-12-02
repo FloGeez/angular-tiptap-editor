@@ -1,0 +1,1 @@
+**Image Menu Over Tall Images**: The image bubble menu sits above the image and flips below it when there is no room, so over an image taller than the visible area neither side fit and the menu stayed out of view, clipped above the top. It now slides down onto the image, inside the visible area. Menus over text are unchanged.

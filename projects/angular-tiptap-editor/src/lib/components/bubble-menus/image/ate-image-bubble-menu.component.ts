@@ -153,6 +153,27 @@ export class AteImageBubbleMenuComponent extends AteBaseBubbleMenu {
   }
 
   override getSelectionRect(): DOMRect {
+    return this.keepRoomForMenu(this.getImageRect());
+  }
+
+  /**
+   * Over an image whose top is scrolled out and with no room for the menu below it either,
+   * neither placement is in view: anchor the menu to the top of the visible part of the image.
+   */
+  private keepRoomForMenu(rect: DOMRect): DOMRect {
+    const area = (
+      this.editor()?.options.element as HTMLElement | undefined
+    )?.getBoundingClientRect();
+    const visibleTop = Math.max(area?.top ?? 0, 0);
+    const visibleBottom = Math.min(area?.bottom ?? window.innerHeight, window.innerHeight);
+    const room = this.menuRef().nativeElement.offsetHeight + 16;
+    if (rect.top >= visibleTop || visibleBottom - rect.bottom >= room) {
+      return rect;
+    }
+    return new DOMRect(rect.left, Math.min(visibleTop + room, rect.bottom), rect.width, 0);
+  }
+
+  private getImageRect(): DOMRect {
     const ed = this.editor();
     if (!ed) {
       return new DOMRect(0, 0, 0, 0);

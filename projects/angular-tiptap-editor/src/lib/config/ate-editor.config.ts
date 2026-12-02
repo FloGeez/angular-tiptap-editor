@@ -178,6 +178,7 @@ export const ATE_DEFAULT_CONFIG: AteEditorConfig = {
   enableTableSort: false,
   enableTableFilter: false,
   enableTableHandles: false,
+  enableImageMultiSelect: false,
   blockControls: "none",
   floatingToolbar: false,
   toolbar: ATE_DEFAULT_TOOLBAR_CONFIG,

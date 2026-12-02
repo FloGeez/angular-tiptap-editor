@@ -1,0 +1,1 @@
+**Resize Handles on Wide Images**: The resize handles started from the image's `width` attribute or natural size, but an image wider than the editor is shown smaller (`max-width: 100%`), so dragging a handle changed nothing on screen until the drag passed the hidden extra width, and then the image jumped. The drag now starts from the size the image has on screen.

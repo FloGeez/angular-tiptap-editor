@@ -50,6 +50,7 @@ import { AteTableExtension } from "../../extensions/ate-table.extension";
 import { AteSourceStyles } from "../../extensions/ate-source-styles.extension";
 import { AteTableSort, refreshTableSort } from "../../extensions/ate-table-sort.extension";
 import { AteTableHandles } from "../../extensions/ate-table-handles.extension";
+import { AteImageMultiSelect } from "../../extensions/ate-image-multi-select.extension";
 import { AteTocNodeOptions } from "../table-of-contents/ate-toc-node.component";
 import { AteTiptapStateExtension } from "../../extensions/ate-tiptap-state.extension";
 import { AteToolbarComponent } from "../toolbar/ate-toolbar.component";
@@ -129,6 +130,7 @@ import { concat, defer, Observable, of, tap } from "rxjs";
 import {
   AteImageUploadHandler,
   AteImageSrcResolver,
+  AteImageSizesConfig,
   AteImageUploadOptions,
   AteImageUploadResult,
   AteImageRejection,
@@ -258,6 +260,7 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
           [editor]="editor()!"
           [config]="finalImageBubbleMenuConfig()"
           [imageUpload]="finalImageUploadConfig()"
+          [sizes]="finalImageSizesConfig()"
           [style.display]="editorFullyInitialized() ? 'block' : 'none'"></ate-image-bubble-menu>
       }
 
@@ -945,7 +948,8 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
       }
 
       :host ::ng-deep .ProseMirror img.ProseMirror-selectednode,
-      :host ::ng-deep .resizable-image-container.selected img {
+      :host ::ng-deep .resizable-image-container.selected img,
+      :host ::ng-deep .ate-image-set-selected img {
         border-color: var(--ate-image-selected-color);
         transition: all 0.2s ease;
       }
@@ -1355,6 +1359,9 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   enableTableSort = input<boolean | undefined, unknown>(undefined, {
     transform: transformBooleanInput,
   });
+  enableImageMultiSelect = input<boolean | undefined, unknown>(undefined, {
+    transform: transformBooleanInput,
+  });
   enableTableFilter = input<boolean | undefined, unknown>(undefined, {
     transform: transformBooleanInput,
   });
@@ -1389,6 +1396,8 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
     transform: transformBooleanInput,
   });
   imageBubbleMenu = input<Partial<AteImageBubbleMenuConfig> | undefined>(undefined);
+  /** Widths of the Small, Medium and Large buttons of the image bubble menu, in px or as a percentage */
+  imageSizes = input<AteImageSizesConfig | undefined>(undefined);
 
   // Configuration de la toolbar
   toolbar = input<Partial<AteToolbarConfig> | undefined>(undefined);
@@ -1482,6 +1491,7 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   private _characterCount = signal<number>(0);
   private _wordCount = signal<number>(0);
   private _isDragOver = signal<boolean>(false);
+  private draggingFromEditor = false;
   private _editorFullyInitialized = signal<boolean>(false);
   /** Technical config the current editor was created with, see `technicalConfig()` */
   private editorTechnicalConfig: unknown[] | null = null;
@@ -1622,6 +1632,11 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
     () => this.showImageBubbleMenu() ?? this.effectiveConfig().showImageBubbleMenu ?? true
   );
 
+  readonly finalImageSizesConfig = computed<AteImageSizesConfig>(() => ({
+    ...this.effectiveConfig().imageSizes,
+    ...this.imageSizes(),
+  }));
+
   readonly finalImageBubbleMenuConfig = computed(() => {
     const fromInput = this.imageBubbleMenu();
     const fromConfig = this.effectiveConfig().imageBubbleMenu;
@@ -1724,6 +1739,9 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   );
   readonly finalEnableTableHandles = computed(
     () => this.enableTableHandles() ?? this.effectiveConfig().enableTableHandles ?? false
+  );
+  readonly finalEnableImageMultiSelect = computed(
+    () => this.enableImageMultiSelect() ?? this.effectiveConfig().enableImageMultiSelect ?? false
   );
   readonly finalBlockControls = computed(
     () => this.blockControls() ?? this.effectiveConfig().blockControls ?? "none"
@@ -2165,6 +2183,9 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
         },
         srcResolver: () => this.editorCommandsService.srcResolver,
       }),
+      AteImageMultiSelect.configure({
+        enabled: () => untracked(() => this.finalEnableImageMultiSelect()),
+      }),
       AtePastedImage.configure({
         shouldRehost: () => this.editorCommandsService.hasUploadHandler,
         rehost: file => this.editorCommandsService.rehostImage(file, this.getImageUploadOptions()),
@@ -2464,6 +2485,11 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   }
 
   onDragOver(event: DragEvent) {
+    // Content dragged from this editor is moved by ProseMirror, never uploaded.
+    this.draggingFromEditor = !!this.editor()?.view.dragging;
+    if (this.draggingFromEditor) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     this._isDragOver.set(true);
@@ -2471,10 +2497,18 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
 
   onDrop(event: DragEvent) {
     const editor = this.editor();
-    if (editor) {
-      this.editorCommandsService.handleImageDrop(editor, event, this.getImageUploadOptions());
-      this._isDragOver.set(false);
+    if (!editor) {
+      return;
     }
+    // ProseMirror clears view.dragging in its own drop handler, before the event bubbles up here.
+    const fromEditor = this.draggingFromEditor || !!editor.view.dragging;
+    this.draggingFromEditor = false;
+    this._isDragOver.set(false);
+    // Chromium also puts a dragged <img> in dataTransfer.files: uploading it would add a copy.
+    if (fromEditor) {
+      return;
+    }
+    this.editorCommandsService.handleImageDrop(editor, event, this.getImageUploadOptions());
   }
 
   private getImageUploadOptions(): AteImageUploadOptions {

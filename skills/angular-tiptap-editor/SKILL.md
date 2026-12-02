@@ -272,6 +272,10 @@ export class ImageUploaderComponent {
 
 Pass in `[config]="{ imageUpload: { handler: uploadHandler, maxSize: 5, allowedTypes: ['image/png', 'image/jpeg', 'image/webp'] } }"` or `[imageUploadHandler]="uploadHandler"`.
 
+### Image Size Buttons (`imageSizes`)
+
+Small, Medium and Large set 300, 500 and 800 px by default. Pass `[imageSizes]="{ small: '33%', medium: '50%', large: '100%' }"` or `imageSizes` in `[config]` (type `AteImageSizesConfig`): a number is a width in px, a `"N%"` string is a share of the content width of the block that holds the image. The height follows the aspect ratio; keys left out keep their default.
+
 ### Image URL Resolver (`imageSrcResolver`)
 
 Maps the `src` stored in the document to the URL the editor displays, without changing the document. Use it for images behind authentication (fetch with a token, display a `blob:` URL). Pass `[imageSrcResolver]="resolve"` or `imageSrcResolver` in `[config]`; type `AteImageSrcResolver = (src: string) => string | Promise<string> | Observable<string>`.
@@ -293,6 +297,10 @@ The built-in `resizableImage` node (exported as `AteResizableImage`) serializes 
 - **`(imageRejected)` (`AteImageRejection`)**: Emitted when a **file** (from clipboard paste, drag-and-drop, toolbar/slash-menu/bubble-menu file picker, or `uploadImage` API) is rejected (`reason: 'invalid-type' | 'too-large' | 'upload-failed'`, `file: File`, `source: 'paste' | 'drop' | 'picker' | 'api'`).
 - **`(pastedImageRejected)` (`AtePastedImageRejection`)**: Emitted when an **`<img src="...">` inside pasted HTML** (e.g. from Google Docs, Notion, or Word) is dropped because its source is unreachable (`reason: 'unreachable'` for `attachment:`, `file:`, `cid:`, foreign `blob:`) or because a base64 image inside pasted HTML failed validation or upload (`reason: 'invalid-type' | 'too-large' | 'upload-failed'`, `src: string`).
 
+### Custom Image Menu Buttons
+
+`imageBubbleMenu: { custom: [{ key: "caption", label: "Add caption", icon: "edit", command: editor => ... }] }` adds buttons to the image bubble menu (same `AteCustomBubbleMenuItem` as `bubbleMenu.custom`). They show before the delete button, only while the editor is editable, and `command` runs with the image selected.
+
 ---
 
 ## 🔤 Font Family and Font Size
@@ -303,6 +311,14 @@ Opt-in: `toolbar: { fontFamily: true, fontSize: true }` and/or `bubbleMenu: { fo
 - Font size: `− 16 +` at rest, neighbouring sizes `15 16 17` on hover. Click a neighbour (one pixel), hold (repeats) or drag (scrolls); the middle opens a row of sizes, "Default", a slider and a size field. `Mod+Shift+.` / `Mod+Shift+,` step the size when the size menu is enabled.
 - Choices: `fonts: { families: [{ label, value }], sizes: ["16px", ...] }` (defaults `ATE_DEFAULT_FONT_FAMILIES`, `ATE_DEFAULT_FONT_SIZES`). The editor does not load fonts: list fonts the app loads.
 - Stored as `textStyle` attributes (`<span style="font-family; font-size">`), exported to Markdown as HTML blocks, kept on paste while the matching menu is shown, unless `paste.fontFamilies` / `paste.fontSizes` say otherwise.
+
+## 🖼️ Several Images
+
+Opt-in (`enableImageMultiSelect: true`, default `false`): Ctrl/Cmd + click adds an image to the selection or removes it, a plain click selects one image.
+
+- Selection: `AteImageSetSelection`, one range per image (like `CellSelection`). `ateSelectedImagePositions(selection)` lists the selected images, `ateImageSelection(doc, positions)` builds the selection (one image gives a `NodeSelection`).
+- Side handle of a selected image: every selected image gets the dragged width, each with its own aspect ratio, in one transaction.
+- Image bubble menu with several images: only size, alignment and delete, applied to all of them; change and download are hidden.
 
 ## 📊 Table Sorting
 

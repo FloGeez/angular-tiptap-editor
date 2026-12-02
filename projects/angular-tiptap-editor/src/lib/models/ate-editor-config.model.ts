@@ -8,7 +8,7 @@ import {
   AteCellBubbleMenuConfig,
 } from "./ate-bubble-menu.model";
 import { AteSlashCommandsConfig } from "../config/ate-slash-commands.config";
-import { AteImageSrcResolver, AteImageUploadConfig } from "./ate-image.model";
+import { AteImageSizesConfig, AteImageSrcResolver, AteImageUploadConfig } from "./ate-image.model";
 import { AtePasteConfig } from "./ate-paste.model";
 import { AteFontsConfig } from "./ate-font.model";
 import { AteTocConfig } from "./ate-toc.model";
@@ -104,6 +104,11 @@ export interface AteEditorConfig {
   enableTableFilter?: boolean;
   /** Row, column and table handles instead of the table menus (opt-in, `false` by default) */
   enableTableHandles?: boolean;
+  /**
+   * Enable selecting several images with Ctrl/Cmd + click (opt-in, `false` by default). The side handles
+   * and the image bubble menu size, alignment and delete buttons then apply to every selected image.
+   */
+  enableImageMultiSelect?: boolean;
   /** Maximum number of characters allowed */
   maxCharacters?: number;
   /**
@@ -122,6 +127,8 @@ export interface AteEditorConfig {
   bubbleMenu?: AteBubbleMenuConfig;
   /** Image context menu configuration */
   imageBubbleMenu?: AteImageBubbleMenuConfig;
+  /** Widths of the Small, Medium and Large buttons of the image bubble menu, in px or as a percentage of the available width */
+  imageSizes?: AteImageSizesConfig;
   /** Table context menu configuration */
   tableBubbleMenu?: AteTableBubbleMenuConfig;
   /** Cell context menu configuration */

@@ -6,10 +6,11 @@ import { AteImageService } from "../../../services/ate-image.service";
 import {
   AteImageBubbleMenuConfig,
   ATE_IMAGE_BUBBLE_MENU_KEYS,
+  AteImageBubbleMenuKey,
 } from "../../../models/ate-bubble-menu.model";
 import { ATE_DEFAULT_IMAGE_BUBBLE_MENU_CONFIG } from "../../../config/ate-editor.config";
 import { AteBaseBubbleMenu } from "../base/ate-base-bubble-menu";
-import { AteImageUploadOptions } from "../../../models/ate-image.model";
+import { AteImageSizesConfig, AteImageUploadOptions } from "../../../models/ate-image.model";
 
 @Component({
   selector: "ate-image-bubble-menu",
@@ -18,19 +19,24 @@ import { AteImageUploadOptions } from "../../../models/ate-image.model";
   imports: [AteButtonComponent, AteSeparatorComponent],
   template: `
     <div #menuRef class="bubble-menu" (mousedown)="$event.preventDefault()">
-      @if (imageBubbleMenuConfig().changeImage && editor().isEditable) {
+      @if (imageBubbleMenuConfig().changeImage && editor().isEditable && !multipleImages()) {
         <ate-button
           icon="changeImage"
           [title]="t().changeImage"
           (buttonClick)="onCommand('changeImage', $event)"></ate-button>
       }
-      @if (imageBubbleMenuConfig().downloadImage) {
+      @if (imageBubbleMenuConfig().downloadImage && !multipleImages()) {
         <ate-button
           icon="downloadImage"
           [title]="t().downloadImage"
           (buttonClick)="onCommand('downloadImage', $event)"></ate-button>
       }
-      @if (imageBubbleMenuConfig().separator && hasResizeButtons() && editor().isEditable) {
+      @if (
+        imageBubbleMenuConfig().separator &&
+        hasResizeButtons() &&
+        editor().isEditable &&
+        !multipleImages()
+      ) {
         <ate-separator />
       }
       @if (imageBubbleMenuConfig().resizeSmall && editor().isEditable) {
@@ -85,6 +91,18 @@ import { AteImageUploadOptions } from "../../../models/ate-image.model";
           (buttonClick)="onCommand('alignRight', $event)"></ate-button>
       }
 
+      @if (customItems().length && state().isEditable) {
+        @if (imageBubbleMenuConfig().separator) {
+          <ate-separator />
+        }
+        @for (item of customItems(); track item.key) {
+          <ate-button
+            [icon]="item.icon"
+            [title]="item.label"
+            (buttonClick)="item.command(editor())"></ate-button>
+        }
+      }
+
       @if (
         imageBubbleMenuConfig().separator &&
         imageBubbleMenuConfig().deleteImage &&
@@ -110,14 +128,18 @@ export class AteImageBubbleMenuComponent extends AteBaseBubbleMenu {
 
   imageUpload = input<AteImageUploadOptions>({});
 
+  sizes = input<AteImageSizesConfig>({});
+
   imageBubbleMenuConfig = computed(() => {
     const c = this.config();
     const result: Record<string, boolean> = {};
     ATE_IMAGE_BUBBLE_MENU_KEYS.forEach(key => {
       result[key] = c[key] ?? true;
     });
-    return result as Required<AteImageBubbleMenuConfig>;
+    return result as Required<Record<AteImageBubbleMenuKey, boolean>>;
   });
+
+  readonly customItems = computed(() => this.config().custom ?? []);
 
   hasAlignmentButtons = computed(
     () =>
@@ -125,6 +147,9 @@ export class AteImageBubbleMenuComponent extends AteBaseBubbleMenu {
       this.imageBubbleMenuConfig().alignCenter ||
       this.imageBubbleMenuConfig().alignRight
   );
+
+  /** Several images are selected: only the buttons that apply to all of them are shown */
+  multipleImages = computed(() => this.state().selection.type === "images");
 
   hasResizeButtons = computed(() => {
     const c = this.imageBubbleMenuConfig();
@@ -153,6 +178,27 @@ export class AteImageBubbleMenuComponent extends AteBaseBubbleMenu {
   }
 
   override getSelectionRect(): DOMRect {
+    return this.keepRoomForMenu(this.getImageRect());
+  }
+
+  /**
+   * Over an image whose top is scrolled out and with no room for the menu below it either,
+   * neither placement is in view: anchor the menu to the top of the visible part of the image.
+   */
+  private keepRoomForMenu(rect: DOMRect): DOMRect {
+    const area = (
+      this.editor()?.options.element as HTMLElement | undefined
+    )?.getBoundingClientRect();
+    const visibleTop = Math.max(area?.top ?? 0, 0);
+    const visibleBottom = Math.min(area?.bottom ?? window.innerHeight, window.innerHeight);
+    const room = this.menuRef().nativeElement.offsetHeight + 16;
+    if (rect.top >= visibleTop || visibleBottom - rect.bottom >= room) {
+      return rect;
+    }
+    return new DOMRect(rect.left, Math.min(visibleTop + room, rect.bottom), rect.width, 0);
+  }
+
+  private getImageRect(): DOMRect {
     const ed = this.editor();
     if (!ed) {
       return new DOMRect(0, 0, 0, 0);
@@ -197,15 +243,33 @@ export class AteImageBubbleMenuComponent extends AteBaseBubbleMenu {
       case "downloadImage":
         this.editorCommands.downloadImage(editor);
         break;
-      case "resizeSmall":
-        this.imageService.resizeImageToSmall(editor);
+      case "resizeSmall": {
+        const size = this.sizes().small;
+        if (size === undefined) {
+          this.imageService.resizeImageToSmall(editor);
+        } else {
+          this.imageService.resizeImageToSize(editor, size);
+        }
         break;
-      case "resizeMedium":
-        this.imageService.resizeImageToMedium(editor);
+      }
+      case "resizeMedium": {
+        const size = this.sizes().medium;
+        if (size === undefined) {
+          this.imageService.resizeImageToMedium(editor);
+        } else {
+          this.imageService.resizeImageToSize(editor, size);
+        }
         break;
-      case "resizeLarge":
-        this.imageService.resizeImageToLarge(editor);
+      }
+      case "resizeLarge": {
+        const size = this.sizes().large;
+        if (size === undefined) {
+          this.imageService.resizeImageToLarge(editor);
+        } else {
+          this.imageService.resizeImageToSize(editor, size);
+        }
         break;
+      }
       case "resizeOriginal":
         this.imageService.resizeImageToOriginal(editor);
         break;

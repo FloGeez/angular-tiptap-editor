@@ -173,7 +173,7 @@ export class AteImageService {
       typeof size === "number"
         ? size
         : Math.round((availableWidth(dom) * Number.parseFloat(size)) / 100);
-    if (!width) {
+    if (!Number.isFinite(width) || width <= 0) {
       return;
     }
     const ratio =

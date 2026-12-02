@@ -65,6 +65,19 @@ export interface AtePastedImageRejection {
   src: string;
 }
 
+/**
+ * Width set by a size button of the image bubble menu: a number of pixels, or a percentage
+ * (for example `"50%"`) of the width available to the image in the block that holds it.
+ */
+export type AteImageSize = number | `${number}%`;
+
+/** Widths of the Small, Medium and Large buttons of the image bubble menu. A missing key keeps the default size. */
+export interface AteImageSizesConfig {
+  small?: AteImageSize;
+  medium?: AteImageSize;
+  large?: AteImageSize;
+}
+
 export interface AteResizeOptions {
   width?: number;
   height?: number;

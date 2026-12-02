@@ -56,6 +56,7 @@ function prefersReducedMotion(): boolean {
         class="ate-control-btn ate-block-drag"
         draggable="true"
         (mousedown)="onDragHandleMouseDown($event)"
+        (mouseup)="onDragHandleMouseUp()"
         (dragstart)="onDragStart($event)"
         (dragend)="onDragEnd()"
         [ateTooltip]="i18n.editor().blockDrag"
@@ -301,6 +302,14 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
       // Force whole-node selection. This is crucial for atomic nodes like tables and images.
       ed.commands.setNodeSelection(data.pos);
     }
+  }
+
+  /**
+   * The mousedown cannot prevent the default (that would cancel the native drag), so the handle takes the focus.
+   * Releasing it gives it back to the editor, or keys like Backspace and Delete never reach the selected block.
+   */
+  onDragHandleMouseUp() {
+    this.editor()?.view.focus();
   }
 
   addBlock(event: MouseEvent) {

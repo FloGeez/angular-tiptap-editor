@@ -43,6 +43,7 @@ Detailed documentation for `AngularTiptapEditorComponent` inputs, outputs, and c
 | `slashCommands`        | `AteSlashCommandsConfig`                         | All enabled         | Detailed slash commands config                      |
 | `imageUploadHandler`   | `AteImageUploadHandler`                          | `undefined`         | Custom image upload function (toolbar, drop, paste) |
 | `imageSrcResolver`     | `AteImageSrcResolver`                            | `undefined`         | Maps a stored image `src` to the URL to display     |
+| `imageSizes`           | `AteImageSizesConfig`                            | 300 / 500 / 800 px  | Widths of the Small, Medium and Large image buttons |
 | `stateCalculators`     | `AteStateCalculator[]`                           | `[]`                | Custom reactive state logic                         |
 | `tiptapExtensions`     | `(Extension \| Node \| Mark)[]`                  | `[]`                | Additional Tiptap extensions                        |
 | `tiptapOptions`        | `Partial<EditorOptions>`                         | `{}`                | Additional Tiptap editor options                    |
@@ -53,6 +54,8 @@ Detailed documentation for `AngularTiptapEditorComponent` inputs, outputs, and c
 > **Overriding built-in extensions**: a custom extension in `tiptapExtensions` whose `name` matches a built-in ATE extension (such as `highlight`, `textStyle`, `textAlign`, `placeholder` or `resizableImage`) or a `StarterKit` extension (`link`, `codeBlock`, `heading`, ...) replaces the built-in one (and takes precedence over `starterKitOptions.<key>`). In Angular dev mode (`isDevMode()`), a one-time `[ATE]` warning per editor instance lists the replaced extensions, the ATE UI features that depend on them, and any ignored `starterKitOptions` keys. See [Custom Tiptap Extensions](ADVANCED.md#️-custom-tiptap-extensions).
 
 > **Custom image menu buttons**: `imageBubbleMenu.custom` takes the same `AteCustomBubbleMenuItem[]` as `bubbleMenu.custom` (`key`, `label`, `icon`, `command(editor)`). The buttons show before the delete button, only while the editor is editable, and `command` runs with the image selected.
+
+> **Image size buttons**: the Small, Medium and Large buttons of the image bubble menu set 300, 500 and 800 px by default. `imageSizes` (input or `[config]`) changes any of them: a number is a width in pixels, a string like `"50%"` is a share of the content width of the block that holds the image (the editor, a blockquote, a list item...), so the three sizes stay distinct on narrow editors. The height follows the image's aspect ratio. Keys left out keep their default.
 
 > **Image upload flows**: `imageUploadHandler` is invoked for all file-based image insertions: toolbar picker, drag-and-drop, and clipboard paste.
 >
@@ -127,6 +130,7 @@ export interface AteEditorConfig {
   toolbar?: AteToolbarConfig;
   bubbleMenu?: AteBubbleMenuConfig;
   imageBubbleMenu?: AteImageBubbleMenuConfig; // boolean per button, plus custom?: AteCustomBubbleMenuItem[]
+  imageSizes?: AteImageSizesConfig; // { small?, medium?, large? }: px (number) or a percentage ("50%") of the width available to the image
   tableBubbleMenu?: AteTableBubbleMenuConfig;
   cellBubbleMenu?: AteCellBubbleMenuConfig;
   slashCommands?: AteSlashCommandsConfig;

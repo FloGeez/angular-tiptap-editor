@@ -16,7 +16,10 @@ type DebugEditor = {
 };
 
 type DebugComponent = {
-  editorCommandsService: { uploadHandler: (() => Promise<{ src: string }>) | null };
+  editorCommandsService: {
+    uploadHandler: (() => Promise<{ src: string }>) | null;
+    handleImageDrop: (...args: unknown[]) => unknown;
+  };
   getEditor: () => DebugEditor | null;
   isDragOver: () => boolean;
 };
@@ -42,10 +45,19 @@ const dragOntoEditor = (page: Page, scenario: DragScenario) =>
       throw new Error("Editor instance not available.");
     }
 
-    let uploads = 0;
+    const uploadWindow = window as Window & { __uploads?: number };
+    uploadWindow.__uploads = 0;
     component.editorCommandsService.uploadHandler = async () => {
-      uploads++;
+      uploadWindow.__uploads!++;
       return { src: "https://example.com/uploaded.png" };
+    };
+    // handleImageDrop is called synchronously by the drop handler, before the async upload starts
+    const service = component.editorCommandsService;
+    const handleImageDrop = service.handleImageDrop;
+    let drops = 0;
+    service.handleImageDrop = (...args: unknown[]) => {
+      drops++;
+      return handleImageDrop.apply(service, args);
     };
 
     editor.commands.setContent(
@@ -87,10 +99,10 @@ const dragOntoEditor = (page: Page, scenario: DragScenario) =>
       highlighted.push(component.isDragOver());
     }
     editor.view.dragging = null;
+    service.handleImageDrop = handleImageDrop;
 
-    await new Promise(resolve => setTimeout(resolve, 300));
     return {
-      uploads,
+      drops,
       highlighted,
       images: document.querySelectorAll(".ProseMirror img").length,
     };
@@ -117,7 +129,7 @@ test.describe("Dragging an image inside the editor", () => {
         events: ["dragover", "drop"],
       });
 
-      expect(result.uploads).toBe(0);
+      expect(result.drops).toBe(0);
       expect(result.images).toBe(1);
     });
   }
@@ -142,6 +154,9 @@ test.describe("Dragging an image inside the editor", () => {
     });
 
     expect(result.highlighted).toEqual([true, false]);
-    expect(result.uploads).toBe(1);
+    expect(result.drops).toBe(1);
+    await expect
+      .poll(() => page.evaluate(() => (window as Window & { __uploads?: number }).__uploads))
+      .toBe(1);
   });
 });

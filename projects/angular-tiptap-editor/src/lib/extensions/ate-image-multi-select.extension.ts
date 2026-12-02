@@ -23,6 +23,24 @@ function imagesOnly(doc: ProseMirrorNode, positions: readonly number[]): number[
   return [...new Set(positions)].filter(pos => isImageAt(doc, pos)).sort((a, b) => a - b);
 }
 
+/**
+ * Maps image positions through a change and drops the deleted images: mapped as is, the position of a
+ * deleted image lands on the node that follows it, which can be another, unselected, image.
+ * An image counts as deleted when its whole range collapses. `mapResult().deleted` is not enough:
+ * `setNodeMarkup` (resize, alignment) replaces the node's tokens and reports it as deleted too.
+ */
+function mapImagePositions(
+  oldDoc: ProseMirrorNode,
+  positions: readonly number[],
+  mapping: Mappable
+): number[] {
+  return positions.flatMap(pos => {
+    const size = oldDoc.nodeAt(pos)?.nodeSize ?? 0;
+    const from = mapping.map(pos, 1);
+    return from < mapping.map(pos + size, -1) ? [from] : [];
+  });
+}
+
 /** A selection of several images that are not next to each other, one range per image (like `CellSelection`) */
 export class AteImageSetSelection extends Selection {
   readonly positions: readonly number[];
@@ -41,8 +59,8 @@ export class AteImageSetSelection extends Selection {
   override map(doc: ProseMirrorNode, mapping: Mappable): Selection {
     return ateImageSelection(
       doc,
-      this.positions.map(pos => mapping.map(pos, 1)),
-      this.$head.pos
+      mapImagePositions(this.$anchor.doc, this.positions, mapping),
+      mapping.map(this.$head.pos, 1)
     );
   }
 
@@ -79,6 +97,7 @@ class AteImageSetBookmark {
   constructor(private readonly positions: readonly number[]) {}
 
   map(mapping: Mappable): AteImageSetBookmark {
+    // No document here to measure the images: resolve() keeps only the positions that still hold one
     return new AteImageSetBookmark(this.positions.map(pos => mapping.map(pos, 1)));
   }
 

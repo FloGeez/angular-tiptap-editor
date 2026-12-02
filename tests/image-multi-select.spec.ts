@@ -233,6 +233,65 @@ test.describe("Selecting several images (enableImageMultiSelect)", () => {
     await expect(page.locator(".ProseMirror")).toContainText("end");
   });
 
+  test("an image deleted from the selection does not pass the selection to the image next to it", async ({
+    page,
+  }) => {
+    await setup(page, true);
+    // Make the three images adjacent: the first and the last selected, the middle one not
+    await page.evaluate(() => {
+      const win = window as DebugWindow;
+      const editor = win
+        .ng!.getComponent(document.querySelector("angular-tiptap-editor")!)
+        .getEditor()!;
+      const sources = [...document.querySelectorAll(".ProseMirror img")].map(img =>
+        img.getAttribute("src")
+      );
+      const widths = [600, 300, 400];
+      editor.commands.setContent(
+        `<p>start</p>${sources.map((src, i) => `<img src="${src}" width="${widths[i]}">`).join("")}<p>end</p>`
+      );
+    });
+    await expect(images(page)).toHaveCount(3);
+    await images(page).nth(0).click();
+    await images(page)
+      .nth(2)
+      .click({ modifiers: ["ControlOrMeta"] });
+    await expect(selectedImages(page)).toHaveCount(2);
+
+    // Delete only the first image, from code, while the set is selected
+    await page.evaluate(() => {
+      const win = window as DebugWindow;
+      const editor = win
+        .ng!.getComponent(document.querySelector("angular-tiptap-editor")!)
+        .getEditor()! as unknown as {
+        state: {
+          doc: {
+            descendants: (
+              fn: (node: { type: { name: string }; nodeSize: number }, pos: number) => void
+            ) => void;
+          };
+          tr: { delete: (from: number, to: number) => unknown };
+        };
+        view: { dispatch: (tr: unknown) => void };
+      };
+      let first: { pos: number; size: number } | null = null;
+      editor.state.doc.descendants((node, pos) => {
+        if (!first && node.type.name === "resizableImage") {
+          first = { pos, size: node.nodeSize };
+        }
+      });
+      const { pos, size } = first!;
+      editor.view.dispatch(editor.state.tr.delete(pos, pos + size));
+    });
+
+    await expect(images(page)).toHaveCount(2);
+    // Only the last image is left selected, not the middle one that moved into the deleted position
+    await expect.poll(() => selectionType(page)).toBe("node");
+    await expect(page.locator(".resizable-image-container.selected img")).toHaveAttribute(
+      "width",
+      "400"
+    );
+  });
   test("is opt-in: without enableImageMultiSelect, Ctrl/Cmd + click selects one image as before", async ({
     page,
   }) => {

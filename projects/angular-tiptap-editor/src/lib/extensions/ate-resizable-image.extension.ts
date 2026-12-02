@@ -375,21 +375,23 @@ export const AteResizableImage = Node.create<AteResizableImageOptions, AteResiza
         isResizing = true;
         startX = e.clientX;
 
-        // Start from the size shown on screen: max-width can show the image smaller than its
-        // width attribute or natural size, and the drag would otherwise change nothing visible.
-        const shown = img.getBoundingClientRect();
+        // Start from the content size shown on screen (clientWidth/clientHeight exclude the
+        // selection border, matching the HTML width/height attributes): max-width can show the
+        // image smaller than its width attribute or natural size.
+        const shownWidth = img.clientWidth;
+        const shownHeight = img.clientHeight;
         startWidth =
-          Math.round(shown.width) ||
+          shownWidth ||
           parseInt(img.getAttribute("width") || "0") ||
           currentNode.attrs["width"] ||
           img.naturalWidth;
         startHeight =
-          Math.round(shown.height) ||
+          shownHeight ||
           parseInt(img.getAttribute("height") || "0") ||
           currentNode.attrs["height"] ||
           img.naturalHeight;
-        if (shown.width && shown.height) {
-          aspectRatio = shown.width / shown.height;
+        if (shownWidth && shownHeight) {
+          aspectRatio = shownWidth / shownHeight;
         }
 
         const group = resizeGroup();

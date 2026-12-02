@@ -114,7 +114,7 @@ test.describe("Resize handles", () => {
       await expect
         .poll(() => image(page).evaluate(img => (img as HTMLImageElement).naturalWidth))
         .toBe(2000);
-      const shown = await image(page).evaluate(img => img.getBoundingClientRect().width);
+      const shown = await image(page).evaluate(img => img.clientWidth);
       expect(shown).toBeLessThan(1900);
 
       await dragHandle(page, "e", -100);
@@ -124,7 +124,7 @@ test.describe("Resize handles", () => {
         .toBeLessThan(shown);
       // The selected image animates its size (transition), so wait for the shown width to follow
       await expect
-        .poll(() => image(page).evaluate(img => img.getBoundingClientRect().width))
+        .poll(() => image(page).evaluate(img => img.clientWidth))
         .toBeLessThan(shown);
       const after = await image(page).evaluate(img => ({
         width: Number(img.getAttribute("width")),

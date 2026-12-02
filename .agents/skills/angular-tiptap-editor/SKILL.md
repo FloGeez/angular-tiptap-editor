@@ -272,6 +272,10 @@ export class ImageUploaderComponent {
 
 Pass in `[config]="{ imageUpload: { handler: uploadHandler, maxSize: 5, allowedTypes: ['image/png', 'image/jpeg', 'image/webp'] } }"` or `[imageUploadHandler]="uploadHandler"`.
 
+### Image Size Buttons (`imageSizes`)
+
+Small, Medium and Large set 300, 500 and 800 px by default. Pass `[imageSizes]="{ small: '33%', medium: '50%', large: '100%' }"` or `imageSizes` in `[config]` (type `AteImageSizesConfig`): a number is a width in px, a `"N%"` string is a share of the content width of the block that holds the image. The height follows the aspect ratio; keys left out keep their default.
+
 ### Image URL Resolver (`imageSrcResolver`)
 
 Maps the `src` stored in the document to the URL the editor displays, without changing the document. Use it for images behind authentication (fetch with a token, display a `blob:` URL). Pass `[imageSrcResolver]="resolve"` or `imageSrcResolver` in `[config]`; type `AteImageSrcResolver = (src: string) => string | Promise<string> | Observable<string>`.
@@ -292,6 +296,10 @@ The built-in `resizableImage` node (exported as `AteResizableImage`) serializes 
 
 - **`(imageRejected)` (`AteImageRejection`)**: Emitted when a **file** (from clipboard paste, drag-and-drop, toolbar/slash-menu/bubble-menu file picker, or `uploadImage` API) is rejected (`reason: 'invalid-type' | 'too-large' | 'upload-failed'`, `file: File`, `source: 'paste' | 'drop' | 'picker' | 'api'`).
 - **`(pastedImageRejected)` (`AtePastedImageRejection`)**: Emitted when an **`<img src="...">` inside pasted HTML** (e.g. from Google Docs, Notion, or Word) is dropped because its source is unreachable (`reason: 'unreachable'` for `attachment:`, `file:`, `cid:`, foreign `blob:`) or because a base64 image inside pasted HTML failed validation or upload (`reason: 'invalid-type' | 'too-large' | 'upload-failed'`, `src: string`).
+
+### Custom Image Menu Buttons
+
+`imageBubbleMenu: { custom: [{ key: "caption", label: "Add caption", icon: "edit", command: editor => ... }] }` adds buttons to the image bubble menu (same `AteCustomBubbleMenuItem` as `bubbleMenu.custom`). They show before the delete button, only while the editor is editable, and `command` runs with the image selected.
 
 ---
 

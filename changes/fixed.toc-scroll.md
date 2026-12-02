@@ -1,0 +1,1 @@
+**Scrolling a Long Table of Contents**: In floating mode, the table of contents stops at its maximum height (400 px by default) and cut off the headings past it, with no way to reach them. Its list now scrolls, and it follows the active heading while the document scrolls, so the active heading stays in view.

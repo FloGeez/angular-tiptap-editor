@@ -1,0 +1,1 @@
+**Custom Buttons in the Image Menu**: The text bubble menu accepted extra buttons through `bubbleMenu.custom`, but the image bubble menu had no way to add one, so apps that act on an image (a caption, alt text, a link) needed their own UI. `imageBubbleMenu.custom` now takes the same items; they show before the delete button, only while the editor is editable.

@@ -203,6 +203,31 @@ test.describe("Selecting several images (enableImageMultiSelect)", () => {
       ]);
   });
 
+  test("dragging any selected image moves every selected image together", async ({ page }) => {
+    await setup(page, true);
+    await images(page).nth(0).click();
+    await images(page)
+      .nth(2)
+      .click({ modifiers: ["ControlOrMeta"] });
+    await expect(selectedImages(page)).toHaveCount(2);
+
+    const box = (await images(page).nth(2).boundingBox())!;
+    const end = (await page.locator(".ProseMirror p").last().boundingBox())!;
+    await page.mouse.move(box.x + 20, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 30, box.y + 30, { steps: 3 });
+    await page.mouse.move(end.x + 20, end.y + end.height - 2, { steps: 10 });
+    await page.mouse.up();
+
+    await expect
+      .poll(() => sizes(page))
+      .toEqual([
+        { width: 300, height: 300 },
+        { width: 600, height: 300 },
+        { width: 400, height: 100 },
+      ]);
+  });
+
   test("the bubble menu applies size and alignment to every selected image and hides change and download", async ({
     page,
   }) => {

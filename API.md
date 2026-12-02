@@ -36,6 +36,7 @@ Detailed documentation for `AngularTiptapEditorComponent` inputs, outputs, and c
 | `enableTextAlign`        | `boolean`                                        | `true`              | Enable text alignment                               |
 | `enableTableSort`        | `boolean`                                        | `false`             | Enable sorting table rows by column (opt-in)        |
 | `enableTableFilter`      | `boolean`                                        | `false`             | Enable filtering table rows by column (opt-in)      |
+| `enableTableHandles`     | `boolean`                                        | `false`             | Row, column and table handles with menus (opt-in)   |
 | `enableImageMultiSelect` | `boolean`                                        | `false`             | Ctrl/Cmd + click selects several images (opt-in)    |
 | `enableOfficePaste`      | `boolean`                                        | `true`              | Enable smart Office pasting                         |
 | `paste`                  | `AtePasteConfig`                                 | All kept            | Formats kept from other apps, `transformHTML` hook  |
@@ -79,6 +80,8 @@ Detailed documentation for `AngularTiptapEditorComponent` inputs, outputs, and c
 > **Table sorting**: opt-in via `enableTableSort: true` (`false` by default). Every table with a header row shows a menu button in each header cell that sorts the rows by that column, ascending or descending. The button is hidden in a read-only editor. From code, `editor.commands.sortTableColumn(column, direction, tablePos?)` (`direction` is an `AteTableSortDirection`, `"asc"` or `"desc"`). See [Table Sorting](ADVANCED.md#-table-sorting).
 >
 > **Table filtering**: opt-in via `enableTableFilter: true` (`false` by default; can be used with or without `enableTableSort`). The column menu filters the rows by that column (text, a list of values, a number range or a date range, picked from the values) and filters of several columns combine. A filter only hides rows on screen: it is not saved, exported or shared. From code, `editor.commands.setTableColumnFilter(column, filter, tablePos?)` (`filter` is an `AteTableFilter`, or `null` to remove it), `clearTableFilters(tablePos?)` and `revealTableRow(pos)`. See [Table Filtering](ADVANCED.md#-table-filtering).
+>
+> **Table handles**: opt-in via `enableTableHandles: true` (`false` by default, can change at runtime). Hovering a table shows a handle for the row and the column under the pointer and one for the table; a handle selects its row or column and opens its menu (insert, merge or split, delete, sort and filter, header row and column), `+` between two handles inserts there, and a cell range shows Merge cells / Split cell. It replaces the table and cell bubble menus (`showTableMenu` and `showCellMenu` no longer apply) and, in an editable editor, the header cell menu button of `enableTableSort` / `enableTableFilter`. A `tableBubbleMenu` key set to `false` removes the matching handle menu item (`addRowBefore`, `addRowAfter`, `deleteRow`, `addColumnBefore`, `addColumnAfter`, `deleteColumn`, `toggleHeaderRow`, `toggleHeaderColumn`, `deleteTable`; `addRowAfter` and `addColumnAfter` also remove their `+`, `deleteRow` also Delete or Backspace on a whole selected row), and `cellBubbleMenu` removes Merge cells or Split cell. See [Table Handles](ADVANCED.md#-table-handles).
 >
 > **Several images**: opt-in via `enableImageMultiSelect: true` (`false` by default). Ctrl/Cmd + click adds an image to the selection or removes it; a plain click selects one image as before. Dragging a side handle of a selected image gives every selected image that width, each with its own aspect ratio, and the image bubble menu shows only the size, alignment and delete buttons, which apply to all of them (one undo restores them). The selection is an `AteImageSetSelection`; `ateSelectedImagePositions(selection)` lists the selected images and `ateImageSelection(doc, positions)` builds one.
 >
@@ -126,6 +129,7 @@ export interface AteEditorConfig {
   enableTextAlign?: boolean; // Alignment extension, shortcuts and buttons (default: true)
   enableTableSort?: boolean; // Sort table rows by column (default: false)
   enableTableFilter?: boolean; // Filter table rows by column (default: false)
+  enableTableHandles?: boolean; // Row, column and table handles instead of the table bubble menus (default: false)
   enableImageMultiSelect?: boolean; // Ctrl/Cmd + click selects several images (default: false)
   maxCharacters?: number;
   blockControls?: AteBlockControlsMode; // "inside" | "outside" | "none"

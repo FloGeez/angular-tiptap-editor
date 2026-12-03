@@ -119,7 +119,7 @@ export function ateAvailableBlockTypes(editor: Editor): AteBlockType[] {
  */
 export function ateTurnInto(editor: Editor, type: AteBlockType): boolean {
   const blocks = textblocksInSelection(editor.state);
-  if (blocks.length === 0) {
+  if (blocks.length === 0 || !ateAvailableBlockTypes(editor).includes(type)) {
     return false;
   }
   const first = blocks[0];
@@ -151,6 +151,13 @@ export function ateTurnInto(editor: Editor, type: AteBlockType): boolean {
   }
 }
 
+function leafText(node: PMNode): string {
+  if (node.type.name === "hardBreak") {
+    return "\n";
+  }
+  return node.type.spec.leafText?.(node) ?? "";
+}
+
 function joinIntoCodeBlock(tr: EditorState["tr"], state: EditorState): boolean {
   const { $from, $to } = tr.selection;
   const range = $from.blockRange($to);
@@ -161,7 +168,7 @@ function joinIntoCodeBlock(tr: EditorState["tr"], state: EditorState): boolean {
   const lines: string[] = [];
   tr.doc.nodesBetween(range.start, range.end, node => {
     if (node.isTextblock) {
-      lines.push(node.textBetween(0, node.content.size, undefined, "\n"));
+      lines.push(node.textBetween(0, node.content.size, undefined, leafText));
       return false;
     }
     return true;

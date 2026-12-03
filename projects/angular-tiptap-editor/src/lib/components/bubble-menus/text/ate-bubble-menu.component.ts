@@ -166,7 +166,7 @@ export class AteBubbleMenuComponent extends AteBaseBubbleMenu implements OnInit,
 
   readonly canTurnInto = computed(() => {
     this.state();
-    return ateCanTurnInto(this.editor().state);
+    return !!this.bubbleMenuConfig().blockType && ateCanTurnInto(this.editor().state);
   });
 
   bubbleMenuConfig = computed(() => ({

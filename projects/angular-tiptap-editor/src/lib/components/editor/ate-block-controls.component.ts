@@ -316,7 +316,7 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
   onDragHandleMouseUp(event: MouseEvent) {
     const ed = this.editor();
     ed?.view.focus();
-    if (ed && this.turnInto() && ateCanTurnInto(ed.state)) {
+    if (event.button === 0 && ed && this.turnInto() && ateCanTurnInto(ed.state)) {
       this.blockTypeService.open(event.currentTarget as HTMLElement);
     }
   }

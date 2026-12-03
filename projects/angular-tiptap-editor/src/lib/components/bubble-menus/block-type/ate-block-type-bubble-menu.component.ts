@@ -218,9 +218,11 @@ export class AteBlockTypeBubbleMenuComponent extends AteBaseSubBubbleMenu {
       this.menuRef().nativeElement.querySelectorAll<HTMLElement>(".ate-block-type-item")
     );
     const index = items.indexOf(document.activeElement as HTMLElement);
-    const start =
-      index === -1 ? items.findIndex(item => item.classList.contains("is-active")) : index;
-    const next = index === -1 && start !== -1 ? start : start + step;
-    items[(next + items.length) % items.length]?.focus();
+    if (index !== -1) {
+      items[(index + step + items.length) % items.length]?.focus();
+      return;
+    }
+    const active = items.findIndex(item => item.classList.contains("is-active"));
+    items[active !== -1 ? active : step > 0 ? 0 : items.length - 1]?.focus();
   }
 }

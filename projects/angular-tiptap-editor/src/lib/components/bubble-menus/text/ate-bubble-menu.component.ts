@@ -11,9 +11,11 @@ import { AteButtonComponent } from "../../ui/ate-button.component";
 import { AteColorPickerComponent } from "../../color-picker/ate-color-picker.component";
 import { AteFontFamilyButtonComponent } from "../../font-select/ate-font-family-button.component";
 import { AteFontSizeWheelComponent } from "../../font-select/ate-font-size-wheel.component";
+import { AteBlockTypeButtonComponent } from "../../block-type/ate-block-type-button.component";
 import { AteBubbleMenuConfig } from "../../../models/ate-bubble-menu.model";
 import { ATE_DEFAULT_BUBBLE_MENU_CONFIG } from "../../../config/ate-editor.config";
 import { AteBaseBubbleMenu } from "../base/ate-base-bubble-menu";
+import { ateCanTurnInto } from "../../../utils/ate-block-type.utils";
 
 @Component({
   selector: "ate-bubble-menu",
@@ -24,9 +26,13 @@ import { AteBaseBubbleMenu } from "../base/ate-base-bubble-menu";
     AteColorPickerComponent,
     AteFontFamilyButtonComponent,
     AteFontSizeWheelComponent,
+    AteBlockTypeButtonComponent,
   ],
   template: `
     <div #menuRef class="bubble-menu" (mousedown)="$event.preventDefault()">
+      @if (bubbleMenuConfig().blockType && canTurnInto()) {
+        <ate-block-type-button [editor]="editor()" />
+      }
       @if (bubbleMenuConfig().fontFamily) {
         <ate-font-family-button [editor]="editor()" [anchorToText]="true" />
       }
@@ -158,6 +164,11 @@ export class AteBubbleMenuComponent extends AteBaseBubbleMenu implements OnInit,
 
   config = input<AteBubbleMenuConfig>(ATE_DEFAULT_BUBBLE_MENU_CONFIG);
 
+  readonly canTurnInto = computed(() => {
+    this.state();
+    return ateCanTurnInto(this.editor().state);
+  });
+
   bubbleMenuConfig = computed(() => ({
     ...ATE_DEFAULT_BUBBLE_MENU_CONFIG,
     ...this.config(),
@@ -176,6 +187,7 @@ export class AteBubbleMenuComponent extends AteBaseBubbleMenu implements OnInit,
       this.editorCommands.linkEditMode() ||
       this.editorCommands.colorEditMode() ||
       this.editorCommands.fontEditMode() ||
+      this.editorCommands.blockTypeMenuOpen() ||
       this.editorCommands.pastePromptOpen()
     ) {
       return false;

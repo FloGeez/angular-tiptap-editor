@@ -288,6 +288,7 @@ export const FRENCH_APP_TRANSLATIONS: AppTranslations = {
     textColor: "Couleur du texte",
     fontFamily: "Police",
     fontSize: "Taille du texte",
+    blockType: "Transformer en",
 
     // Height configuration
     fixedHeight: "Hauteur fixe",

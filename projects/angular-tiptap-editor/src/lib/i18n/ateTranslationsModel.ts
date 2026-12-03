@@ -70,6 +70,10 @@ export interface AteTranslations {
     openLink: string;
     customColor: string;
     presets: string;
+    /** Tooltip of the block type button, and its label for a type the menu does not offer */
+    turnInto: string;
+    /** Name of the paragraph in the block type menu */
+    text: string;
   };
 
   // Slash Commands

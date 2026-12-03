@@ -287,6 +287,7 @@ export const SPANISH_APP_TRANSLATIONS: AppTranslations = {
     textColor: "Color del Texto",
     fontFamily: "Fuente",
     fontSize: "Tamaño de Fuente",
+    blockType: "Convertir en",
 
     // Configuración de altura
     fixedHeight: "Altura fija",

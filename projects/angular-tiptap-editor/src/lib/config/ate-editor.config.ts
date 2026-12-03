@@ -46,6 +46,7 @@ export const ATE_DEFAULT_TOOLBAR_CONFIG: AteToolbarConfig = {
 
 // Default bubble menu configuration
 export const ATE_DEFAULT_BUBBLE_MENU_CONFIG: AteBubbleMenuConfig = {
+  blockType: false,
   bold: true,
   italic: true,
   underline: true,

@@ -306,6 +306,7 @@ export interface AppTranslations {
     textColor: string;
     fontFamily: string;
     fontSize: string;
+    blockType: string;
 
     // Configuration hauteur
     fixedHeight: string;

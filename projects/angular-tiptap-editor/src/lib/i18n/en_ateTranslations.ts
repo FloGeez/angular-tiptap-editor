@@ -60,6 +60,8 @@ export const ENGLISH_TRANSLATIONS: AteTranslations = {
     openLink: "Open Link",
     customColor: "Custom Color",
     presets: "Presets",
+    turnInto: "Turn into",
+    text: "Text",
   },
   slashCommands: {
     heading1: {

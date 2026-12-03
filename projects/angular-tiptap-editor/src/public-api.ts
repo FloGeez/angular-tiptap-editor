@@ -93,6 +93,8 @@ export * from "./lib/models/ate-image.model";
 export * from "./lib/models/ate-paste.model";
 export * from "./lib/models/ate-font.model";
 export * from "./lib/models/ate-bubble-menu.model";
+export { ATE_BLOCK_TYPES, ateCanTurnInto, ateTurnInto } from "./lib/utils/ate-block-type.utils";
+export type { AteBlockType } from "./lib/utils/ate-block-type.utils";
 export * from "./lib/models/ate-editor-config.model";
 export * from "./lib/models/ate-slash-command.model";
 export * from "./lib/models/ate-toc.model";

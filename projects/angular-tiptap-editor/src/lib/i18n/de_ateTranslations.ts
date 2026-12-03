@@ -61,6 +61,8 @@ export const GERMAN_TRANSLATIONS: AteTranslations = {
     openLink: "Link öffnen",
     customColor: "Benutzerdefinierte Farbe",
     presets: "Voreinstellungen",
+    turnInto: "Umwandeln in",
+    text: "Text",
   },
 
   slashCommands: {

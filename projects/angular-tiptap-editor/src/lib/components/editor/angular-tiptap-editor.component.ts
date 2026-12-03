@@ -66,6 +66,8 @@ import { AteColorBubbleMenuComponent } from "../bubble-menus/color/ate-color-bub
 import { AteFontBubbleMenuComponent } from "../bubble-menus/font/ate-font-bubble-menu.component";
 import { AtePasteBubbleMenuComponent } from "../bubble-menus/paste/ate-paste-bubble-menu.component";
 import { AteFontService } from "../../services/ate-font.service";
+import { AteBlockTypeService } from "../../services/ate-block-type.service";
+import { AteBlockTypeBubbleMenuComponent } from "../bubble-menus/block-type/ate-block-type-bubble-menu.component";
 import { AteFontSizeShortcuts } from "../../extensions/ate-font-size-shortcuts.extension";
 import { currentFontSizePx } from "../../utils/ate-font.utils";
 import { AteSlashCommandsComponent } from "../slash-commands/ate-slash-commands.component";
@@ -191,6 +193,7 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
     AteLinkBubbleMenuComponent,
     AteColorBubbleMenuComponent,
     AteFontBubbleMenuComponent,
+    AteBlockTypeBubbleMenuComponent,
     AtePasteBubbleMenuComponent,
     AteEditToggleComponent,
     AteBlockControlsComponent,
@@ -200,6 +203,7 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
     AteImageService,
     AteColorPickerService,
     AteFontService,
+    AteBlockTypeService,
     AteLinkService,
     AteExportService,
     AteEditorI18n,
@@ -243,6 +247,7 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
         <ate-block-controls
           [editor]="editor()!"
           [hoveredData]="hoveredBlock()"
+          [turnInto]="!!finalBubbleMenuConfig().blockType"
           [style.display]="editorFullyInitialized() ? 'block' : 'none'"></ate-block-controls>
       }
 
@@ -285,6 +290,15 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
           [style.display]="editorFullyInitialized() ? 'block' : 'none'"></ate-font-bubble-menu>
       }
 
+      <!-- "Turn into" Dropdown -->
+      @if (finalEditable() && editor()) {
+        <ate-block-type-bubble-menu
+          [editor]="editor()!"
+          [style.display]="
+            editorFullyInitialized() ? 'block' : 'none'
+          "></ate-block-type-bubble-menu>
+      }
+
       <!-- "Keep | Merge | Clean up" after a paste in prompt mode -->
       @if (finalEditable() && editor()) {
         <ate-paste-bubble-menu
@@ -311,9 +325,7 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
       }
 
       <!-- Cell Menu -->
-      @if (
-        finalEditable() && finalShowCellBubbleMenu() && !finalEnableTableHandles() && editor()
-      ) {
+      @if (finalEditable() && finalShowCellBubbleMenu() && !finalEnableTableHandles() && editor()) {
         <ate-cell-bubble-menu
           [editor]="editor()!"
           [config]="finalCellBubbleMenuConfig()"

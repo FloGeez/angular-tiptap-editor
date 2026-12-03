@@ -485,8 +485,7 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
                   <path d="M440-800v487L216-537l-56 57 320 320 320-320-56-57-224 224v-487h-80Z" />
                 }
                 @case ("filter") {
-                  <path
-                    d="M400-240v-80h160v80H400ZM240-440v-80h480v80H240ZM120-640v-80h720v80H120Z" />
+                  <path d="M400-240v-80h160v80H400ZM240-440v-80h480v80H240ZM120-640v-80h720v80H120Z" />
                 }
               }
             </svg>

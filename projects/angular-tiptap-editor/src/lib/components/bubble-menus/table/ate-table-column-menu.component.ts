@@ -123,10 +123,7 @@ function draftOf(filter: AteTableFilter | null): AteFilterDraft {
                 @switch (info.kind) {
                   @case ("values") {
                     <label class="ate-table-column-menu-check is-all">
-                      <input
-                        type="checkbox"
-                        [checked]="allChecked()"
-                        (change)="toggleAll($event)" />
+                      <input type="checkbox" [checked]="allChecked()" (change)="toggleAll($event)" />
                       <span class="ate-table-column-menu-value">{{ t().filterAll }}</span>
                     </label>
                     <div class="ate-table-column-menu-list">
@@ -547,9 +544,7 @@ export class AteTableColumnMenuComponent implements AfterViewInit, OnDestroy {
     this.menu.set({
       ...target,
       label: cellText(table, TableMap.get(table), 0, target.col),
-      sortDir: this.enableSort()
-        ? columnSortDirection(editor.state, target.tablePos, target.col)
-        : null,
+      sortDir: this.enableSort() ? columnSortDirection(editor.state, target.tablePos, target.col) : null,
       canSort: editor.isEditable && canSortTable(table),
       mergedCells: spansRows(table),
       info,

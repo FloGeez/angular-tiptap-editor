@@ -253,10 +253,17 @@ export function inlineOfficeClassStyles(html: string): string {
  * another editor keeps its layout, and `getHTML()` gives it back. Inline styles outweigh the
  * editor's content styles, so the content looks as in its source.
  */
-export const AteSourceStyles = Extension.create({
+export const AteSourceStyles = Extension.create<{ styleAttribute: boolean }>({
   name: "ateSourceStyles",
 
+  addOptions() {
+    return { styleAttribute: true };
+  },
+
   addGlobalAttributes() {
+    if (!this.options.styleAttribute) {
+      return [];
+    }
     return Object.entries(ATE_SOURCE_STYLES).map(([type, allowed]) => ({
       types: [type],
       attributes: {

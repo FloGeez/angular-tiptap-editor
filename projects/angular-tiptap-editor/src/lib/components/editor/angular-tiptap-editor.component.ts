@@ -2203,7 +2203,7 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
       TaskList,
       TaskItem.configure({ nested: true }),
       AteTableExtension,
-      ...(this.finalKeepsBlockStyles() ? [AteSourceStyles] : []),
+      AteSourceStyles.configure({ styleAttribute: this.finalKeepsBlockStyles() }),
       AteTableSort.configure({
         enableSort: () => untracked(() => this.finalEnableTableSort()),
         enableFilter: () => untracked(() => this.finalEnableTableFilter()),

@@ -169,6 +169,12 @@ test.describe("Turn into", () => {
       expect(await html(page)).toBe("<pre><code>one\ntwo</code></pre>");
     });
 
+    test("keeps line breaks as lines of the code block", async ({ page }) => {
+      await setContentAndSelect(page, "<p>one<br>two</p><p>three</p>", "all");
+      await turnInto(page, "codeBlock");
+      expect(await html(page)).toBe("<pre><code>one\ntwo\nthree</code></pre>");
+    });
+
     test("turns a code block back into text", async ({ page }) => {
       await setContentAndSelect(page, "<pre><code>one</code></pre>", [1, 4]);
       await turnInto(page, "paragraph");
@@ -211,6 +217,15 @@ test.describe("Turn into", () => {
       expect(await html(page)).toBe("<p>Hello world</p>");
     });
 
+    test("ArrowUp starts from the last type when none is current", async ({ page }) => {
+      await setContentAndSelect(page, "<h4>Hello world</h4>", [1, 6]);
+      await expect(page.locator(TRIGGER)).toHaveText(/Turn into/);
+      await page.locator(TRIGGER).click();
+      await expect(page.locator(MENU)).toBeVisible();
+      await page.keyboard.press("ArrowUp");
+      await expect(item(page, "codeBlock")).toBeFocused();
+    });
+
     test("is not offered inside a table", async ({ page }) => {
       await setContentAndSelect(
         page,
@@ -237,6 +252,13 @@ test.describe("Turn into", () => {
       await expect(item(page, "heading1")).toHaveAttribute("aria-checked", "true");
       await item(page, "blockquote").click();
       expect(await html(page)).toBe("<p>one</p><blockquote><p>two</p></blockquote>");
+    });
+
+    test("a right click on the handle does not open the menu", async ({ page }) => {
+      await setContentAndSelect(page, "<p>one</p><h1>two</h1>", [1, 1]);
+      await page.locator(".ProseMirror h1").hover();
+      await page.locator(".ate-block-drag").click({ button: "right" });
+      await expectMenuClosed(page.locator(MENU));
     });
 
     test("the handle does not open the menu when the option is off", async ({ page }) => {

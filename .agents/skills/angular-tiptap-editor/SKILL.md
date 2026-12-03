@@ -303,6 +303,10 @@ The built-in `resizableImage` node (exported as `AteResizableImage`) serializes 
 
 ---
 
+## 🔁 Turn Into
+
+Opt-in: `bubbleMenu: { blockType: true }`. The bubble menu starts with the type of the selected block and opens a list (Text, Heading 1-3, Bullet List, Ordered List, Task List, Blockquote, Code Block); with `blockControls`, a click on the drag handle opens it too. All selected blocks change, keeping text and marks (a code block keeps only the text). Code: `ateTurnInto(editor, type)`, `ateCanTurnInto(state)`.
+
 ## 🔤 Font Family and Font Size
 
 Opt-in: `toolbar: { fontFamily: true, fontSize: true }` and/or `bubbleMenu: { fontFamily: true, fontSize: true }`.

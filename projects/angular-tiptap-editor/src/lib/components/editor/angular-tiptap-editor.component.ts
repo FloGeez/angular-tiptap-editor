@@ -1787,6 +1787,8 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
     ...this.paste(),
   }));
 
+  readonly finalKeepsBlockStyles = computed(() => this.finalPasteConfig().blockStyles !== false);
+
   /** Whether a font family menu and a font size menu are shown, in the toolbar or the bubble menu */
   readonly finalFontMenus = computed(() => {
     const toolbar = this.finalShowToolbar() ? this.finalToolbarConfig() : null;
@@ -2062,6 +2064,7 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
       this.finalAngularNodesConfig(),
       this.finalBlockControls(),
       this.finalEnableTextAlign(),
+      this.finalKeepsBlockStyles(),
     ];
   }
 
@@ -2200,7 +2203,7 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
       TaskList,
       TaskItem.configure({ nested: true }),
       AteTableExtension,
-      AteSourceStyles,
+      ...(this.finalKeepsBlockStyles() ? [AteSourceStyles] : []),
       AteTableSort.configure({
         enableSort: () => untracked(() => this.finalEnableTableSort()),
         enableFilter: () => untracked(() => this.finalEnableTableFilter()),

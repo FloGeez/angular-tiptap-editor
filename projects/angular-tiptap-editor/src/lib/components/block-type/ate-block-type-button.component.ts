@@ -5,11 +5,11 @@ import { AteEditorI18n } from "../../services/ate-editor-i18n.service";
 import { AteEditorCommandsService } from "../../services/ate-editor-commands.service";
 import { AteButtonComponent } from "../ui/ate-button.component";
 import { ateBlockTypeOf } from "../../utils/ate-block-type.utils";
-import { ateBlockTypeLabel } from "./ate-block-type-labels";
+import { ATE_BLOCK_TYPE_ICONS, ateBlockTypeLabel } from "./ate-block-type-labels";
 
 /**
- * Trigger of the "Turn into" menu, first in the bubble menu as in Notion: it names the type of the
- * selected block ("Text", "Heading 1"...) and opens the list of the other types.
+ * Trigger of the "Turn into" menu, first in the bubble menu: it shows the icon of the selected
+ * block type and opens the list of the other types.
  */
 @Component({
   selector: "ate-block-type-button",
@@ -17,14 +17,22 @@ import { ateBlockTypeLabel } from "./ate-block-type-labels";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AteButtonComponent],
   template: `
-    <ate-button
-      class="ate-block-type"
-      variant="text"
-      [title]="t().turnInto"
-      (buttonClick)="onToggle($event)">
-      <span class="ate-block-type-label">{{ label() }}</span>
-      <span class="ate-block-type-chevron" aria-hidden="true"></span>
-    </ate-button>
+    @if (icon(); as iconName) {
+      <ate-button
+        class="ate-block-type"
+        [icon]="iconName"
+        [title]="tooltip()"
+        [attr.data-block-type]="currentType() ?? 'other'"
+        (buttonClick)="onToggle($event)"></ate-button>
+    } @else {
+      <ate-button
+        class="ate-block-type"
+        [title]="tooltip()"
+        [attr.data-block-type]="currentType() ?? 'other'"
+        (buttonClick)="onToggle($event)">
+        <span class="ate-block-type-glyph" aria-hidden="true">T</span>
+      </ate-button>
+    }
   `,
   styles: [
     `
@@ -33,28 +41,12 @@ import { ateBlockTypeLabel } from "./ate-block-type-labels";
         align-items: center;
       }
 
-      :host ::ng-deep .ate-button.text-button {
-        padding: 0 8px;
-        gap: 6px;
-        font-size: 13px;
-        white-space: nowrap;
-      }
-
-      .ate-block-type-label {
+      .ate-block-type-glyph {
         position: relative;
         z-index: 1;
-      }
-
-      .ate-block-type-chevron {
-        position: relative;
-        z-index: 1;
-        width: 6px;
-        height: 6px;
-        margin-top: -3px;
-        border-right: 1.5px solid currentColor;
-        border-bottom: 1.5px solid currentColor;
-        transform: rotate(45deg);
-        opacity: 0.7;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1;
       }
     `,
   ],
@@ -68,12 +60,27 @@ export class AteBlockTypeButtonComponent {
 
   readonly t = this.i18nService.bubbleMenu;
 
-  readonly label = computed(() => {
+  readonly currentType = computed(() => {
     this.editorCommands.editorState();
-    const type = ateBlockTypeOf(this.editor().state);
-    return type
-      ? ateBlockTypeLabel(type, this.i18nService.bubbleMenu(), this.i18nService.slashCommands())
-      : this.t().turnInto;
+    return ateBlockTypeOf(this.editor().state);
+  });
+
+  readonly icon = computed(() => {
+    const type = this.currentType();
+    return type && type !== "paragraph" ? ATE_BLOCK_TYPE_ICONS[type] : null;
+  });
+
+  readonly tooltip = computed(() => {
+    const type = this.currentType();
+    if (!type) {
+      return this.t().turnInto;
+    }
+    const label = ateBlockTypeLabel(
+      type,
+      this.i18nService.bubbleMenu(),
+      this.i18nService.slashCommands()
+    );
+    return `${this.t().turnInto}: ${label}`;
   });
 
   onToggle(event: Event) {

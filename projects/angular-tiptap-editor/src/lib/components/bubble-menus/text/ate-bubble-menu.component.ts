@@ -8,6 +8,7 @@ import {
 } from "@angular/core";
 import { type Editor } from "@tiptap/core";
 import { AteButtonComponent } from "../../ui/ate-button.component";
+import { AteSeparatorComponent } from "../../ui/ate-separator.component";
 import { AteColorPickerComponent } from "../../color-picker/ate-color-picker.component";
 import { AteFontFamilyButtonComponent } from "../../font-select/ate-font-family-button.component";
 import { AteFontSizeWheelComponent } from "../../font-select/ate-font-size-wheel.component";
@@ -23,6 +24,7 @@ import { ateCanTurnInto } from "../../../utils/ate-block-type.utils";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AteButtonComponent,
+    AteSeparatorComponent,
     AteColorPickerComponent,
     AteFontFamilyButtonComponent,
     AteFontSizeWheelComponent,
@@ -32,6 +34,9 @@ import { ateCanTurnInto } from "../../../utils/ate-block-type.utils";
     <div #menuRef class="bubble-menu" (mousedown)="$event.preventDefault()">
       @if (bubbleMenuConfig().blockType && canTurnInto()) {
         <ate-block-type-button [editor]="editor()" />
+        @if (bubbleMenuConfig().separator) {
+          <ate-separator />
+        }
       }
       @if (bubbleMenuConfig().fontFamily) {
         <ate-font-family-button [editor]="editor()" [anchorToText]="true" />

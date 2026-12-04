@@ -7,18 +7,7 @@ import {
   ateAvailableBlockTypes,
   ateBlockTypeOf,
 } from "../../../utils/ate-block-type.utils";
-import { ateBlockTypeLabel } from "../../block-type/ate-block-type-labels";
-
-const BLOCK_TYPE_ICONS: Record<Exclude<AteBlockType, "paragraph">, string> = {
-  heading1: "heading1",
-  heading2: "heading2",
-  heading3: "heading3",
-  bulletList: "bulletList",
-  orderedList: "orderedList",
-  taskList: "taskList",
-  blockquote: "blockquote",
-  codeBlock: "codeBlock",
-};
+import { ATE_BLOCK_TYPE_ICONS, ateBlockTypeLabel } from "../../block-type/ate-block-type-labels";
 
 /**
  * Dropdown of the "Turn into" menu: the block types, the current one checked. Opened from the
@@ -104,7 +93,8 @@ const BLOCK_TYPE_ICONS: Record<Exclude<AteBlockType, "paragraph">, string> = {
         outline: none;
       }
 
-      .ate-block-type-item.is-active {
+      .ate-block-type-item.is-active,
+      .ate-block-type-item.is-active .ate-block-type-icon {
         color: var(--ate-primary);
       }
 
@@ -153,7 +143,7 @@ export class AteBlockTypeBubbleMenuComponent extends AteBaseSubBubbleMenu {
     return ateAvailableBlockTypes(this.editor()).map(type => ({
       type,
       label: ateBlockTypeLabel(type, bubbleMenu, slashCommands),
-      icon: type === "paragraph" ? null : BLOCK_TYPE_ICONS[type],
+      icon: type === "paragraph" ? null : ATE_BLOCK_TYPE_ICONS[type],
     }));
   });
 
@@ -184,12 +174,18 @@ export class AteBlockTypeBubbleMenuComponent extends AteBaseSubBubbleMenu {
   }
 
   protected override onTippyShow() {
-    setTimeout(() => this.menuRef().nativeElement.focus({ preventScroll: true }));
+    document.addEventListener("keydown", this.onDocumentKeydown, true);
   }
 
   protected override onTippyHide() {
+    document.removeEventListener("keydown", this.onDocumentKeydown, true);
     this.blockTypeService.close();
     this.blockTypeService.done();
+  }
+
+  override ngOnDestroy() {
+    document.removeEventListener("keydown", this.onDocumentKeydown, true);
+    super.ngOnDestroy();
   }
 
   select(type: AteBlockType) {
@@ -200,6 +196,17 @@ export class AteBlockTypeBubbleMenuComponent extends AteBaseSubBubbleMenu {
     event.stopPropagation();
     event.preventDefault();
   }
+
+  private onDocumentKeydown = (event: KeyboardEvent) => {
+    if (!this.blockTypeService.isOpen()) {
+      return;
+    }
+    if (event.key === "Escape" || event.key === "ArrowDown" || event.key === "ArrowUp") {
+      this.onKeydown(event);
+    } else if (event.key === "Backspace" || event.key === "Delete") {
+      this.blockTypeService.close();
+    }
+  };
 
   onKeydown(event: KeyboardEvent) {
     event.stopPropagation();

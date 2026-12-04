@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/core";
 import type { Node as PMNode, ResolvedPos } from "@tiptap/pm/model";
-import { TextSelection, type EditorState } from "@tiptap/pm/state";
+import { NodeSelection, TextSelection, type EditorState } from "@tiptap/pm/state";
 
 /** Block types offered by the "Turn into" menu, in display order */
 export const ATE_BLOCK_TYPES = [
@@ -118,13 +118,14 @@ export function ateAvailableBlockTypes(editor: Editor): AteBlockType[] {
  * block keeps only the text, as its content cannot hold marks.
  */
 export function ateTurnInto(editor: Editor, type: AteBlockType): boolean {
-  const blocks = textblocksInSelection(editor.state);
-  if (blocks.length === 0 || !ateAvailableBlockTypes(editor).includes(type)) {
+  if (!ateCanTurnInto(editor.state) || !ateAvailableBlockTypes(editor).includes(type)) {
     return false;
   }
+  const blocks = textblocksInSelection(editor.state);
+  const wasNodeSelection = editor.state.selection instanceof NodeSelection;
   const first = blocks[0];
   const last = blocks[blocks.length - 1];
-  const chain = editor
+  let chain = editor
     .chain()
     .focus()
     .setTextSelection({ from: first.pos + 1, to: last.pos + last.node.nodeSize - 1 })
@@ -133,22 +134,38 @@ export function ateTurnInto(editor: Editor, type: AteBlockType): boolean {
 
   switch (type) {
     case "paragraph":
-      return chain.run();
+      break;
     case "heading1":
     case "heading2":
     case "heading3":
-      return chain.setNode("heading", { level: Number(type.slice(-1)) }).run();
+      chain = chain.setNode("heading", { level: Number(type.slice(-1)) });
+      break;
     case "bulletList":
-      return chain.toggleBulletList().run();
+      chain = chain.toggleBulletList();
+      break;
     case "orderedList":
-      return chain.toggleOrderedList().run();
+      chain = chain.toggleOrderedList();
+      break;
     case "taskList":
-      return chain.toggleTaskList().run();
+      chain = chain.toggleTaskList();
+      break;
     case "blockquote":
-      return chain.setBlockquote().run();
+      chain = chain.setBlockquote();
+      break;
     case "codeBlock":
-      return chain.command(({ tr, state }) => joinIntoCodeBlock(tr, state)).run();
+      chain = chain.command(({ tr, state }) => joinIntoCodeBlock(tr, state));
+      break;
   }
+
+  if (wasNodeSelection) {
+    // Coming from a drag-handle NodeSelection: collapse the cursor at the end so the text bubble menu does not pop up
+    chain = chain.command(({ tr }) => {
+      tr.setSelection(TextSelection.near(tr.doc.resolve(tr.selection.to)));
+      return true;
+    });
+  }
+
+  return chain.run();
 }
 
 function leafText(node: PMNode): string {

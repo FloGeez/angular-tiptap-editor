@@ -134,6 +134,7 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
   private tippyInstance: TippyInstance | null = null;
   private updateTimeout: ReturnType<typeof setTimeout> | null = null;
   private glideFrame: number | null = null;
+  private wasTurnIntoOpen = false;
 
   constructor() {
     effect(() => {
@@ -301,6 +302,9 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
    */
   onDragHandleMouseDown(event: MouseEvent) {
     event.stopPropagation();
+    this.wasTurnIntoOpen =
+      this.blockTypeService.isOpen() &&
+      this.blockTypeService.menuTrigger() === event.currentTarget;
     const ed = this.editor();
     const data = this.hoveredData() || this.lastValidData;
     if (ed && data && !ateMultiBlockSelection(ed.state, data.pos)) {
@@ -316,7 +320,15 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
   onDragHandleMouseUp(event: MouseEvent) {
     const ed = this.editor();
     ed?.view.focus();
-    if (event.button === 0 && ed && this.turnInto() && ateCanTurnInto(ed.state)) {
+    const reopenSuppressed = this.wasTurnIntoOpen;
+    this.wasTurnIntoOpen = false;
+    if (
+      !reopenSuppressed &&
+      event.button === 0 &&
+      ed &&
+      this.turnInto() &&
+      ateCanTurnInto(ed.state)
+    ) {
       this.blockTypeService.open(event.currentTarget as HTMLElement);
     }
   }

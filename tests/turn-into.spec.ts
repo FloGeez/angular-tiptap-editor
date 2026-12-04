@@ -83,7 +83,12 @@ test.describe("Turn into", () => {
     await expect(page.locator(".ate-editor")).toBeVisible();
   });
 
-  test("is off by default: the bubble menu has no block type button", async ({ page }) => {
+  test("is on by default and can be turned off with blockType: false", async ({ page }) => {
+    await setContentAndSelect(page, "<p>Hello world</p>", [1, 6]);
+    await expect(BOLD(page)).toBeVisible();
+    await expect(page.locator(TRIGGER)).toBeVisible();
+
+    await configure(page, { blockType: false });
     await setContentAndSelect(page, "<p>Hello world</p>", [1, 6]);
     await expect(BOLD(page)).toBeVisible();
     await expect(page.locator(TRIGGER)).toHaveCount(0);
@@ -96,7 +101,14 @@ test.describe("Turn into", () => {
 
     test("comes first and names the type of the block", async ({ page }) => {
       await setContentAndSelect(page, "<h2>Hello world</h2>", [1, 6]);
-      await expect(page.locator(TRIGGER)).toHaveText(/Heading 2/);
+      await expect(page.locator(`${TRIGGER} ate-button`)).toHaveAttribute(
+        "data-block-type",
+        "heading2"
+      );
+      await expect(page.locator(`${TRIGGER} button`)).toHaveAttribute(
+        "aria-label",
+        /Turn into: Heading 2/
+      );
       const first = await page.evaluate(
         () =>
           document.querySelector("ate-block-type-button")?.parentElement?.firstElementChild?.tagName
@@ -152,7 +164,14 @@ test.describe("Turn into", () => {
         "<ol><li><p>first</p></li><li><p>second</p></li></ol>",
         [3, 8]
       );
-      await expect(page.locator(TRIGGER)).toHaveText(/Ordered List/);
+      await expect(page.locator(`${TRIGGER} ate-button`)).toHaveAttribute(
+        "data-block-type",
+        "orderedList"
+      );
+      await expect(page.locator(`${TRIGGER} button`)).toHaveAttribute(
+        "aria-label",
+        /Turn into: Ordered List/
+      );
       await turnInto(page, "heading1");
       expect(await html(page)).toBe("<h1>first</h1><ol><li><p>second</p></li></ol>");
     });
@@ -219,7 +238,8 @@ test.describe("Turn into", () => {
 
     test("ArrowUp starts from the last type when none is current", async ({ page }) => {
       await setContentAndSelect(page, "<h4>Hello world</h4>", [1, 6]);
-      await expect(page.locator(TRIGGER)).toHaveText(/Turn into/);
+      await expect(page.locator(`${TRIGGER} ate-button`)).toHaveAttribute("data-block-type", "other");
+      await expect(page.locator(`${TRIGGER} button`)).toHaveAttribute("aria-label", "Turn into");
       await page.locator(TRIGGER).click();
       await expect(page.locator(MENU)).toBeVisible();
       await page.keyboard.press("ArrowUp");

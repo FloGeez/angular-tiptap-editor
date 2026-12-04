@@ -269,7 +269,7 @@ editorRef.getContent("markdown"); // ![A cat](https://assets.test/cat.png "My ca
 
 ## 🔁 Turn Into
 
-An opt-in "Turn into" menu, like Notion, to change the type of blocks without typing them again:
+A "Turn into" menu, like Notion, enabled by default (`bubbleMenu: { blockType: true }`, set `false` to disable) to change the type of blocks without typing them again:
 
 ```typescript
 config: AteEditorConfig = {

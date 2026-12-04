@@ -60,7 +60,8 @@ export interface AtePasteConfig {
    * Keep the layout of blocks from other apps: spacing, line height and indent of paragraphs, headings
    * and quotes, list markers, borders, backgrounds and padding of tables and cells, cell alignment and
    * column widths. The editor shows them as in the source but has no button to change them.
-   * Default: kept in `prompt` mode, dropped in `merge` mode
+   * Default: kept in `prompt` mode, dropped in `merge` mode. An explicit `false` also leaves the
+   * `style` attribute out of the schema of these nodes (changing it re-creates the editor)
    */
   blockStyles?: boolean;
   /**

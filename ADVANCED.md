@@ -415,6 +415,8 @@ The selected row or column uses `--ate-table-cell-selected-background`, like any
 
 `blockStyles` keeps what the source sets on its blocks: spacing, line height and indent of paragraphs, headings and quotes, list markers, borders, backgrounds and padding of tables and cells, row heights, cell vertical alignment and column widths. Word's paragraph spacing, set in a stylesheet of its own, and its cell widths and `valign` are read as well. These styles show over the editor's own content styles, so a pasted table looks as in its document, and `getHTML()` gives them back; loaded HTML (`setContent`, `content`) keeps them too. The editor has no button to change them: Merge, Clean up, the `clean` mode or `blockStyles: false` remove them. Fonts and colors set on a whole paragraph, Word page layout and floating elements are not kept.
 
+Setting `blockStyles: false` explicitly also leaves the `style` attribute out of the schema of these nodes, so `getJSON()` has no `style` key and the schema matches one built without the editor (a server that validates documents, a collaboration backend). Left unset, the attribute stays in the schema so that `prompt` mode and loaded HTML can keep the layout. Changing the value at runtime re-creates the editor.
+
 A background color on pasted text (how Google Docs, Word and web pages highlight) becomes a highlight of that color, the only background the editor stores; white and transparent backgrounds are dropped.
 
 The editor detects where the HTML comes from:

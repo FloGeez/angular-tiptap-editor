@@ -243,3 +243,84 @@ test.describe("Source styles", () => {
     expect(html).not.toContain("width: 50px");
   });
 });
+
+const SOURCE_STYLE_NODES = [
+  "paragraph",
+  "heading",
+  "blockquote",
+  "bulletList",
+  "orderedList",
+  "listItem",
+  "table",
+  "tableRow",
+  "tableCell",
+  "tableHeader",
+];
+
+/** Node types of the editor schema that have a `style` attribute */
+const nodesWithStyle = (page: Page) =>
+  page.evaluate(names => {
+    const host = document.querySelector("angular-tiptap-editor") as Element;
+    const editor = (window as DebugWindow).ng!.getComponent(host).getEditor() as unknown as {
+      schema: { nodes: Record<string, { spec: { attrs?: Record<string, unknown> } }> };
+    };
+    return names.filter(name => !!editor.schema.nodes[name]?.spec.attrs?.["style"]);
+  }, SOURCE_STYLE_NODES);
+
+test.describe("Source styles out of the schema (blockStyles: false)", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".ate-editor")).toBeVisible();
+    await clearEditor(page);
+  });
+
+  test("by default the blocks can carry a style", async ({ page }) => {
+    expect(await nodesWithStyle(page)).toEqual(SOURCE_STYLE_NODES);
+  });
+
+  test("blockStyles: false leaves the style attribute out of the schema", async ({ page }) => {
+    await setPaste(page, { blockStyles: false });
+    await expect.poll(() => nodesWithStyle(page)).toEqual([]);
+  });
+
+  test("the JSON of the blocks has no style key", async ({ page }) => {
+    await setPaste(page, { blockStyles: false });
+    await expect.poll(() => nodesWithStyle(page)).toEqual([]);
+    const json = await page.evaluate(() => {
+      const host = document.querySelector("angular-tiptap-editor") as Element;
+      const editor = (window as DebugWindow).ng!.getComponent(host).getEditor() as unknown as {
+        commands: { setContent: (html: string) => boolean };
+        getJSON: () => unknown;
+      };
+      editor.commands.setContent(
+        `<p style="line-height:2">One</p><table><tbody><tr><td style="padding:9px"><p>A1</p></td></tr></tbody></table>`
+      );
+      return JSON.stringify(editor.getJSON());
+    });
+    expect(json).toContain("A1");
+    expect(json).not.toContain('"style"');
+  });
+
+  test("a prompt-mode Keep does not bring the layout back", async ({ page }) => {
+    await setPaste(page, { blockStyles: false, external: "prompt" });
+    await expect.poll(() => nodesWithStyle(page)).toEqual([]);
+    await pasteHtml(page, DOCS_HTML);
+    await expect.poll(() => editorHtml(page)).toContain("A1");
+    const html = await editorHtml(page);
+    expect(html).not.toContain("line-height");
+    expect(html).not.toContain("padding");
+  });
+
+  test("turning blockStyles off keeps the document", async ({ page }) => {
+    await page.evaluate(() => {
+      const host = document.querySelector("angular-tiptap-editor") as Element;
+      (window as DebugWindow)
+        .ng!.getComponent(host)
+        .getEditor()!
+        .commands.setContent("<p>Kept text</p>");
+    });
+    await setPaste(page, { blockStyles: false });
+    await expect.poll(() => nodesWithStyle(page)).toEqual([]);
+    await expect.poll(() => editorHtml(page)).toContain("Kept text");
+  });
+});

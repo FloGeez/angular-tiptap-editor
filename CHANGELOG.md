@@ -5,6 +5,17 @@ All notable changes to `@flogeez/angular-tiptap-editor` will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), with the exception that the major version is specifically aligned with the major version of [Tiptap](https://tiptap.dev).
 
+## [3.16.0] - 2026-12-04
+
+### Added
+
+- **Drag a Table Handle to Move a Row or Column**: with `enableTableHandles`, dragging the row or column handle moves that row or column. The source fades, a ghost follows the pointer and a line marks the nearest gap where it lands, never inside a merged cell. Releasing moves it as one undo step and keeps it selected; Escape cancels, and a click without dragging still opens the menu. A row or column held by a merged cell does not drag, and while a filter is on nothing drags: the handle menu shows a disabled "Move row" or "Move column" with the reason. New tokens `--ate-table-drag-source-background`, `--ate-table-drag-ghost-background` and `--ate-table-drag-ghost-shadow`. (#153)
+- **Turn a Block Into Another Type (`bubbleMenu.blockType`)**: Changing a paragraph into a heading, a heading into another level or text into a list meant deleting the block and typing it again through the slash menu. With the new `blockType` key of the text bubble menu (`true` by default, set `false` to disable), the bubble menu starts with the icon of the selected block type followed by a separator, opening a list of Text, Heading 1 to 3, Bullet List, Ordered List, Task List, Blockquote and Code Block, the current one checked. A click on the drag handle (`blockControls`), without dragging, opens the same list for that block. Every block of the selection changes, keeping its text and marks: lists and quotes take all the blocks together, one item per block, and a code block joins them, one line per block, keeping only the text. Turning a list item into text or a heading takes it out of its list. A single undo brings the blocks back. The entry is not offered in a table, or when the selection holds an image or any node other than text blocks, lists and quotes. From code, `ateTurnInto(editor, type)` and `ateCanTurnInto(state)`, with `ATE_BLOCK_TYPES` and `AteBlockType`. (#150)
+
+### Fixed
+
+- **`blockStyles: false` Keeps the Schema Unchanged**: Since 3.14.0 paragraphs, headings, quotes, lists and table nodes always had a `style` attribute, even with `paste.blockStyles: false`, so `getJSON()` gained `"style": null` on every block and the schema no longer matched one built without the editor. Apps that validate documents against their own schema (a collaboration server, a shared document format) failed on it. An explicit `blockStyles: false` now leaves the attribute out of the schema; unset, it stays, as `prompt` mode and loaded HTML can keep the layout. Changing the value at runtime re-creates the editor. (#152)
+
 ## [3.15.0] - 2026-12-02
 
 ### Added

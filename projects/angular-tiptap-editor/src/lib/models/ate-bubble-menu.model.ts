@@ -5,6 +5,7 @@ import { AteIconKey } from "../services/ate-icon-registry.service";
  * Clés des options du menu bulle de texte
  */
 export const ATE_BUBBLE_MENU_KEYS = [
+  "blockType",
   "bold",
   "italic",
   "underline",

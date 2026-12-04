@@ -4,6 +4,7 @@ import { Plugin, TextSelection } from "@tiptap/pm/state";
 import { AteImageService } from "./ate-image.service";
 import { AteColorPickerService } from "./ate-color-picker.service";
 import { AteFontService } from "./ate-font.service";
+import { AteBlockTypeService } from "./ate-block-type.service";
 import { AteLinkService } from "./ate-link.service";
 import { AteExportService, AteExportFormat, AteExportOptions } from "./ate-export.service";
 import { AteEditorStateSnapshot, ATE_INITIAL_EDITOR_STATE } from "../models/ate-editor-state.model";
@@ -21,6 +22,7 @@ export class AteEditorCommandsService {
   private imageService = inject(AteImageService);
   private colorPickerSvc = inject(AteColorPickerService);
   private fontSvc = inject(AteFontService);
+  private blockTypeSvc = inject(AteBlockTypeService);
   private linkSvc = inject(AteLinkService);
   private exportSvc = inject(AteExportService);
   private readonly _editorState = signal<AteEditorStateSnapshot>(ATE_INITIAL_EDITOR_STATE, {
@@ -132,6 +134,9 @@ export class AteEditorCommandsService {
 
   /** Font menu currently open (font family or font size dropdown), null when closed */
   readonly fontEditMode = this.fontSvc.editMode.asReadonly();
+
+  /** Whether the "Turn into" dropdown is open */
+  readonly blockTypeMenuOpen = this.blockTypeSvc.isOpen.asReadonly();
 
   /** Whether "Keep | Merge | Clean up" is offered after a paste in `prompt` mode */
   readonly pastePromptOpen = signal(false);

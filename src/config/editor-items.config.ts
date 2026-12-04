@@ -84,6 +84,7 @@ export function createToolbarItems(itemLabels: Record<string, string>): ConfigIt
 
 export function createBubbleMenuItems(itemLabels: Record<string, string>): ConfigItem[] {
   return [
+    { key: "blockType", label: itemLabels["blockType"], icon: "text_format" },
     { key: "bold", label: itemLabels["bold"], icon: "format_bold" },
     { key: "italic", label: itemLabels["italic"], icon: "format_italic" },
     {

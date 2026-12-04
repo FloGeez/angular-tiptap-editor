@@ -267,6 +267,35 @@ editorRef.getContent("markdown"); // ![A cat](https://assets.test/cat.png "My ca
 
 ---
 
+## 🔁 Turn Into
+
+A "Turn into" menu, like Notion, enabled by default (`bubbleMenu: { blockType: true }`, set `false` to disable) to change the type of blocks without typing them again:
+
+```typescript
+config: AteEditorConfig = {
+  bubbleMenu: { blockType: true },
+  blockControls: "outside", // optional: a click on the drag handle opens the same menu
+};
+```
+
+- The text bubble menu starts with the type of the selected block ("Text", "Heading 2"...). It opens a list of Text, Heading 1 to 3, Bullet List, Ordered List, Task List, Blockquote and Code Block, the current one checked. Arrow keys move in the list, Enter picks, Escape closes.
+- With `blockControls` on, a click on the drag handle, without dragging, selects the block and opens the same list.
+- Every block of the selection changes and keeps its text and marks. Lists and quotes take all the blocks together (one item per block); a code block joins them (one line per block) and keeps only the text. Text or a heading taken from a list item leaves the list.
+- One undo brings the blocks back.
+- Not offered in a table, or when the selection holds an image or another node than text blocks, lists and quotes.
+
+From code:
+
+```typescript
+import { ateCanTurnInto, ateTurnInto } from "@flogeez/angular-tiptap-editor";
+
+if (ateCanTurnInto(editor.state)) {
+  ateTurnInto(editor, "heading2"); // an AteBlockType, see ATE_BLOCK_TYPES
+}
+```
+
+---
+
 ## 🔤 Font Family and Font Size
 
 Two opt-in menus, for the toolbar and the text bubble menu:

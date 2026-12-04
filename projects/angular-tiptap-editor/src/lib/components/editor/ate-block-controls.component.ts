@@ -16,6 +16,8 @@ import { Node as PMNode } from "@tiptap/pm/model";
 import { AteEditorI18n } from "../../services/ate-editor-i18n.service";
 import { AteTooltipDirective } from "../../directives/ate-tooltip.directive";
 import { AteIconComponent } from "../ui/ate-icon.component";
+import { AteBlockTypeService } from "../../services/ate-block-type.service";
+import { ateCanTurnInto } from "../../utils/ate-block-type.utils";
 import {
   ATE_BLOCK_DRAG_MIME,
   ateMultiBlockSelection,
@@ -56,7 +58,7 @@ function prefersReducedMotion(): boolean {
         class="ate-control-btn ate-block-drag"
         draggable="true"
         (mousedown)="onDragHandleMouseDown($event)"
-        (mouseup)="onDragHandleMouseUp()"
+        (mouseup)="onDragHandleMouseUp($event)"
         (dragstart)="onDragStart($event)"
         (dragend)="onDragEnd()"
         [ateTooltip]="i18n.editor().blockDrag"
@@ -117,8 +119,11 @@ function prefersReducedMotion(): boolean {
 })
 export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
   protected readonly i18n = inject(AteEditorI18n);
+  private readonly blockTypeService = inject(AteBlockTypeService);
 
   editor = input.required<Editor>();
+  /** A click on the drag handle opens the "Turn into" menu of the block */
+  turnInto = input<boolean>(false);
   hoveredData = input<{ node: PMNode; element: HTMLElement; pos: number } | null>(null);
 
   menuRef = viewChild.required<ElementRef<HTMLDivElement>>("menuRef");
@@ -129,6 +134,7 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
   private tippyInstance: TippyInstance | null = null;
   private updateTimeout: ReturnType<typeof setTimeout> | null = null;
   private glideFrame: number | null = null;
+  private wasTurnIntoOpen = false;
 
   constructor() {
     effect(() => {
@@ -296,6 +302,9 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
    */
   onDragHandleMouseDown(event: MouseEvent) {
     event.stopPropagation();
+    this.wasTurnIntoOpen =
+      this.blockTypeService.isOpen() &&
+      this.blockTypeService.menuTrigger() === event.currentTarget;
     const ed = this.editor();
     const data = this.hoveredData() || this.lastValidData;
     if (ed && data && !ateMultiBlockSelection(ed.state, data.pos)) {
@@ -308,8 +317,20 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
    * The mousedown cannot prevent the default (that would cancel the native drag), so the handle takes the focus.
    * Releasing it gives it back to the editor, or keys like Backspace and Delete never reach the selected block.
    */
-  onDragHandleMouseUp() {
-    this.editor()?.view.focus();
+  onDragHandleMouseUp(event: MouseEvent) {
+    const ed = this.editor();
+    ed?.view.focus();
+    const reopenSuppressed = this.wasTurnIntoOpen;
+    this.wasTurnIntoOpen = false;
+    if (
+      !reopenSuppressed &&
+      event.button === 0 &&
+      ed &&
+      this.turnInto() &&
+      ateCanTurnInto(ed.state)
+    ) {
+      this.blockTypeService.open(event.currentTarget as HTMLElement);
+    }
   }
 
   addBlock(event: MouseEvent) {

@@ -291,6 +291,7 @@ export const GERMAN_APP_TRANSLATIONS: AppTranslations = {
     textColor: "Textfarbe",
     fontFamily: "Schriftart",
     fontSize: "Schriftgröße",
+    blockType: "Umwandeln in",
 
     // Height configuration
     fixedHeight: "Feste Höhe",

@@ -286,6 +286,7 @@ export const ENGLISH_APP_TRANSLATIONS: AppTranslations = {
     textColor: "Text Color",
     fontFamily: "Font",
     fontSize: "Font Size",
+    blockType: "Turn into",
 
     // Height configuration
     fixedHeight: "Fixed height",

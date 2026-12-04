@@ -5,6 +5,12 @@ All notable changes to `@flogeez/angular-tiptap-editor` will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), with the exception that the major version is specifically aligned with the major version of [Tiptap](https://tiptap.dev).
 
+## [Unreleased]
+
+### Fixed
+
+- **A Second Click on the Drag Handle Closes the Turn Into List**: With `bubbleMenu.blockType`, clicking the drag handle again while its "Turn into" list was open closed the list and opened it again at once, so the handle could not close it. The handle now reads whether the list is open before the click hides it, and a second click closes it. (#156)
+
 ## [3.16.0] - 2026-12-04
 
 ### Added

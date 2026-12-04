@@ -274,6 +274,16 @@ test.describe("Turn into", () => {
       expect(await html(page)).toBe("<p>one</p><blockquote><p>two</p></blockquote>");
     });
 
+    test("a second click on the handle closes the menu", async ({ page }) => {
+      await setContentAndSelect(page, "<p>one</p><h1>two</h1>", [1, 1]);
+      await page.locator(".ProseMirror h1").hover();
+      const handle = page.locator(".ate-block-drag");
+      await handle.click();
+      await expect(page.locator(MENU)).toBeVisible();
+      await handle.click();
+      await expectMenuClosed(page.locator(MENU));
+    });
+
     test("a right click on the handle does not open the menu", async ({ page }) => {
       await setContentAndSelect(page, "<p>one</p><h1>two</h1>", [1, 1]);
       await page.locator(".ProseMirror h1").hover();

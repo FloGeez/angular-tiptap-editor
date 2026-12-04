@@ -188,6 +188,9 @@ export interface AteTranslations {
     filteredHeader: string;
     filteredInsertColumn: string;
     filteredCells: string;
+    moveRow: string;
+    moveColumn: string;
+    filteredMove: string;
   };
 
   // Image Upload

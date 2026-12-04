@@ -1266,3 +1266,140 @@ test.describe("Table handles on a touch screen", () => {
     await expect(anyHandle(page)).toHaveCount(0);
   });
 });
+
+const MOVE_REASON = "With a filter on, rows and columns cannot be moved: clear the filters.";
+
+const dragPart = (page: Page, part: "source" | "ghost" | "target") =>
+  page.locator(`[data-ate-table-drag="${part}"]`);
+
+async function dragFrom(page: Page, handle: Locator, to: { x: number; y: number }) {
+  const rect = await box(handle);
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+}
+
+test.describe("Table handles, dragging a handle to move", () => {
+  test.use({ locale: "en-US" });
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".ate-editor")).toBeVisible();
+    await clearEditor(page);
+  });
+
+  test("a row handle drags its row to the gap under the pointer and one undo takes it back", async ({
+    page,
+  }) => {
+    await setConfig(page, HANDLES);
+    await setContent(page, PEOPLE);
+
+    await cell(page, 1, 0).hover();
+    const cid = await box(cell(page, 3, 0));
+    await dragFrom(page, rowHandle(page), { x: cid.x + cid.width / 2, y: cid.y + cid.height - 1 });
+    await expect(dragPart(page, "source")).toBeVisible();
+    await expect(dragPart(page, "ghost")).toBeVisible();
+    await expect(dragPart(page, "target")).toBeVisible();
+    await expect(column(page, 0)).toHaveText(["Name", "Ann", "Bob", "Cid", "Dan"]);
+
+    await page.mouse.up();
+    await expect(column(page, 0)).toHaveText(["Name", "Bob", "Cid", "Ann", "Dan"]);
+    await expect(dragPart(page, "ghost")).toHaveCount(0);
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    expect(await isCellSelection(page)).toBe(true);
+
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(column(page, 0)).toHaveText(["Name", "Ann", "Bob", "Cid", "Dan"]);
+  });
+
+  test("a column handle drags its column to the gap under the pointer", async ({ page }) => {
+    await setConfig(page, HANDLES);
+    await setContent(page, PEOPLE);
+
+    await cell(page, 0, 0).hover();
+    const amount = await box(cell(page, 0, 2));
+    await dragFrom(page, columnHandle(page), {
+      x: amount.x + amount.width - 1,
+      y: amount.y + amount.height / 2,
+    });
+    await expect(dragPart(page, "ghost")).toBeVisible();
+    await expect(dragPart(page, "target")).toBeVisible();
+
+    await page.mouse.up();
+    await expect(headerCells(page)).toHaveText(["City", "Amount", "Name"]);
+    await expect(dragPart(page, "ghost")).toHaveCount(0);
+  });
+
+  test("Escape during the drag cancels it and a drop over the row itself moves nothing", async ({
+    page,
+  }) => {
+    await setConfig(page, HANDLES);
+    await setContent(page, PEOPLE);
+
+    await cell(page, 1, 0).hover();
+    const dan = await box(cell(page, 4, 0));
+    await dragFrom(page, rowHandle(page), { x: dan.x + dan.width / 2, y: dan.y + dan.height - 1 });
+    await expect(dragPart(page, "ghost")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dragPart(page, "ghost")).toHaveCount(0);
+    await page.mouse.up();
+    await expect(column(page, 0)).toHaveText(["Name", "Ann", "Bob", "Cid", "Dan"]);
+    await expect(page.getByRole("menu")).toHaveCount(0);
+
+    await cell(page, 1, 0).hover();
+    const ann = await box(cell(page, 1, 0));
+    await dragFrom(page, rowHandle(page), { x: ann.x + ann.width / 2, y: ann.y + 2 });
+    await expect(dragPart(page, "ghost")).toBeVisible();
+    await expect(dragPart(page, "target")).toHaveCount(0);
+    await page.mouse.up();
+    await expect(column(page, 0)).toHaveText(["Name", "Ann", "Bob", "Cid", "Dan"]);
+  });
+
+  test("with a filter on, nothing drags and the menus say why", async ({ page }) => {
+    await setConfig(page, { ...HANDLES, enableTableSort: true, enableTableFilter: true });
+    await setContent(page, PEOPLE);
+    expect(await filterColumn(page, 1, { kind: "values", values: ["Paris"] })).toBe(true);
+    const before = await editorHtml(page);
+
+    await cell(page, 1, 1).hover();
+    const cid = await box(cell(page, 3, 1));
+    await dragFrom(page, rowHandle(page), { x: cid.x + cid.width / 2, y: cid.y + cid.height - 1 });
+    await expect(dragPart(page, "ghost")).toHaveCount(0);
+    await page.mouse.up();
+    expect(await editorHtml(page)).toBe(before);
+
+    await cell(page, 1, 1).hover();
+    let menu = await openMenu(page, rowHandle(page), "Row 2");
+    let move = menu.getByRole("menuitem", { name: "Move row" });
+    await expect(move).toHaveAttribute("aria-disabled", "true");
+    await expect(move).toHaveAccessibleDescription(MOVE_REASON);
+    await page.keyboard.press("Escape");
+
+    menu = await openMenu(page, columnHandle(page), "Column City");
+    move = menu.getByRole("menuitem", { name: "Move column" });
+    await expect(move).toHaveAttribute("aria-disabled", "true");
+    await expect(move).toHaveAccessibleDescription(MOVE_REASON);
+  });
+
+  test("a row held by a merged cell does not drag and a gap inside a merged cell is never a drop", async ({
+    page,
+  }) => {
+    await setConfig(page, HANDLES);
+    await setContent(page, MERGED);
+    const before = await editorHtml(page);
+
+    await cell(page, 1, 1).hover();
+    const last = await box(cell(page, 3, 1));
+    await dragFrom(page, rowHandle(page), { x: last.x + last.width / 2, y: last.y + 2 });
+    await expect(dragPart(page, "ghost")).toHaveCount(0);
+    await page.mouse.up();
+    expect(await editorHtml(page)).toBe(before);
+
+    await cell(page, 3, 1).hover();
+    const first = await box(cell(page, 0, 0));
+    await dragFrom(page, rowHandle(page), { x: first.x + first.width / 2, y: first.y + 2 });
+    await expect(dragPart(page, "target")).toBeVisible();
+    await page.mouse.up();
+    await expect(cell(page, 0, 0)).toHaveText("D");
+  });
+});

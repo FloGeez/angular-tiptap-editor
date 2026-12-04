@@ -1366,6 +1366,11 @@ export function tableHasHiddenRows(state: EditorState, tablePos: number): boolea
   return !!hiddenOf(state).get(tablePos)?.size;
 }
 
+/** Whether the table at `tablePos` has a filter on one of its columns */
+export function tableHasFilters(state: EditorState, tablePos: number): boolean {
+  return !!ateTableSortKey.getState(state)?.tables.get(tablePos)?.filters.size;
+}
+
 /** Whether the table holding the selection has rows a filter hides */
 export function selectionTableHasHiddenRows(state: EditorState): boolean {
   const tablePos = tablePosAround(state.selection.$from);

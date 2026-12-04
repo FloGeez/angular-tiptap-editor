@@ -171,6 +171,9 @@ export const ENGLISH_TRANSLATIONS: AteTranslations = {
     filteredHeader: "With a filter on, the header does not change: clear the filters.",
     filteredInsertColumn: "With a filter on, no column can be inserted: clear the filters.",
     filteredCells: "With a filter on, these cells cannot be merged or split: clear the filters.",
+    moveRow: "Move row",
+    moveColumn: "Move column",
+    filteredMove: "With a filter on, rows and columns cannot be moved: clear the filters.",
   },
   imageUpload: {
     selectImage: "Select Image",

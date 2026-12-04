@@ -116,6 +116,7 @@ import {
 } from "../../models/ate-editor-config.model";
 import { AteLinkClickBehavior } from "../../extensions/ate-link-click-behavior.extension";
 import { AteBlockControlsExtension } from "../../extensions/ate-block-controls.extension";
+import { AteDragAutoScroll } from "../../extensions/ate-drag-auto-scroll.extension";
 import {
   ATE_DEFAULT_TOOLBAR_CONFIG,
   ATE_DEFAULT_BUBBLE_MENU_CONFIG,
@@ -2173,6 +2174,7 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
         ? [TextAlign.configure({ types: ["heading", "paragraph", "resizableImage"] })]
         : []),
       AteLinkClickBehavior,
+      AteDragAutoScroll,
       AteBlockShortcuts.configure({
         enabled: () => this.finalEnableBlockShortcuts(),
       }),

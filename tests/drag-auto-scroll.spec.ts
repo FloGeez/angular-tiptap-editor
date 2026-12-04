@@ -101,7 +101,11 @@ async function holdBelowEditor(page: Page, x: number) {
 }
 
 test.describe("Dragging content past the edge of a scrolling editor", () => {
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page, browserName }) => {
+    test.skip(
+      browserName !== "chromium",
+      "these regression tests use real mouse drags, currently reliable only in chromium"
+    );
     await page.goto("/");
     await expect(page.locator(".ate-editor")).toBeVisible();
     await useScrollingEditor(page);

@@ -57,6 +57,7 @@ function prefersReducedMotion(): boolean {
       <div
         class="ate-control-btn ate-block-drag"
         draggable="true"
+        (pointerdown)="onDragHandlePointerDown($event)"
         (mousedown)="onDragHandleMouseDown($event)"
         (mouseup)="onDragHandleMouseUp($event)"
         (dragstart)="onDragStart($event)"
@@ -298,13 +299,19 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
+   * Runs before the mousedown on which the open dropdown hides itself, so it still sees the dropdown open.
+   */
+  onDragHandlePointerDown(event: PointerEvent) {
+    this.wasTurnIntoOpen =
+      this.blockTypeService.isOpen() &&
+      this.blockTypeService.menuTrigger() === event.currentTarget;
+  }
+
+  /**
    * Selection strategy to avoid partial node dragging (ghost table issue).
    */
   onDragHandleMouseDown(event: MouseEvent) {
     event.stopPropagation();
-    this.wasTurnIntoOpen =
-      this.blockTypeService.isOpen() &&
-      this.blockTypeService.menuTrigger() === event.currentTarget;
     const ed = this.editor();
     const data = this.hoveredData() || this.lastValidData;
     if (ed && data && !ateMultiBlockSelection(ed.state, data.pos)) {

@@ -1,1 +1,0 @@
-**A Second Click on the Drag Handle Closes the Turn Into List**: With `bubbleMenu.blockType`, clicking the drag handle again while its "Turn into" list was open closed the list and opened it again at once, so the handle could not close it. The handle now reads whether the list is open before the click hides it, and a second click closes it. (#156)

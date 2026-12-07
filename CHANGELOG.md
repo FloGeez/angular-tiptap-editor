@@ -5,6 +5,13 @@ All notable changes to `@flogeez/angular-tiptap-editor` will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), with the exception that the major version is specifically aligned with the major version of [Tiptap](https://tiptap.dev).
 
+## [3.16.1] - 2026-12-07
+
+### Fixed
+
+- **Dragging Past the Edge of a Scrolling Editor**: With `height`, `maxHeight` or `fillContainer`, the content scrolls inside the editor, and browsers only auto-scroll that area while the pointer stays in its last few pixels. A block, an image or selected text could only be dropped in the visible part. Dragging content of the editor near or past the top or bottom edge of its scroll area now scrolls it. (#155)
+- **A Second Click on the Drag Handle Closes the Turn Into List**: With `bubbleMenu.blockType`, clicking the drag handle again while its "Turn into" list was open closed the list and opened it again at once, so the handle could not close it. The handle now reads whether the list is open before the click hides it, and a second click closes it. (#156) (#157)
+
 ## [3.16.0] - 2026-12-04
 
 ### Added

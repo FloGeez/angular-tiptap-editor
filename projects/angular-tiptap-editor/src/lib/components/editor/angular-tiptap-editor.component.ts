@@ -833,23 +833,27 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
       }
 
       :host ::ng-deep .ProseMirror ul[data-type="taskList"] ul[data-type="taskList"] {
-        padding-left: 1.5em;
+        padding-left: 0;
+        margin: 0.25em 0 0;
       }
 
       :host ::ng-deep .ProseMirror ul[data-type="taskList"] > li {
         display: flex;
         align-items: flex-start;
         gap: var(--ate-task-gap);
+        margin: 0.35em 0;
       }
 
       :host ::ng-deep .ProseMirror ul[data-type="taskList"] > li > label {
         display: flex;
+        align-items: center;
+        height: calc(var(--ate-line-height) * 1em);
         flex-shrink: 0;
-        margin-top: calc((var(--ate-line-height) * 1em - var(--ate-task-checkbox-size)) / 2);
         user-select: none;
       }
 
       :host ::ng-deep .ProseMirror ul[data-type="taskList"] > li > label > input[type="checkbox"] {
+        font-size: inherit;
         width: var(--ate-task-checkbox-size);
         height: var(--ate-task-checkbox-size);
         margin: 0;
@@ -860,6 +864,14 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
       :host ::ng-deep .ProseMirror ul[data-type="taskList"] > li > div {
         flex: 1;
         min-width: 0;
+      }
+
+      :host ::ng-deep .ProseMirror ul[data-type="taskList"] > li > div > p {
+        margin: 0;
+      }
+
+      :host ::ng-deep .ProseMirror ul[data-type="taskList"] > li > div > p + p {
+        margin-top: 0.5em;
       }
 
       :host ::ng-deep .ProseMirror ul[data-type="taskList"] > li[data-checked="true"] > div {

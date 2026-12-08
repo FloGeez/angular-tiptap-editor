@@ -4,6 +4,7 @@
 
 // Main component & Provider
 export * from "./lib/components/editor/angular-tiptap-editor.component";
+export { AteContentViewerComponent } from "./lib/components/viewer/ate-content-viewer.component";
 export { AteTableOfContentsComponent } from "./lib/components/table-of-contents/ate-table-of-contents.component";
 export {
   AteTocNodeComponent,

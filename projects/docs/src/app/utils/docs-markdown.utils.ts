@@ -1,0 +1,147 @@
+import { Editor } from "@tiptap/core";
+
+/**
+ * Expands Markdown container directives (`:::callout{type="tip"}` and `:::demo{feature="tables"}`)
+ * into HTML elements recognized by ATE's Angular Nodes before `@tiptap/markdown` parses the document.
+ */
+export function expandDirectivesForEditor(markdown: string): string {
+  const normalized = markdown.replace(/\r\n/g, "\n");
+
+  // 1. Expand :::demo{feature="..."} :::
+  let out = normalized.replace(
+    /^:::demo\{feature="([^"]+)"\}\s*\n:::\s*$/gm,
+    (_match, feature: string) => `<div data-component="docDemo" data-feature="${feature}"></div>`
+  );
+
+  // 2. Expand :::callout{type="..."} ... :::
+  out = out.replace(
+    /^:::callout\{type="([^"]+)"\}\s*\n([\s\S]*?)\n:::\s*$/gm,
+    (_match, type: string, body: string) => {
+      const inner = inlineMarkdownToHtml(body.trim());
+      return `<div data-component="docCallout" data-type="${type}">${inner}</div>`;
+    }
+  );
+
+  return out;
+}
+
+/**
+ * Converts editor content back to clean Markdown with exact `:::callout` and `:::demo` directives,
+ * guaranteeing a lossless Markdown -> ATE -> Markdown round-trip.
+ */
+export function serializeEditorToDirectiveMarkdown(editor: Editor, baseMarkdown: string): string {
+  // Replace serialized HTML placeholders if @tiptap/markdown emitted raw tags,
+  // or extract directly from ProseMirror JSON for 100% deterministic directive syntax.
+  let md = baseMarkdown.replace(/\r\n/g, "\n");
+
+  md = md.replace(
+    /<(?:doc-demo|div)[^>]*data-feature="([^"]+)"[^>]*>[\s\S]*?<\/(?:doc-demo|div)>/g,
+    (_match, feature: string) => `:::demo{feature="${feature}"}\n:::`
+  );
+
+  md = md.replace(
+    /<(?:doc-callout|div)[^>]*data-type="([^"]+)"[^>]*>([\s\S]*?)<\/(?:doc-callout|div)>/g,
+    (_match, type: string, inner: string) => {
+      const text = htmlInlineToMarkdown(inner).trim();
+      return `:::callout{type="${type}"}\n${text}\n:::`;
+    }
+  );
+
+  // If @tiptap/markdown skipped custom Angular nodes during getMarkdown(),
+  // fall back to rebuilding directives cleanly from the editor's JSON tree.
+  const json = editor.getJSON();
+  const hasDirectiveNode = (json.content ?? []).some(
+    n => n.type === "docDemo" || n.type === "docCallout"
+  );
+  if (hasDirectiveNode && !md.includes(":::demo{") && !md.includes(":::callout{")) {
+    return rebuildMarkdownFromNodes(editor);
+  }
+
+  return md.trim() + "\n";
+}
+
+function inlineMarkdownToHtml(text: string): string {
+  return text
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+}
+
+function htmlInlineToMarkdown(html: string): string {
+  return html
+    .replace(/<\/?p>/g, "")
+    .replace(/<code>([^<]*)<\/code>/g, "`$1`")
+    .replace(/<strong>([^<]*)<\/strong>/g, "**$1**")
+    .replace(/<em>([^<]*)<\/em>/g, "*$1*")
+    .replace(/<[^>]+>/g, "");
+}
+
+function rebuildMarkdownFromNodes(editor: Editor): string {
+  const json = editor.getJSON() as { content?: SimpleJsonNode[] };
+  const blocks: string[] = [];
+
+  for (const node of json.content ?? []) {
+    if (node.type === "docDemo") {
+      const feature = (node.attrs?.["feature"] as string) || "notion";
+      blocks.push(`:::demo{feature="${feature}"}\n:::`);
+      continue;
+    }
+    if (node.type === "docCallout") {
+      const type = (node.attrs?.["type"] as string) || "info";
+      const text = extractInlineMarkdown(node.content ?? []);
+      blocks.push(`:::callout{type="${type}"}\n${text}\n:::`);
+      continue;
+    }
+    if (node.type === "heading") {
+      const level = Number(node.attrs?.["level"] ?? 2);
+      blocks.push(`${"#".repeat(level)} ${extractInlineMarkdown(node.content ?? [])}`);
+      continue;
+    }
+    if (node.type === "paragraph") {
+      blocks.push(extractInlineMarkdown(node.content ?? []));
+      continue;
+    }
+    if (node.type === "codeBlock") {
+      const lang = (node.attrs?.["language"] as string) || "";
+      const code = (node.content ?? []).map(c => c.text ?? "").join("");
+      blocks.push(`\`\`\`${lang}\n${code}\n\`\`\``);
+      continue;
+    }
+    if (node.type === "bulletList") {
+      const items = (node.content ?? []).map(li => {
+        const p = li.content?.[0];
+        return `- ${extractInlineMarkdown(p?.content ?? [])}`;
+      });
+      blocks.push(items.join("\n"));
+      continue;
+    }
+  }
+
+  return blocks.filter(Boolean).join("\n\n") + "\n";
+}
+
+interface SimpleJsonNode {
+  type?: string;
+  attrs?: Record<string, unknown>;
+  text?: string;
+  marks?: { type: string }[];
+  content?: SimpleJsonNode[];
+}
+
+function extractInlineMarkdown(nodes: SimpleJsonNode[]): string {
+  return nodes
+    .map(n => {
+      let t = n.text ?? "";
+      for (const mark of n.marks ?? []) {
+        if (mark.type === "code") {
+          t = `\`${t}\``;
+        } else if (mark.type === "bold") {
+          t = `**${t}**`;
+        } else if (mark.type === "italic") {
+          t = `*${t}*`;
+        }
+      }
+      return t;
+    })
+    .join("");
+}

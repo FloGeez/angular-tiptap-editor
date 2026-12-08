@@ -1,0 +1,12 @@
+/
+/compare
+/playground
+/docs/angular-nodes
+/docs/forms
+/docs/getting-started
+/docs/images
+/docs/markdown
+/docs/paste
+/docs/slash-commands
+/docs/tables
+/docs/theming-i18n

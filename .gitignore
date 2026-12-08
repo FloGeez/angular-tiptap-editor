@@ -1,6 +1,7 @@
 .angular
 dist
 demo-dist
+docs-dist
 e2e-dist
 node_modules
 .env

@@ -118,6 +118,97 @@
           }
         }
       }
+    },
+    "docs": {
+      "projectType": "application",
+      "root": "projects/docs",
+      "sourceRoot": "projects/docs/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "outputPath": "docs-dist",
+            "index": "projects/docs/src/index.html",
+            "browser": "projects/docs/src/main.ts",
+            "polyfills": ["zone.js"],
+            "tsConfig": "projects/docs/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "favicon.*",
+                "input": "src",
+                "output": "."
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/docs/public",
+                "output": "."
+              },
+              {
+                "glob": "**/*",
+                "input": "assets",
+                "output": "assets",
+                "ignore": ["demo/**"]
+              },
+              {
+                "glob": "**/*.md",
+                "input": "projects/docs/content",
+                "output": "content"
+              }
+            ],
+            "styles": [
+              "projects/angular-tiptap-editor/src/lib/styles/index.css",
+              "projects/docs/src/styles.css"
+            ],
+            "scripts": []
+          },
+          "configurations": {
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "production": {
+              "server": "projects/docs/src/main.server.ts",
+              "prerender": {
+                "routesFile": "projects/docs/routes.txt",
+                "discoverRoutes": false
+              },
+              "ssr": false,
+              "aot": true,
+              "extractLicenses": true,
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "port": 4202
+          },
+          "configurations": {
+            "development": {
+              "buildTarget": "docs:build:development"
+            },
+            "production": {
+              "buildTarget": "docs:build:production"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/docs/src/**/*.ts",
+              "projects/docs/src/**/*.html"
+            ]
+          }
+        }
+      }
     }
   },
   "version": 1

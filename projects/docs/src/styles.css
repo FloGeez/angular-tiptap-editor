@@ -1,0 +1,162 @@
+/* /ATE Official Site — Crafted Design Tokens & Motion Primitives */
+:root {
+  --doc-bg: #fafbfd;
+  --doc-surface: #ffffff;
+  --doc-surface-subtle: #f1f5f9;
+  --doc-hover: rgba(15, 23, 42, 0.045);
+  --doc-active: rgba(37, 99, 235, 0.08);
+  --doc-border: #e2e8f0;
+  --doc-border-strong: #cbd5e1;
+
+  --doc-text: #0f172a;
+  --doc-text-secondary: #475569;
+  --doc-text-muted: #64748b;
+
+  --doc-primary: #2563eb;
+  --doc-primary-hover: #1d4ed8;
+  --doc-primary-soft: rgba(37, 99, 235, 0.08);
+
+  --doc-code-bg: #0f172a;
+  --doc-code-text: #e2e8f0;
+  --doc-code-border: #1e293b;
+
+  --doc-tip-bg: #f0fdf4;
+  --doc-tip-border: #bbf7d0;
+  --doc-tip-text: #166534;
+
+  --doc-info-bg: #eff6ff;
+  --doc-info-border: #bfdbfe;
+  --doc-info-text: #1e40af;
+
+  --doc-warn-bg: #fefce8;
+  --doc-warn-border: #fde68a;
+  --doc-warn-text: #854d0e;
+
+  --doc-font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --doc-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Emil Kowalski custom easing curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --doc-header-height: 56px;
+  --doc-max-width: 1120px;
+
+  --ate-primary: #2563eb;
+  --ate-primary-hover: #1d4ed8;
+  --ate-border-color: #e2e8f0;
+}
+
+.docs-app.dark {
+  --doc-bg: #020617;
+  --doc-surface: #0f172a;
+  --doc-surface-subtle: #1e293b;
+  --doc-hover: rgba(248, 250, 252, 0.06);
+  --doc-active: rgba(59, 130, 246, 0.15);
+  --doc-border: #1e293b;
+  --doc-border-strong: #334155;
+
+  --doc-text: #f8fafc;
+  --doc-text-secondary: #94a3b8;
+  --doc-text-muted: #64748b;
+
+  --doc-primary: #3b82f6;
+  --doc-primary-hover: #60a5fa;
+  --doc-primary-soft: rgba(59, 130, 246, 0.14);
+
+  --doc-code-bg: #0b1120;
+  --doc-code-text: #e2e8f0;
+  --doc-code-border: #1e293b;
+
+  --doc-tip-bg: rgba(20, 83, 45, 0.3);
+  --doc-tip-border: rgba(34, 197, 94, 0.34);
+  --doc-tip-text: #86efac;
+
+  --doc-info-bg: rgba(30, 58, 138, 0.3);
+  --doc-info-border: rgba(59, 130, 246, 0.36);
+  --doc-info-text: #93c5fd;
+
+  --doc-warn-bg: rgba(113, 63, 18, 0.3);
+  --doc-warn-border: rgba(234, 179, 8, 0.36);
+  --doc-warn-text: #fde047;
+
+  --ate-primary: #3b82f6;
+  --ate-primary-hover: #60a5fa;
+  --ate-border-color: #1e293b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--doc-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--doc-bg);
+  color: var(--doc-text);
+}
+
+button {
+  font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--doc-primary);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--doc-border-strong);
+  border-radius: 999px;
+}
+
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.doc-enter {
+  animation: heroEnter 320ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-enter {
+    animation: none;
+  }
+}
+
+/* Seamless ATE surface on docs & playground */
+.docs-seamless-editor .ate-editor-container {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.docs-seamless-editor .ProseMirror {
+  padding-inline: 0 !important;
+}
+
+.docs-seamless-editor.with-gutter .ProseMirror {
+  padding-inline: calc(var(--ate-content-padding-inline) + var(--ate-content-gutter)) !important;
+}

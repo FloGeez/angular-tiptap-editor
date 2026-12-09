@@ -1,515 +1,267 @@
-import { Component, inject, signal, computed, OnInit } from "@angular/core";
+import { Component, computed, effect, inject, OnInit, signal, viewChild } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { RouterLink } from "@angular/router";
 import {
   AngularTiptapEditorComponent,
   AteContentViewerComponent,
   AteEditorConfig,
+  AteTableOfContentsComponent,
   ATE_DEFAULT_BUBBLE_MENU_CONFIG,
   ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
   ATE_DEFAULT_TOOLBAR_CONFIG,
 } from "angular-tiptap-editor";
+import {
+  DocControlBarComponent,
+  DocEditorMode,
+  DocLocale,
+  DocOutputView,
+} from "../components/doc-control-bar.component";
 import { DocsThemeService } from "../services/docs-theme.service";
 import { SeoService } from "../services/seo.service";
+import { HOME_HERO_ACTIONS_NODE } from "../nodes/home-hero-actions-node.component";
+import { INLINE_PILL_NODE } from "../nodes/inline-pill-node.component";
+import { DOC_CALLOUT_NODE } from "../nodes/doc-callout-node.component";
+import { HOME_METRIC_NODE } from "../nodes/home-metric-node.component";
+import { EDITABLE_CARD_NODE } from "../nodes/editable-card-node.component";
+import { PASTE_LAB_NODE } from "../nodes/paste-lab-node.component";
+import { ARCHITECTURE_PIPELINE_NODE } from "../nodes/architecture-pipeline-node.component";
+import {
+  createDocsBubbleMenuCustomItems,
+  createDocsSlashCommands,
+} from "../utils/docs-editor-extensions";
 
-const HOME_EDITOR_CONTENT = `
-<h2>Try the editor directly</h2>
-<p>Type <code>/</code> for slash commands, select text to open the contextual bubble menu, drag any block by its left handle, or paste directly from Word or Excel.</p>
-<ul data-type="taskList">
-  <li data-type="taskItem" data-checked="true"><p>Built on Tiptap v3 with Angular Signals and OnPush</p></li>
-  <li data-type="taskItem" data-checked="true"><p>Embed standalone Angular components as document nodes</p></li>
-  <li data-type="taskItem" data-checked="false"><p>Hover the table below to drag rows, sort, or filter columns</p></li>
-</ul>
+const HOME_LIVING_HTML = `
+<p><span data-component="inlinePill" data-label="Tiptap v3" data-tone="blue"></span> <span data-component="inlinePill" data-label="Angular 18+ Signals" data-tone="slate"></span> <span data-component="inlinePill" data-label="100% MIT" data-tone="green"></span></p>
+<h1>The rich-text editor<br />Angular deserves.</h1>
+<p>Signal-native rich text editing for Angular 18+ with clean <mark>Word &amp; Excel paste</mark>, editable Angular components inside the document tree, and pro tables — zero API keys.</p>
+<div data-component="homeHeroActions"></div>
+<div data-component="docCallout" data-type="tip">You are inside <strong>/ATE</strong> right now. Edit any text, click this callout icon to switch style, select words for fonts &amp; colors, drag blocks from the left, or type <code>/</code> to insert Angular Nodes.</div>
+<div data-component="homeMetric" data-status="shipped" data-votes="24"><strong>Inline-Editable Angular Node</strong> — cycle the status pill, increment the counter, or edit this text directly (<code>Ctrl+Z</code> undoable).</div>
+
+<h2>Try every capability live</h2>
+<p>No static mockups below — every element is a real ProseMirror block or Angular Node persisted in this document. Edit freely and press <code>Ctrl+Z</code>.</p>
+
+<div data-component="homeMetric" data-status="review" data-votes="16"><strong>Custom Slash Commands</strong> — type <code>/card</code>, <code>/status</code>, <code>/callout</code>, <code>/pill</code>, or <code>/paste</code> on any new line.</div>
+
+<div data-component="editableCard" data-kicker="contentMode: block" data-tone="dark" data-route="/docs/angular-nodes" data-link-label="Angular Nodes guide">
+  <h3>Real Angular components as editable containers</h3>
+  <p>This dark card is an <code>AteAngularNodeView</code> with <code>contentMode: "block"</code>. Add paragraphs, toggle tasks, or switch its tone in the header above — all tracked by ProseMirror history.</p>
+  <ul data-type="taskList">
+    <li data-type="taskItem" data-checked="true"><p>Standalone Angular 18+ component with DI &amp; Signals</p></li>
+    <li data-type="taskItem" data-checked="true"><p>Click <strong>Dark / Cobalt / Surface</strong> above to change node attributes</p></li>
+    <li data-type="taskItem" data-checked="false"><p>Try typing <code>/</code> right here or toggling this task item</p></li>
+  </ul>
+</div>
+
+<h3>Pro tables — drag, sort &amp; filter</h3>
+<p>Hover any row or column edge for drag handles, click column headers to sort dates and budgets, or apply multi-column filters — shipped under MIT.</p>
 <table>
   <tr>
-    <th>Capability</th>
-    <th>License</th>
-    <th>Included</th>
+    <th>Deliverable</th>
+    <th>Module</th>
+    <th>Target</th>
+    <th>Budget (€)</th>
+    <th>Status</th>
   </tr>
   <tr>
-    <td>Row and column drag handles</td>
-    <td>MIT</td>
-    <td>Built-in</td>
+    <td>Row &amp; column drag handles</td>
+    <td>Tables</td>
+    <td>2026-04-12</td>
+    <td>12 500</td>
+    <td>Shipped</td>
   </tr>
   <tr>
-    <td>Multi-column table sort and filter</td>
-    <td>MIT</td>
-    <td>Built-in</td>
+    <td>Typed sort &amp; multi-column filters</td>
+    <td>Tables</td>
+    <td>2026-04-18</td>
+    <td>9 800</td>
+    <td>Shipped</td>
   </tr>
   <tr>
-    <td>Office paste prompt (Keep / Merge / Clean)</td>
-    <td>MIT</td>
-    <td>Built-in</td>
+    <td>Keep / Merge / Clean up paste prompt</td>
+    <td>Clipboard</td>
+    <td>2026-04-24</td>
+    <td>7 400</td>
+    <td>Shipped</td>
+  </tr>
+  <tr>
+    <td>SSR HTML viewer (&lt;ate-content-viewer&gt;)</td>
+    <td>Performance</td>
+    <td>2026-05-02</td>
+    <td>11 200</td>
+    <td>In review</td>
+  </tr>
+  <tr>
+    <td>Multi-image selection &amp; batch resize</td>
+    <td>Media</td>
+    <td>2026-05-09</td>
+    <td>6 900</td>
+    <td>Shipped</td>
   </tr>
 </table>
+
+<h3>Word &amp; Excel paste — live prompt</h3>
+<div data-component="pasteLab">
+  <p>Click <strong>Copy Word/Docs HTML</strong> in the bar above, click right here, and press <code>Ctrl+V</code> to trigger the real <strong>Keep | Merge | Clean up</strong> prompt.</p>
+</div>
+
+<h3>Multi-image selection &amp; batch resize</h3>
+<p>Hold <strong>Ctrl</strong> (or <strong>Cmd</strong>) and click both images to resize them together in one transaction, or click one image for the <code>33% / 50% / 100%</code> presets.</p>
+<p><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=460&fit=crop" alt="Alpine mountain ridge at sunrise" width="495" /><img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=460&fit=crop" alt="Misty forest valley" width="495" /></p>
+
+<h2>One package, zero paywalls</h2>
+<p>Inspect how Word cleanup, Angular DI nodes, lossless Markdown, and zero-JS SSR fit together, or jump straight into any module guide.</p>
+<div data-component="architecturePipeline" data-active-lane="nodes"></div>
+`;
+
+const HOME_SSR_HTML = `
+<h1>The rich-text editor Angular deserves.</h1>
+<p>Signal-native rich text editing for Angular 18+ with clean Word &amp; Excel paste, editable Angular components inside the document tree, and pro tables — zero API keys.</p>
+<p><code>npm install @flogeez/angular-tiptap-editor</code></p>
+<h2>Try every capability live</h2>
+<ul>
+  <li>Inline and block-editable Angular Nodes via AteAngularNodeView</li>
+  <li>Pro tables with drag handles, typed sorting, and multi-column filters</li>
+  <li>Word &amp; Excel paste with Keep / Merge / Clean up prompt</li>
+  <li>Multi-image batch resize and custom slash commands</li>
+</ul>
+<h2>One package, zero paywalls</h2>
+<ul>
+  <li>Pro tables, Office &amp; Markdown paste, Angular Nodes, Lossless Markdown</li>
+  <li>Slash commands &amp; Turn Into, Multi-image resize, Reactive Forms &amp; SSR, Theming, TOC &amp; i18n</li>
+</ul>
 `;
 
 @Component({
   selector: "app-home-page",
   standalone: true,
-  imports: [CommonModule, RouterLink, AngularTiptapEditorComponent, AteContentViewerComponent],
+  imports: [
+    CommonModule,
+    AngularTiptapEditorComponent,
+    AteContentViewerComponent,
+    AteTableOfContentsComponent,
+    DocControlBarComponent,
+  ],
   template: `
-    <div class="home-page">
-      <!-- Asymmetric Editorial Hero -->
-      <section class="hero doc-enter">
-        <div class="hero-copy">
-          <h1 class="hero-title">
-            Rich-text editing built for modern Angular.
-          </h1>
-          <p class="hero-lead">
-            A Signal-native editor on Tiptap v3 with clean Word and Excel paste, live Angular
-            components inside the document, and pro table controls included under MIT.
-          </p>
+    <main class="living-page">
+      <div class="hero-atmosphere" aria-hidden="true"></div>
 
-          <div class="hero-actions">
-            <a routerLink="/docs/getting-started" class="btn-primary">Read documentation</a>
-            <a routerLink="/playground" class="btn-secondary">Open playground</a>
+      <app-doc-control-bar
+        hint="Live /ATE document · Edit any text, drag blocks, or type /"
+        [wordCount]="wordCount()"
+        [isDirty]="isDirty()"
+        [(mode)]="editorMode"
+        [(locale)]="editorLocale"
+        [(outputView)]="outputView"
+        [outputContent]="liveOutput()"
+        (resetDoc)="resetDocument()" />
+
+      <div
+        class="living-shell home-shell"
+        [class.mode-notion]="editorMode() === 'notion'"
+        [class.mode-classic]="editorMode() === 'classic'">
+        @defer (on idle) {
+          <angular-tiptap-editor
+            #liveEditor
+            id="home-living-doc"
+            [content]="livingDocHtml"
+            [config]="editorConfig()"
+            (editorCreated)="onEditorCreated()"
+            (contentChange)="onContentChange()" />
+        } @placeholder {
+          <div class="ssr-fallback">
+            <ate-content-viewer [html]="staticSsrHtml" [trusted]="true" />
           </div>
+        }
+      </div>
 
-          <div class="install-bar">
-            <span class="install-prompt" aria-hidden="true">$</span>
-            <code>npm install &#64;flogeez/angular-tiptap-editor</code>
-            <button
-              type="button"
-              class="copy-key"
-              (click)="copyInstall()"
-              aria-label="Copy npm install command">
-              {{ copied() ? "Copied" : "Copy" }}
-            </button>
-          </div>
-        </div>
-
-        <dl class="hero-specs" aria-label="Technical specifications">
-          <div class="spec-row">
-            <dt>Engine</dt>
-            <dd>Tiptap v3 &amp; ProseMirror</dd>
-          </div>
-          <div class="spec-row">
-            <dt>Angular</dt>
-            <dd>18+ Signals, OnPush, Zoneless</dd>
-          </div>
-          <div class="spec-row">
-            <dt>Extensibility</dt>
-            <dd>Live Angular NodeViews</dd>
-          </div>
-          <div class="spec-row">
-            <dt>License</dt>
-            <dd>MIT, no paid tiers</dd>
-          </div>
-        </dl>
-      </section>
-
-      <!-- Live Interactive Editor Stage -->
-      <section class="stage-section">
-        <div class="stage-frame">
-          <div class="stage-bar">
-            <div class="stage-tabs" role="tablist" aria-label="Editor presentation mode">
-              <button
-                type="button"
-                role="tab"
-                [attr.aria-selected]="editorMode() === 'notion'"
-                class="stage-tab"
-                [class.active]="editorMode() === 'notion'"
-                (click)="editorMode.set('notion')">
-                Notion mode
-              </button>
-              <button
-                type="button"
-                role="tab"
-                [attr.aria-selected]="editorMode() === 'classic'"
-                class="stage-tab"
-                [class.active]="editorMode() === 'classic'"
-                (click)="editorMode.set('classic')">
-                Classic toolbar
-              </button>
-            </div>
-            <span class="stage-hint">Type / for commands or paste from Word</span>
-          </div>
-
-          <div class="stage-body" [class.notion-body]="editorMode() === 'notion'">
-            @defer (on idle) {
-              <angular-tiptap-editor
-                id="home-live-editor"
-                [content]="initialContent"
-                [config]="editorConfig()" />
-            } @placeholder {
-              <ate-content-viewer [html]="initialContent" [trusted]="true" />
-            }
-          </div>
-        </div>
-      </section>
-
-      <!-- 3 Core Pillars — Open Editorial Rule Grid -->
-      <section class="pillars-section">
-        <div class="pillar">
-          <h2>Clean Word and Excel paste</h2>
-          <p>
-            Keeps headings, table column widths, merged cells, and highlights while stripping
-            Office markup noise. Enable the non-intrusive Keep, Merge, or Clean up prompt when users
-            need control.
-          </p>
-          <a routerLink="/docs/paste" class="text-link">Configure paste modes</a>
-        </div>
-
-        <div class="pillar">
-          <h2>Angular components as nodes</h2>
-          <p>
-            Mount standalone Angular components directly inside ProseMirror with
-            <code>AteAngularNodeView</code>. Dependency injection, reactive Signals, undo history,
-            and editable sub-regions work out of the box.
-          </p>
-          <a routerLink="/docs/angular-nodes" class="text-link">Build an Angular Node</a>
-        </div>
-
-        <div class="pillar">
-          <h2>Paid features elsewhere, MIT here</h2>
-          <p>
-            Draggable row and column handles, typed column sorting, multi-column filtering,
-            floating Table of Contents, multi-image resizing, and lossless Markdown ship in the
-            core MIT package.
-          </p>
-          <a routerLink="/compare" class="text-link">Compare with alternatives</a>
-        </div>
-      </section>
-
-      <footer class="site-footer">
-        <span>Every documentation page on this site is written in Markdown and rendered by /ATE itself.</span>
-        <a routerLink="/docs/markdown" class="footer-link">How it works</a>
-      </footer>
-    </div>
+      <ate-table-of-contents
+        editorId="home-living-doc"
+        [floating]="true"
+        positionMode="fixed"
+        position="right"
+        variant="minimal"
+        [hoverExpand]="true"
+        [showTitle]="false" />
+    </main>
   `,
   styles: [
     `
-      .home-page {
-        max-width: var(--doc-max-width);
-        margin: 0 auto;
-        padding: 4.25rem 1.5rem 5rem;
+      .living-page {
+        position: relative;
+        width: 100%;
+        padding-bottom: 2.5rem;
       }
 
-      .hero {
-        display: grid;
-        grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
-        gap: 3.5rem;
-        align-items: end;
-        margin-bottom: 3.75rem;
+      /* Subtle cobalt atmospheric glow + fading dot grid (zero violet) */
+      .hero-atmosphere {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 460px;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            ellipse 65% 55% at 50% -10%,
+            color-mix(in srgb, var(--doc-primary) 9%, transparent),
+            transparent 72%
+          ),
+          radial-gradient(
+            circle at 1px 1px,
+            color-mix(in srgb, var(--doc-text) 7%, transparent) 1px,
+            transparent 0
+          );
+        background-size:
+          100% 100%,
+          28px 28px;
+        -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 100%);
+        mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 100%);
       }
 
-      .hero-title {
-        margin: 0 0 1.1rem;
-        font-size: clamp(2.15rem, 4.2vw, 3.15rem);
-        font-weight: 700;
-        letter-spacing: -0.032em;
-        line-height: 1.08;
-        color: var(--doc-text);
+      .home-shell {
+        --ate-h1-size: clamp(2.55rem, 5.2vw, 4.05rem);
+        --ate-h1-weight: 700;
+        --ate-h1-line-height: 1.04;
+        --ate-h1-letter-spacing: -0.045em;
+        --ate-h1-margin: 0.35em 0 0.35em 0;
+        --ate-h2-size: clamp(1.5rem, 2.7vw, 2.05rem);
+        --ate-h2-weight: 700;
+        --ate-h2-line-height: 1.15;
+        --ate-h2-letter-spacing: -0.03em;
+        --ate-h2-margin: 3.25rem 0 0.75rem 0;
+        --ate-h3-size: 1.18rem;
+        --ate-h3-weight: 650;
+        --ate-h3-margin: 2rem 0 0.45rem 0;
+        --ate-p-size: 1.04rem;
+        --ate-p-margin: 0.6em 0;
       }
 
-      .hero-lead {
-        margin: 0 0 1.75rem;
-        max-width: 56ch;
-        font-size: 1.05rem;
-        line-height: 1.62;
-        color: var(--doc-text-secondary);
-      }
-
-      .hero-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 1.25rem;
-        flex-wrap: wrap;
-      }
-
-      .btn-primary,
-      .btn-secondary {
-        display: inline-flex;
-        align-items: center;
-        height: 40px;
-        padding: 0 18px;
-        border-radius: 9px;
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-        transition:
-          background-color 150ms var(--ease-out),
-          border-color 150ms var(--ease-out),
-          transform 140ms var(--ease-out);
-      }
-
-      .btn-primary {
-        background: var(--doc-primary);
-        color: #ffffff;
-      }
-
-      .btn-primary:hover {
-        background: var(--doc-primary-hover);
-      }
-
-      .btn-secondary {
-        border: 1px solid var(--doc-border);
-        background: var(--doc-surface);
-        color: var(--doc-text);
-      }
-
-      .btn-secondary:hover {
-        border-color: var(--doc-border-strong);
-      }
-
-      .btn-primary:active,
-      .btn-secondary:active,
-      .copy-key:active,
-      .stage-tab:active {
-        transform: scale(0.97);
-      }
-
-      .install-bar {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        height: 40px;
-        padding: 0 6px 0 13px;
-        border-radius: 9px;
-        border: 1px solid var(--doc-border);
-        background: var(--doc-surface);
-        font-family: var(--doc-font-mono);
-        font-size: 12.5px;
-        color: var(--doc-text);
-        max-width: 100%;
-      }
-
-      .install-prompt {
-        color: var(--doc-text-muted);
-        user-select: none;
-      }
-
-      .install-bar code {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .copy-key {
-        height: 28px;
-        padding: 0 10px;
-        border-radius: 6px;
-        border: 1px solid var(--doc-border);
-        background: var(--doc-bg);
-        color: var(--doc-text-secondary);
-        font-family: var(--doc-font-sans);
-        font-size: 12px;
-        font-weight: 500;
-        cursor: pointer;
-        box-shadow: 0 1px 0 var(--doc-border);
-        transition:
-          color 140ms var(--ease-out),
-          border-color 140ms var(--ease-out),
-          transform 140ms var(--ease-out);
-      }
-
-      .copy-key:hover {
-        color: var(--doc-text);
-        border-color: var(--doc-border-strong);
-      }
-
-      .hero-specs {
-        margin: 0;
-        border-top: 1px solid var(--doc-border);
-      }
-
-      .spec-row {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 11px 0;
-        border-bottom: 1px solid var(--doc-border);
-        font-size: 13.5px;
-      }
-
-      .spec-row dt {
-        color: var(--doc-text-muted);
-        font-weight: 500;
-      }
-
-      .spec-row dd {
-        margin: 0;
-        color: var(--doc-text);
-        font-weight: 500;
-        text-align: right;
-      }
-
-      .stage-section {
-        margin-bottom: 4.5rem;
-      }
-
-      .stage-frame {
-        border-radius: 14px;
-        border: 1px solid var(--doc-border);
-        background: var(--doc-surface);
-        overflow: hidden;
-      }
-
-      .stage-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 8px 14px;
-        border-bottom: 1px solid var(--doc-border);
-        background: var(--doc-bg);
-      }
-
-      .stage-tabs {
-        display: inline-flex;
-        gap: 4px;
-      }
-
-      .stage-tab {
-        height: 28px;
-        padding: 0 10px;
-        border-radius: 7px;
-        border: 1px solid transparent;
-        background: transparent;
-        color: var(--doc-text-secondary);
-        font-size: 12.5px;
-        font-weight: 500;
-        cursor: pointer;
-        transition:
-          background-color 140ms var(--ease-out),
-          color 140ms var(--ease-out),
-          border-color 140ms var(--ease-out),
-          transform 140ms var(--ease-out);
-      }
-
-      .stage-tab:hover {
-        color: var(--doc-text);
-      }
-
-      .stage-tab.active {
-        background: var(--doc-surface);
-        border-color: var(--doc-border);
-        color: var(--doc-text);
-      }
-
-      .stage-hint {
-        font-size: 12.5px;
-        color: var(--doc-text-muted);
-      }
-
-      .stage-body {
-        padding: 12px;
-      }
-
-      .stage-body.notion-body {
-        padding: 20px 16px;
-      }
-
-      .pillars-section {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        border-top: 1px solid var(--doc-border);
-        padding-top: 2.5rem;
-        margin-bottom: 4rem;
-      }
-
-      .pillar {
-        display: flex;
-        flex-direction: column;
-        padding: 0 1.75rem;
-        border-left: 1px solid var(--doc-border);
-      }
-
-      .pillar:first-child {
-        padding-left: 0;
-        border-left: none;
-      }
-
-      .pillar:last-child {
-        padding-right: 0;
-      }
-
-      .pillar h2 {
-        margin: 0 0 0.65rem;
-        font-size: 1.05rem;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-        color: var(--doc-text);
-      }
-
-      .pillar p {
-        margin: 0 0 1.25rem;
-        font-size: 0.93rem;
-        line-height: 1.62;
-        color: var(--doc-text-secondary);
-        flex: 1;
-      }
-
-      .pillar code {
-        font-family: var(--doc-font-mono);
-        font-size: 0.84em;
-        padding: 1px 5px;
-        border-radius: 4px;
-        background: var(--doc-surface-subtle);
-        color: var(--doc-text);
-      }
-
-      .text-link {
-        align-self: flex-start;
-        font-size: 13.5px;
-        font-weight: 500;
-        color: var(--doc-primary);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-        text-decoration-color: color-mix(in srgb, var(--doc-primary) 40%, transparent);
-        transition: text-decoration-color 150ms var(--ease-out);
-      }
-
-      .text-link:hover {
-        text-decoration-color: var(--doc-primary);
-      }
-
-      .site-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding-top: 1.75rem;
-        border-top: 1px solid var(--doc-border);
-        font-size: 13px;
-        color: var(--doc-text-muted);
-        flex-wrap: wrap;
-      }
-
-      .footer-link {
-        color: var(--doc-text-secondary);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-
-      .footer-link:hover {
-        color: var(--doc-text);
-      }
-
-      @media (max-width: 900px) {
-        .hero {
-          grid-template-columns: 1fr;
-          gap: 2.25rem;
+      /* Keep the Hero cleanly alone on Screen 1 on desktop viewports */
+      @media (min-width: 1024px) {
+        .home-shell.mode-notion ::ng-deep .ProseMirror {
+          padding-top: 2.75rem;
         }
-        .pillars-section {
-          grid-template-columns: 1fr;
-          gap: 2rem;
+        .home-shell.mode-notion ::ng-deep .ProseMirror > h2:first-of-type {
+          margin-top: 21rem;
         }
-        .pillar {
-          padding: 0;
-          border-left: none;
-          padding-top: 1.5rem;
-          border-top: 1px solid var(--doc-border);
+      }
+
+      /* Clean side-by-side layout for multi-image resize demo */
+      @media (min-width: 768px) {
+        .home-shell ::ng-deep .ProseMirror .resizable-image-wrapper:not([style*="justify-content"]) {
+          display: inline-block !important;
+          width: auto !important;
+          max-width: 100%;
+          vertical-align: top;
+          margin: 0.5rem 16px 0.5rem 0;
         }
-        .pillar:first-child {
-          padding-top: 0;
-          border-top: none;
-        }
-        .stage-hint {
-          display: none;
+      }
+
+      .home-shell ::ng-deep .ProseMirror img {
+        border-radius: 10px;
+      }
+
+      @media (max-width: 1360px) {
+        ate-table-of-contents {
+          display: none !important;
         }
       }
     `,
@@ -519,37 +271,86 @@ export class HomePageComponent implements OnInit {
   private theme = inject(DocsThemeService);
   private seo = inject(SeoService);
 
-  readonly initialContent = HOME_EDITOR_CONTENT;
-  readonly editorMode = signal<"notion" | "classic">("notion");
-  readonly copied = signal(false);
+  readonly liveEditor = viewChild<AngularTiptapEditorComponent>("liveEditor");
+
+  readonly livingDocHtml = HOME_LIVING_HTML;
+  readonly staticSsrHtml = HOME_SSR_HTML;
+
+  readonly editorMode = signal<DocEditorMode>("notion");
+  readonly editorLocale = signal<DocLocale>("en");
+  readonly outputView = signal<DocOutputView>("none");
+  readonly liveOutput = signal("");
+  readonly wordCount = signal(182);
+  readonly isDirty = signal(false);
+
+  private initialJsonSnapshot = "";
+  private readonly customSlash = createDocsSlashCommands();
+  private readonly customBubble = createDocsBubbleMenuCustomItems();
 
   readonly editorConfig = computed<AteEditorConfig>(() => {
     const isNotion = this.editorMode() === "notion";
     return {
       theme: this.theme.darkMode() ? "dark" : "light",
+      locale: this.editorLocale(),
       mode: isNotion ? "seamless" : "classic",
       showToolbar: !isNotion,
       toolbar: {
         ...ATE_DEFAULT_TOOLBAR_CONFIG,
+        fontFamily: true,
+        fontSize: true,
         highlight: true,
+        highlightPicker: true,
+        textColor: true,
         taskList: true,
         table: true,
+        image: true,
       },
       showBubbleMenu: true,
       bubbleMenu: {
         ...ATE_DEFAULT_BUBBLE_MENU_CONFIG,
         blockType: true,
+        fontFamily: true,
+        fontSize: true,
         highlight: true,
+        highlightPicker: true,
+        textColor: true,
+        custom: this.customBubble,
       },
       enableSlashCommands: true,
-      slashCommands: { ...ATE_DEFAULT_SLASH_COMMANDS_CONFIG },
+      slashCommands: {
+        ...ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
+        tableOfContents: true,
+        custom: this.customSlash,
+      },
       blockControls: isNotion ? "inside" : "none",
       enableTableHandles: true,
       enableTableSort: true,
       enableTableFilter: true,
-      paste: { office: "prompt", external: "prompt" },
+      enableImageMultiSelect: true,
+      imageSizes: { small: "33%", medium: "50%", large: "100%" },
+      paste: { office: "prompt", external: "prompt", markdown: true },
+      angularNodes: [
+        HOME_HERO_ACTIONS_NODE,
+        INLINE_PILL_NODE,
+        DOC_CALLOUT_NODE,
+        HOME_METRIC_NODE,
+        EDITABLE_CARD_NODE,
+        PASTE_LAB_NODE,
+        ARCHITECTURE_PIPELINE_NODE,
+      ],
     };
   });
+
+  constructor() {
+    effect(
+      () => {
+        if (this.outputView() !== "none") {
+          this.syncTelemetry();
+        }
+      },
+      { allowSignalWrites: true }
+    );
+  }
 
   ngOnInit() {
     this.seo.update(
@@ -558,10 +359,56 @@ export class HomePageComponent implements OnInit {
     );
   }
 
-  copyInstall() {
-    navigator.clipboard.writeText("npm install @flogeez/angular-tiptap-editor").then(() => {
-      this.copied.set(true);
-      setTimeout(() => this.copied.set(false), 1800);
-    });
+  onEditorCreated() {
+    const editor = this.liveEditor()?.editor();
+    if (!editor) {
+      return;
+    }
+    this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
+    this.isDirty.set(false);
+    this.syncTelemetry();
+  }
+
+  onContentChange() {
+    const editor = this.liveEditor()?.editor();
+    if (!editor) {
+      return;
+    }
+    if (this.initialJsonSnapshot) {
+      this.isDirty.set(JSON.stringify(editor.getJSON()) !== this.initialJsonSnapshot);
+    }
+    this.syncTelemetry();
+  }
+
+  resetDocument() {
+    const editor = this.liveEditor()?.editor();
+    if (!editor) {
+      return;
+    }
+    editor.commands.setContent(this.livingDocHtml);
+    this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
+    this.isDirty.set(false);
+    this.syncTelemetry();
+  }
+
+  private syncTelemetry() {
+    const editor = this.liveEditor()?.editor();
+    if (!editor) {
+      return;
+    }
+    const text = editor.getText().trim();
+    this.wordCount.set(text ? text.split(/\s+/).length : 0);
+
+    const view = this.outputView();
+    if (view === "markdown") {
+      try {
+        const md = (editor as unknown as { getMarkdown?: () => string }).getMarkdown?.();
+        this.liveOutput.set(md ?? editor.getHTML());
+      } catch {
+        this.liveOutput.set(editor.getHTML());
+      }
+    } else if (view === "json") {
+      this.liveOutput.set(JSON.stringify(editor.getJSON(), null, 2));
+    }
   }
 }

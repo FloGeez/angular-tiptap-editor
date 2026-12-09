@@ -209,6 +209,35 @@ import { DocsThemeService } from "../services/docs-theme.service";
           display: none;
         }
       }
+
+      @media (max-width: 480px) {
+        .header-inner {
+          gap: 0.5rem;
+          padding: 0 0.85rem;
+        }
+        .header-left {
+          gap: 0.55rem;
+          min-width: 0;
+        }
+        .brand-logo {
+          height: 20px;
+        }
+        .nav-links {
+          gap: 0.55rem;
+        }
+        .nav-link {
+          font-size: 13px;
+        }
+        .header-actions {
+          gap: 6px;
+          flex-shrink: 0;
+        }
+        .icon-btn,
+        .github-btn {
+          height: 30px;
+          padding: 0 8px;
+        }
+      }
     `,
   ],
 })

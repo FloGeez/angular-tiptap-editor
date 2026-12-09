@@ -40,7 +40,7 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --doc-header-height: 56px;
-  --doc-max-width: 1120px;
+  --doc-max-width: 1080px;
 
   --ate-primary: #2563eb;
   --ate-primary-hover: #1d4ed8;
@@ -159,4 +159,90 @@ a:focus-visible {
 
 .docs-seamless-editor.with-gutter .ProseMirror {
   padding-inline: calc(var(--ate-content-padding-inline) + var(--ate-content-gutter)) !important;
+}
+
+/* Shared Living /ATE Document Shell (Home, Compare, Playground) */
+.living-shell {
+  position: relative;
+  z-index: 1;
+  --ate-content-max-width: var(--doc-max-width);
+  --ate-prose-max-width: none;
+  --ate-border-radius: 12px;
+  --ate-menu-border-radius: 12px;
+}
+
+.living-shell.mode-notion {
+  max-width: var(--doc-max-width);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.living-shell.mode-notion angular-tiptap-editor,
+.living-shell.mode-notion ate-content-viewer {
+  --ate-content-max-width: none;
+  --ate-border-width: 0px;
+  --ate-background: transparent;
+  --ate-content-padding-inline: 0px;
+  --ate-content-padding-block: 2rem;
+}
+
+.living-shell.mode-notion .ate-editor {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Keep text aligned with header/footer on wide viewports; Tippy block controls float cleanly in the outer margin */
+@media (min-width: 1180px) {
+  .living-shell.mode-notion angular-tiptap-editor.ate-blocks-inside {
+    --ate-content-gutter: 0px;
+  }
+}
+
+.living-shell.mode-classic {
+  max-width: calc(var(--doc-max-width) - 3rem);
+  margin: 1.35rem auto 0;
+  border-radius: 12px;
+  background: var(--doc-surface);
+  box-shadow:
+    0 0 0 1px var(--doc-border),
+    0 18px 44px -18px rgba(15, 23, 42, 0.08);
+}
+
+.living-shell.mode-classic angular-tiptap-editor,
+.living-shell.mode-classic ate-content-viewer {
+  --ate-content-max-width: none;
+  --ate-border-width: 0px;
+  --ate-background: transparent;
+  --ate-content-padding-inline: 2rem;
+  --ate-content-padding-block: 1.85rem;
+}
+
+.living-shell.mode-classic .ate-editor {
+  border: none;
+  box-shadow: none;
+}
+
+.living-shell.mode-classic .ate-toolbar {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.ssr-fallback {
+  max-width: var(--doc-max-width);
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .living-shell.mode-notion {
+    padding: 0 1rem;
+  }
+  .living-shell.mode-classic {
+    margin: 1rem 1rem 0;
+  }
+  .living-shell.mode-classic angular-tiptap-editor {
+    --ate-content-padding-inline: 1.2rem;
+    --ate-content-padding-block: 1.4rem;
+  }
 }

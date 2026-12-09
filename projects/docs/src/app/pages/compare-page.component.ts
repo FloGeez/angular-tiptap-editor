@@ -1,342 +1,473 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, computed, effect, inject, OnInit, signal, viewChild } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { RouterLink } from "@angular/router";
+import {
+  AngularTiptapEditorComponent,
+  AteContentViewerComponent,
+  AteEditorConfig,
+  AteTableOfContentsComponent,
+  ATE_DEFAULT_BUBBLE_MENU_CONFIG,
+  ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
+  ATE_DEFAULT_TOOLBAR_CONFIG,
+} from "angular-tiptap-editor";
+import {
+  DocControlBarComponent,
+  DocEditorMode,
+  DocLocale,
+  DocOutputView,
+} from "../components/doc-control-bar.component";
+import { DocsThemeService } from "../services/docs-theme.service";
 import { SeoService } from "../services/seo.service";
+import { DOC_CALLOUT_NODE } from "../nodes/doc-callout-node.component";
+import { HOME_METRIC_NODE } from "../nodes/home-metric-node.component";
+import { INLINE_PILL_NODE } from "../nodes/inline-pill-node.component";
+import { EDITABLE_CARD_NODE } from "../nodes/editable-card-node.component";
+import {
+  createDocsBubbleMenuCustomItems,
+  createDocsSlashCommands,
+} from "../utils/docs-editor-extensions";
 
-interface CompareRow {
-  criterion: string;
-  ate: string;
-  ngxTiptap: string;
-  ckeditor: string;
-  tinymce: string;
-}
+const COMPARE_LIVING_HTML = `
+<p><span data-component="inlinePill" data-label="Factual Matrix" data-tone="blue"></span> <span data-component="inlinePill" data-label="Live Pro Table" data-tone="green"></span></p>
+<h1>Compare editors</h1>
+<p>A factual comparison of rich-text editors for Angular. Every option below makes real trade-offs depending on your team, compliance requirements, and budget.</p>
+
+<div data-component="docCallout" data-type="tip">The matrix below is a <strong>real /ATE Pro Table</strong> — hover row or column handles to reorder criteria, click any header to sort or filter by group, or edit verdicts directly.</div>
+
+<h2>Feature matrix</h2>
+<table>
+  <tr>
+    <th>Group</th>
+    <th>Capability</th>
+    <th>/ATE</th>
+    <th>ngx-tiptap</th>
+    <th>CKEditor 5</th>
+    <th>TinyMCE</th>
+  </tr>
+  <tr>
+    <td>Angular DX</td>
+    <td>Angular architecture</td>
+    <td>Signals, OnPush, Zoneless</td>
+    <td>Thin directive wrapper</td>
+    <td>Official wrapper</td>
+    <td>Official wrapper</td>
+  </tr>
+  <tr>
+    <td>Angular DX</td>
+    <td>Angular components as nodes</td>
+    <td>Angular NodeView (DI + Signals)</td>
+    <td>Custom NodeView</td>
+    <td>Custom plugin</td>
+    <td>HTML widgets only</td>
+  </tr>
+  <tr>
+    <td>Angular DX</td>
+    <td>Ready-to-use UI &amp; Notion mode</td>
+    <td>Toolbar, bubbles, seamless mode</td>
+    <td>Build UI yourself</td>
+    <td>Classic / balloon / inline</td>
+    <td>Classic / inline</td>
+  </tr>
+  <tr>
+    <td>Angular DX</td>
+    <td>Reactive Forms (ControlValueAccessor)</td>
+    <td>Built-in (CVA)</td>
+    <td>Built-in (CVA)</td>
+    <td>Built-in (CVA)</td>
+    <td>Built-in (CVA)</td>
+  </tr>
+  <tr>
+    <td>Authoring</td>
+    <td>Word &amp; Excel paste</td>
+    <td>Keep / Merge / Clean prompt (MIT)</td>
+    <td>Build yourself</td>
+    <td>Paid enhanced paste</td>
+    <td>Paid PowerPaste</td>
+  </tr>
+  <tr>
+    <td>Authoring</td>
+    <td>Pro tables (drag, sort, filter)</td>
+    <td>Handles, drag, typed sort &amp; filters</td>
+    <td>Build yourself</td>
+    <td>Paid add-on</td>
+    <td>Paid add-on</td>
+  </tr>
+  <tr>
+    <td>Authoring</td>
+    <td>Block handles &amp; slash menu</td>
+    <td>Notion handles + / commands</td>
+    <td>Build yourself</td>
+    <td>Paid slash commands</td>
+    <td>Paid slash commands</td>
+  </tr>
+  <tr>
+    <td>Authoring</td>
+    <td>Floating Table of Contents</td>
+    <td>Scroll-spy floating TOC</td>
+    <td>Build yourself</td>
+    <td>Paid document outline</td>
+    <td>Paid table of contents</td>
+  </tr>
+  <tr>
+    <td>Media &amp; SSR</td>
+    <td>Multi-image batch resize</td>
+    <td>Multi-select + batch resize</td>
+    <td>Build yourself</td>
+    <td>Single image resize</td>
+    <td>Single image resize</td>
+  </tr>
+  <tr>
+    <td>Media &amp; SSR</td>
+    <td>Lossless Markdown</td>
+    <td>@tiptap/markdown + HTML fallback</td>
+    <td>Manual setup</td>
+    <td>GFM plugin</td>
+    <td>Limited / plugin</td>
+  </tr>
+  <tr>
+    <td>Media &amp; SSR</td>
+    <td>SSR-safe HTML viewer</td>
+    <td>Zero-JS &lt;ate-content-viewer&gt;</td>
+    <td>Manual rendering</td>
+    <td>Content stylesheet</td>
+    <td>Content stylesheet</td>
+  </tr>
+  <tr>
+    <td>Media &amp; SSR</td>
+    <td>Dark mode &amp; i18n</td>
+    <td>CSS tokens + 6 locales built-in</td>
+    <td>Build yourself</td>
+    <td>Built-in</td>
+    <td>Built-in</td>
+  </tr>
+  <tr>
+    <td>Licensing</td>
+    <td>Commercial-free license</td>
+    <td>100% MIT — no API keys</td>
+    <td>MIT</td>
+    <td>GPLv2+ or commercial</td>
+    <td>GPLv2+ or commercial</td>
+  </tr>
+</table>
+
+<h2>Choosing the right fit</h2>
+<div data-component="editableCard" data-kicker="Minimal wrapper" data-tone="surface">
+  <h3>ngx-tiptap</h3>
+  <p>Best if you want a thin directive over raw Tiptap and plan to design and maintain every toolbar, bubble menu, slash command, paste handler, and table interaction yourself.</p>
+</div>
+<div data-component="editableCard" data-kicker="Enterprise SLA" data-tone="surface">
+  <h3>CKEditor 5 &amp; TinyMCE</h3>
+  <p>Best if you need an enterprise SLA, dedicated support contracts, or turnkey compliance add-ons like Track Changes and Word/PDF export, with the licensing budget to match.</p>
+</div>
+<div data-component="editableCard" data-kicker="Recommended · MIT" data-tone="accent" data-route="/docs/getting-started" data-link-label="Get started">
+  <h3>/ATE (@flogeez/angular-tiptap-editor)</h3>
+  <p>Best if you want a polished, Signal-native Angular 18+ editor on Tiptap v3 with pro tables, clean Office paste, floating TOC, and editable Angular Nodes under MIT.</p>
+</div>
+`;
+
+const COMPARE_SSR_HTML = `
+<h1>Compare editors</h1>
+<p>A factual comparison of rich-text editors for Angular: @flogeez/angular-tiptap-editor vs ngx-tiptap, CKEditor 5, and TinyMCE.</p>
+<h2>Feature matrix</h2>
+<table>
+  <tr>
+    <th>Group</th>
+    <th>Capability</th>
+    <th>/ATE</th>
+    <th>ngx-tiptap</th>
+    <th>CKEditor 5</th>
+    <th>TinyMCE</th>
+  </tr>
+  <tr>
+    <td>Angular DX</td>
+    <td>Angular architecture</td>
+    <td>Signals, OnPush, Zoneless</td>
+    <td>Thin directive wrapper</td>
+    <td>Official wrapper</td>
+    <td>Official wrapper</td>
+  </tr>
+  <tr>
+    <td>Authoring</td>
+    <td>Word &amp; Excel paste</td>
+    <td>Keep / Merge / Clean prompt (MIT)</td>
+    <td>Build yourself</td>
+    <td>Paid enhanced paste</td>
+    <td>Paid PowerPaste</td>
+  </tr>
+  <tr>
+    <td>Authoring</td>
+    <td>Pro tables (drag, sort, filter)</td>
+    <td>Built-in (MIT)</td>
+    <td>Build yourself</td>
+    <td>Paid add-on</td>
+    <td>Paid add-on</td>
+  </tr>
+  <tr>
+    <td>Licensing</td>
+    <td>Commercial-free license</td>
+    <td>100% MIT</td>
+    <td>MIT</td>
+    <td>GPLv2+ or commercial</td>
+    <td>GPLv2+ or commercial</td>
+  </tr>
+</table>
+<h2>Choosing the right fit</h2>
+<h3>ngx-tiptap</h3>
+<p>Best if you want a thin directive over raw Tiptap and plan to design every UI piece yourself.</p>
+<h3>CKEditor 5 &amp; TinyMCE</h3>
+<p>Best if you need enterprise SLA contracts or paid compliance add-ons.</p>
+<h3>/ATE</h3>
+<p>Best if you want a Signal-native Angular 18+ editor on Tiptap v3 with pro UX under MIT.</p>
+`;
 
 @Component({
   selector: "app-compare-page",
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [
+    CommonModule,
+    AngularTiptapEditorComponent,
+    AteContentViewerComponent,
+    AteTableOfContentsComponent,
+    DocControlBarComponent,
+  ],
   template: `
-    <div class="compare-page doc-enter">
-      <header class="compare-header">
-        <h1>How /ATE compares</h1>
-        <p>
-          A factual comparison of rich-text editors for Angular. Each library below makes real
-          trade-offs depending on your team, budget, and architecture.
-        </p>
-      </header>
+    <main class="living-page">
+      <app-doc-control-bar
+        hint="Live /ATE document · Click table headers to sort or filter the comparison"
+        [isDirty]="isDirty()"
+        [(mode)]="editorMode"
+        [(locale)]="editorLocale"
+        [(outputView)]="outputView"
+        [outputContent]="liveOutput()"
+        (resetDoc)="resetDocument()" />
 
-      <div class="table-wrap">
-        <table class="compare-table">
-          <thead>
-            <tr>
-              <th>Criterion</th>
-              <th class="col-ate">/ATE</th>
-              <th>ngx-tiptap</th>
-              <th>CKEditor 5</th>
-              <th>TinyMCE</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of rows; track row.criterion) {
-              <tr>
-                <td class="col-criterion">{{ row.criterion }}</td>
-                <td class="col-ate">{{ row.ate }}</td>
-                <td>{{ row.ngxTiptap }}</td>
-                <td>{{ row.ckeditor }}</td>
-                <td>{{ row.tinymce }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+      <div
+        class="living-shell compare-shell"
+        [class.mode-notion]="editorMode() === 'notion'"
+        [class.mode-classic]="editorMode() === 'classic'">
+        @defer (on idle) {
+          <angular-tiptap-editor
+            #compareEditor
+            id="compare-living-doc"
+            [content]="compareDocHtml"
+            [config]="editorConfig()"
+            (editorCreated)="onEditorCreated()"
+            (contentChange)="onContentChange()" />
+        } @placeholder {
+          <div class="ssr-fallback">
+            <ate-content-viewer [html]="staticSsrHtml" [trusted]="true" />
+          </div>
+        }
       </div>
 
-      <section class="honest-notes">
-        <h2>Choosing the right fit</h2>
-        <div class="notes-grid">
-          <div class="note-col">
-            <h3>When ngx-tiptap fits better</h3>
-            <p>
-              You want a minimal, unopinionated Angular binding around raw Tiptap and plan to build
-              every toolbar, bubble menu, slash command, and table interaction yourself.
-            </p>
-          </div>
-          <div class="note-col">
-            <h3>When CKEditor 5 or TinyMCE fit better</h3>
-            <p>
-              You need a commercial enterprise SLA, dedicated support contracts, or turnkey
-              compliance add-ons such as Track Changes and Word/PDF export, and have the licensing
-              budget.
-            </p>
-          </div>
-          <div class="note-col">
-            <h3>When /ATE fits best</h3>
-            <p>
-              You want a Signal-native Angular 18+ editor on Tiptap v3 with pro tables, clean
-              Office paste, floating TOC, and live Angular Nodes — free under MIT and customizable.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <div class="compare-cta">
-        <a routerLink="/docs/getting-started" class="btn-primary">Read documentation</a>
-        <a routerLink="/playground" class="btn-secondary">Open playground</a>
-      </div>
-    </div>
+      <ate-table-of-contents
+        editorId="compare-living-doc"
+        [floating]="true"
+        positionMode="fixed"
+        position="right"
+        variant="minimal"
+        [hoverExpand]="true"
+        [showTitle]="false" />
+    </main>
   `,
   styles: [
     `
-      .compare-page {
-        max-width: var(--doc-max-width);
-        margin: 0 auto;
-        padding: 3.5rem 1.5rem 5rem;
-      }
-
-      .compare-header {
-        max-width: 62ch;
-        margin-bottom: 2.5rem;
-      }
-
-      .compare-header h1 {
-        margin: 0 0 0.75rem;
-        font-size: clamp(1.9rem, 3.6vw, 2.5rem);
-        font-weight: 700;
-        letter-spacing: -0.028em;
-      }
-
-      .compare-header p {
-        margin: 0;
-        font-size: 1rem;
-        line-height: 1.62;
-        color: var(--doc-text-secondary);
-      }
-
-      .table-wrap {
-        overflow-x: auto;
-        border-radius: 12px;
-        border: 1px solid var(--doc-border);
-        background: var(--doc-surface);
-        margin-bottom: 3.5rem;
-      }
-
-      .compare-table {
+      .living-page {
+        position: relative;
         width: 100%;
-        border-collapse: collapse;
-        font-size: 13.5px;
+        padding-bottom: 2.5rem;
       }
 
-      .compare-table th,
-      .compare-table td {
-        padding: 0.9rem 1rem;
-        text-align: left;
-        border-bottom: 1px solid var(--doc-border);
-        vertical-align: top;
-        line-height: 1.5;
+      .compare-shell {
+        --ate-h1-size: clamp(2.2rem, 4.1vw, 3.05rem);
+        --ate-h1-weight: 700;
+        --ate-h1-line-height: 1.08;
+        --ate-h1-letter-spacing: -0.036em;
+        --ate-h1-margin: 0.25em 0 0.4em 0;
+        --ate-h2-size: clamp(1.4rem, 2.3vw, 1.8rem);
+        --ate-h2-weight: 700;
+        --ate-h2-line-height: 1.2;
+        --ate-h2-letter-spacing: -0.025em;
+        --ate-h2-margin: 2.25rem 0 0.75rem 0;
+        --ate-h3-size: 1.08rem;
+        --ate-h3-weight: 650;
+        --ate-h3-margin: 0 0 0.35rem 0;
+        --ate-p-size: 0.98rem;
+        --ate-p-margin: 0.45em 0;
       }
 
-      .compare-table thead th {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--doc-text-secondary);
-        background: var(--doc-bg);
+      /* Highlight the /ATE column inside the native ProseMirror Pro Table */
+      .compare-shell ::ng-deep .ProseMirror table {
+        font-size: 0.875rem;
+        table-layout: fixed;
       }
 
-      .compare-table tbody tr:last-child td {
-        border-bottom: none;
+      .compare-shell ::ng-deep .ProseMirror table th,
+      .compare-shell ::ng-deep .ProseMirror table td {
+        overflow-wrap: break-word;
+        word-break: normal;
       }
 
-      .col-criterion {
-        font-weight: 600;
-        color: var(--doc-text);
-        white-space: nowrap;
+      .compare-shell ::ng-deep .ProseMirror table th:nth-child(1),
+      .compare-shell ::ng-deep .ProseMirror table td:nth-child(1) {
+        width: 11%;
       }
 
-      .col-ate {
-        color: var(--doc-text);
+      .compare-shell ::ng-deep .ProseMirror table th:nth-child(2),
+      .compare-shell ::ng-deep .ProseMirror table td:nth-child(2) {
+        width: 20%;
+      }
+
+      .compare-shell ::ng-deep .ProseMirror table th:nth-child(3),
+      .compare-shell ::ng-deep .ProseMirror table td:nth-child(3) {
+        width: 23%;
+      }
+
+      .compare-shell ::ng-deep .ProseMirror table th:nth-child(3) {
+        box-shadow: inset 0 2px 0 var(--doc-primary);
+        background: color-mix(in srgb, var(--doc-primary) 7%, var(--doc-surface-subtle));
+      }
+
+      .compare-shell ::ng-deep .ProseMirror table td:nth-child(3) {
+        background: color-mix(in srgb, var(--doc-primary) 4%, transparent);
         font-weight: 500;
-        border-left: 1px solid var(--doc-border);
-        border-right: 1px solid var(--doc-border);
       }
 
-      .compare-table thead th.col-ate {
-        color: var(--doc-primary);
-        border-top: 2px solid var(--doc-primary);
+      .compare-shell ::ng-deep .ProseMirror .tableWrapper {
+        overflow-x: auto;
       }
 
-      .honest-notes h2 {
-        margin: 0 0 1.5rem;
-        font-size: 1.25rem;
-        font-weight: 600;
-        letter-spacing: -0.015em;
-      }
-
-      .notes-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        border-top: 1px solid var(--doc-border);
-        padding-top: 1.75rem;
-        margin-bottom: 2.75rem;
-      }
-
-      .note-col {
-        padding: 0 1.5rem;
-        border-left: 1px solid var(--doc-border);
-      }
-
-      .note-col:first-child {
-        padding-left: 0;
-        border-left: none;
-      }
-
-      .note-col:last-child {
-        padding-right: 0;
-      }
-
-      .note-col h3 {
-        margin: 0 0 0.5rem;
-        font-size: 0.98rem;
-        font-weight: 600;
-      }
-
-      .note-col p {
-        margin: 0;
-        font-size: 0.92rem;
-        line-height: 1.6;
-        color: var(--doc-text-secondary);
-      }
-
-      .compare-cta {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-
-      .btn-primary,
-      .btn-secondary {
-        display: inline-flex;
-        align-items: center;
-        height: 40px;
-        padding: 0 18px;
-        border-radius: 9px;
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-        transition:
-          background-color 150ms var(--ease-out),
-          border-color 150ms var(--ease-out),
-          transform 140ms var(--ease-out);
-      }
-
-      .btn-primary {
-        background: var(--doc-primary);
-        color: #ffffff;
-      }
-
-      .btn-primary:hover {
-        background: var(--doc-primary-hover);
-      }
-
-      .btn-secondary {
-        border: 1px solid var(--doc-border);
-        background: var(--doc-surface);
-        color: var(--doc-text);
-      }
-
-      .btn-secondary:hover {
-        border-color: var(--doc-border-strong);
-      }
-
-      .btn-primary:active,
-      .btn-secondary:active {
-        transform: scale(0.97);
-      }
-
-      @media (max-width: 820px) {
-        .notes-grid {
-          grid-template-columns: 1fr;
-          gap: 1.75rem;
+      @media (max-width: 768px) {
+        .compare-shell ::ng-deep .ProseMirror table {
+          table-layout: auto;
+          min-width: 680px;
         }
-        .note-col {
-          padding: 0;
-          border-left: none;
-          padding-top: 1.25rem;
-          border-top: 1px solid var(--doc-border);
-        }
-        .note-col:first-child {
-          padding-top: 0;
-          border-top: none;
+      }
+
+      @media (max-width: 1360px) {
+        ate-table-of-contents {
+          display: none !important;
         }
       }
     `,
   ],
 })
 export class ComparePageComponent implements OnInit {
+  private theme = inject(DocsThemeService);
   private seo = inject(SeoService);
 
-  readonly rows: CompareRow[] = [
-    {
-      criterion: "Core engine",
-      ate: "Tiptap v3 (ProseMirror)",
-      ngxTiptap: "Tiptap v2 / v3 (ProseMirror)",
-      ckeditor: "CKEditor 5 custom engine",
-      tinymce: "TinyMCE custom engine",
-    },
-    {
-      criterion: "Angular architecture",
-      ate: "Native Signals, OnPush, standalone",
-      ngxTiptap: "Thin directive wrapper",
-      ckeditor: "Official Angular wrapper",
-      tinymce: "Official Angular wrapper",
-    },
-    {
-      criterion: "Ready-to-use UI",
-      ate: "Toolbar, bubble menus, slash, TOC, dark mode",
-      ngxTiptap: "None (bring your own UI)",
-      ckeditor: "Classic, balloon, and inline UI",
-      tinymce: "Classic and inline UI",
-    },
-    {
-      criterion: "Angular components as nodes",
-      ate: "Built-in (AteAngularNodeView)",
-      ngxTiptap: "Custom NodeView required",
-      ckeditor: "Custom plugin required",
-      tinymce: "HTML widgets only",
-    },
-    {
-      criterion: "Word and Excel paste",
-      ate: "Clean paste + Keep / Merge / Clean prompt (MIT)",
-      ngxTiptap: "Manual setup",
-      ckeditor: "Paste from Office (Enhanced is paid)",
-      tinymce: "PowerPaste (paid)",
-    },
-    {
-      criterion: "Pro tables (drag, sort, filter)",
-      ate: "Built-in, free (MIT)",
-      ngxTiptap: "Manual setup",
-      ckeditor: "Basic free; advanced paid",
-      tinymce: "Basic free; advanced paid",
-    },
-    {
-      criterion: "Lossless Markdown",
-      ate: "Built-in (@tiptap/markdown + HTML fallback)",
-      ngxTiptap: "Manual setup",
-      ckeditor: "Markdown GFM plugin",
-      tinymce: "Limited / plugin",
-    },
-    {
-      criterion: "License and pricing",
-      ate: "100% MIT",
-      ngxTiptap: "MIT",
-      ckeditor: "GPLv2+ or commercial license",
-      tinymce: "GPLv2+ or commercial license",
-    },
-  ];
+  readonly compareEditor = viewChild<AngularTiptapEditorComponent>("compareEditor");
+
+  readonly compareDocHtml = COMPARE_LIVING_HTML;
+  readonly staticSsrHtml = COMPARE_SSR_HTML;
+
+  readonly editorMode = signal<DocEditorMode>("notion");
+  readonly editorLocale = signal<DocLocale>("en");
+  readonly outputView = signal<DocOutputView>("none");
+  readonly liveOutput = signal("");
+  readonly isDirty = signal(false);
+
+  private initialJsonSnapshot = "";
+  private readonly customSlash = createDocsSlashCommands();
+  private readonly customBubble = createDocsBubbleMenuCustomItems();
+
+  readonly editorConfig = computed<AteEditorConfig>(() => {
+    const isNotion = this.editorMode() === "notion";
+    return {
+      theme: this.theme.darkMode() ? "dark" : "light",
+      locale: this.editorLocale(),
+      mode: isNotion ? "seamless" : "classic",
+      showToolbar: !isNotion,
+      toolbar: {
+        ...ATE_DEFAULT_TOOLBAR_CONFIG,
+        highlight: true,
+        table: true,
+      },
+      showBubbleMenu: true,
+      bubbleMenu: {
+        ...ATE_DEFAULT_BUBBLE_MENU_CONFIG,
+        blockType: true,
+        highlight: true,
+        custom: this.customBubble,
+      },
+      enableSlashCommands: true,
+      slashCommands: {
+        ...ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
+        custom: this.customSlash,
+      },
+      blockControls: isNotion ? "inside" : "none",
+      enableTableHandles: true,
+      enableTableSort: true,
+      enableTableFilter: true,
+      paste: { office: "prompt", external: "prompt", markdown: true },
+      angularNodes: [DOC_CALLOUT_NODE, HOME_METRIC_NODE, INLINE_PILL_NODE, EDITABLE_CARD_NODE],
+    };
+  });
+
+  constructor() {
+    effect(
+      () => {
+        if (this.outputView() !== "none") {
+          this.syncOutput();
+        }
+      },
+      { allowSignalWrites: true }
+    );
+  }
 
   ngOnInit() {
     this.seo.update(
       "Compare",
       "Factual comparison of @flogeez/angular-tiptap-editor vs ngx-tiptap, CKEditor 5, and TinyMCE for Angular."
     );
+  }
+
+  onEditorCreated() {
+    const editor = this.compareEditor()?.editor();
+    if (!editor) {
+      return;
+    }
+    this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
+    this.isDirty.set(false);
+    this.syncOutput();
+  }
+
+  onContentChange() {
+    const editor = this.compareEditor()?.editor();
+    if (!editor) {
+      return;
+    }
+    if (this.initialJsonSnapshot) {
+      this.isDirty.set(JSON.stringify(editor.getJSON()) !== this.initialJsonSnapshot);
+    }
+    this.syncOutput();
+  }
+
+  resetDocument() {
+    const editor = this.compareEditor()?.editor();
+    if (!editor) {
+      return;
+    }
+    editor.commands.setContent(this.compareDocHtml);
+    this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
+    this.isDirty.set(false);
+    this.syncOutput();
+  }
+
+  private syncOutput() {
+    const editor = this.compareEditor()?.editor();
+    if (!editor) {
+      return;
+    }
+    const view = this.outputView();
+    if (view === "markdown") {
+      try {
+        const md = (editor as unknown as { getMarkdown?: () => string }).getMarkdown?.();
+        this.liveOutput.set(md ?? editor.getHTML());
+      } catch {
+        this.liveOutput.set(editor.getHTML());
+      }
+    } else if (view === "json") {
+      this.liveOutput.set(JSON.stringify(editor.getJSON(), null, 2));
+    }
   }
 }

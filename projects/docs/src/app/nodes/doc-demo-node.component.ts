@@ -19,9 +19,9 @@ import { DocsThemeService } from "../services/docs-theme.service";
     <div class="inline-counter" contenteditable="false">
       <span class="counter-label">Angular Signal Node</span>
       <div class="counter-controls">
-        <button type="button" class="counter-btn" (click)="step(-1)">−</button>
+        <button type="button" class="counter-btn" (mousedown)="$event.stopPropagation()" (click)="step(-1, $event)">−</button>
         <strong class="counter-val">{{ count() }}</strong>
-        <button type="button" class="counter-btn" (click)="step(1)">+</button>
+        <button type="button" class="counter-btn" (mousedown)="$event.stopPropagation()" (click)="step(1, $event)">+</button>
       </div>
     </div>
   `,
@@ -72,7 +72,9 @@ import { DocsThemeService } from "../services/docs-theme.service";
 export class InlineCounterNodeComponent extends AteAngularNodeView {
   readonly count = computed(() => Number(this.attributes()["count"] ?? 0));
 
-  step(delta: number) {
+  step(delta: number, event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
     this.updateAttributes({ count: this.count() + delta });
   }
 }
@@ -89,6 +91,18 @@ const INLINE_COUNTER_CONF: AteAngularNode = {
       }),
     },
   },
+};
+
+const DEMO_LABELS: Record<string, string> = {
+  notion: "Interactive Demo · Notion Mode",
+  tables: "Interactive Demo · Pro Tables",
+  paste: "Interactive Demo · Office Paste",
+  "angular-nodes": "Interactive Demo · Angular Nodes",
+  markdown: "Interactive Demo · Lossless Markdown",
+  images: "Interactive Demo · Multi-Image Resize",
+  slash: "Interactive Demo · Slash Commands & Turn Into",
+  forms: "Interactive Demo · Forms & Registry",
+  theming: "Interactive Demo · Per-Instance i18n",
 };
 
 const DEMO_CONTENTS: Record<string, string> = {
@@ -110,7 +124,7 @@ const DEMO_CONTENTS: Record<string, string> = {
   template: `
     <div class="doc-demo-frame" contenteditable="false">
       <div class="demo-bar">
-        <span class="demo-tag">:::demo{{ '{' }}feature="{{ feature() }}"{{ '}' }}</span>
+        <span class="demo-tag">{{ demoTitle() }}</span>
 
         @if (feature() === "paste") {
           <button type="button" class="demo-action-btn" (click)="copyStyledSample()">
@@ -154,9 +168,9 @@ const DEMO_CONTENTS: Record<string, string> = {
       .doc-demo-frame {
         margin: 1.5rem 0;
         border-radius: 12px;
-        border: 1px solid var(--doc-border);
+        box-shadow: 0 0 0 1px var(--doc-border);
         background: var(--doc-surface);
-        overflow: hidden;
+        overflow: visible;
       }
 
       .demo-bar {
@@ -167,6 +181,25 @@ const DEMO_CONTENTS: Record<string, string> = {
         padding: 8px 12px;
         border-bottom: 1px solid var(--doc-border);
         background: var(--doc-surface-subtle);
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+      }
+
+      .demo-editor-wrap angular-tiptap-editor {
+        --ate-border-width: 0px;
+        --ate-border-radius: 12px;
+        --ate-menu-border-radius: 12px;
+        --ate-background: transparent;
+      }
+
+      .demo-editor-wrap ::ng-deep .ate-editor {
+        border: none;
+        box-shadow: none;
+        border-radius: 0 0 12px 12px;
+      }
+
+      .demo-editor-wrap ::ng-deep .ate-toolbar {
+        border-radius: 0;
       }
 
       .demo-tag {
@@ -248,6 +281,9 @@ export class DocDemoNodeComponent extends AteAngularNodeView {
   private registry = inject(AteEditorRegistry);
 
   readonly feature = computed(() => (this.attributes()["feature"] as string) || "notion");
+  readonly demoTitle = computed(
+    () => DEMO_LABELS[this.feature()] ?? `Interactive Demo · ${this.feature()}`
+  );
   readonly demoEditorId = computed(() => `doc-demo-${this.feature()}`);
   readonly initialContent = computed(
     () => DEMO_CONTENTS[this.feature()] ?? DEMO_CONTENTS["notion"]
@@ -331,7 +367,7 @@ export class DocDemoNodeComponent extends AteAngularNodeView {
   }
 
   async copyStyledSample() {
-    const html = `<p style="color:#7c3aed;background-color:#fef08a;font-size:17px;"><strong>Quarterly Summary:</strong> Revenue grew <span style="color:#059669;">+34% YoY</span> across enterprise accounts.</p>`;
+    const html = `<p style="color:#1d4ed8;background-color:#fef08a;font-size:17px;"><strong>Quarterly Summary:</strong> Revenue grew <span style="color:#059669;">+34% YoY</span> across enterprise accounts.</p>`;
     const plain = "Quarterly Summary: Revenue grew +34% YoY across enterprise accounts.";
     try {
       if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {

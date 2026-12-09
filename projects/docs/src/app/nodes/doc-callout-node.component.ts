@@ -1,6 +1,10 @@
 import { Component, computed } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { AteAngularNodeView, AteAngularNode } from "angular-tiptap-editor";
+import { mergeAttributes } from "@tiptap/core";
+import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
+
+type CalloutKind = "tip" | "info" | "warning";
+const CALLOUT_CYCLE: CalloutKind[] = ["tip", "info", "warning"];
 
 @Component({
   selector: "app-doc-callout-node",
@@ -8,31 +12,41 @@ import { AteAngularNodeView, AteAngularNode } from "angular-tiptap-editor";
   imports: [CommonModule],
   template: `
     <div class="doc-callout" [attr.data-callout-type]="calloutType()">
-      <span class="callout-icon" contenteditable="false" aria-hidden="true">
+      <button
+        type="button"
+        class="callout-icon"
+        contenteditable="false"
+        [class.is-editable]="isEditable()"
+        [title]="
+          isEditable() ? 'Click icon to switch callout type (Ctrl+Z undoable)' : 'Callout'
+        "
+        aria-label="Cycle callout type"
+        (mousedown)="$event.stopPropagation()"
+        (click)="cycleType($event)">
         @switch (calloutType()) {
           @case ("tip") {
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
               <path d="M9 18h6" />
               <path d="M10 22h4" />
             </svg>
           }
           @case ("warning") {
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
               <path d="M12 9v4" />
               <path d="M12 17h.01" />
             </svg>
           }
           @default {
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
               <path d="M12 16v-4" />
               <path d="M12 8h.01" />
             </svg>
           }
         }
-      </span>
+      </button>
       <div class="doc-callout-body"></div>
     </div>
   `,
@@ -50,6 +64,10 @@ import { AteAngularNodeView, AteAngularNode } from "angular-tiptap-editor";
         color: var(--doc-info-text);
         font-size: 0.92rem;
         line-height: 1.55;
+        transition:
+          background-color 160ms var(--ease-out),
+          border-color 160ms var(--ease-out),
+          color 160ms var(--ease-out);
       }
 
       .doc-callout[data-callout-type="tip"] {
@@ -66,8 +84,33 @@ import { AteAngularNodeView, AteAngularNode } from "angular-tiptap-editor";
 
       .callout-icon {
         flex-shrink: 0;
-        margin-top: 2px;
         display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        margin: -2px 0 -2px -4px;
+        padding: 0;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: inherit;
+        cursor: default;
+        transition:
+          background-color 140ms var(--ease-out),
+          transform 120ms var(--ease-out);
+      }
+
+      .callout-icon.is-editable {
+        cursor: pointer;
+      }
+
+      .callout-icon.is-editable:hover {
+        background: color-mix(in srgb, currentColor 12%, transparent);
+      }
+
+      .callout-icon.is-editable:active {
+        transform: scale(0.92);
       }
 
       .doc-callout-body {
@@ -78,7 +121,23 @@ import { AteAngularNodeView, AteAngularNode } from "angular-tiptap-editor";
   ],
 })
 export class DocCalloutNodeComponent extends AteAngularNodeView {
-  readonly calloutType = computed(() => (this.attributes()["type"] as string) || "info");
+  readonly calloutType = computed<CalloutKind>(() => {
+    const raw = this.attributes()["type"] as string;
+    return raw === "tip" || raw === "warning" ? raw : "info";
+  });
+
+  readonly isEditable = computed(() => this.editor().isEditable);
+
+  cycleType(event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.editor().isEditable) {
+      return;
+    }
+    const idx = CALLOUT_CYCLE.indexOf(this.calloutType());
+    const next = CALLOUT_CYCLE[(idx + 1) % CALLOUT_CYCLE.length];
+    this.updateAttributes({ type: next });
+  }
 }
 
 export const DOC_CALLOUT_NODE: AteAngularNode = {
@@ -96,4 +155,9 @@ export const DOC_CALLOUT_NODE: AteAngularNode = {
       }),
     },
   },
+  renderHTML: ({ HTMLAttributes }) => [
+    "div",
+    mergeAttributes(HTMLAttributes, { "data-component": "docCallout" }),
+    0,
+  ],
 };

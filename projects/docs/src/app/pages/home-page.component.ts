@@ -36,9 +36,6 @@ const HOME_LIVING_HTML = `
 <p>Signal-native rich text editing for Angular 18+ with clean <mark>Word &amp; Excel paste</mark>, editable Angular components inside the document tree, and pro tables — zero API keys.</p>
 <div data-component="homeHeroActions"></div>
 
-<h2>Angular components inside the document</h2>
-<p>No static mockups below — every widget is a standalone Angular 18+ component persisted in ProseMirror with Signals, DI, and <code>Ctrl+Z</code> history.</p>
-
 <div data-ate-columns>
   <div data-ate-column>
     <div data-component="homeMetric" data-status="shipped" data-votes="24"><strong>Inline-Editable Angular Node</strong> — cycle the status pill, increment the counter, or edit this text directly (<code>Ctrl+Z</code> undoable).</div>
@@ -47,6 +44,9 @@ const HOME_LIVING_HTML = `
     <div data-component="homeMetric" data-status="review" data-votes="16"><strong>Custom Slash Commands</strong> — type <code>/card</code>, <code>/2col</code>, <code>/callout</code>, <code>/pill</code>, or <code>/paste</code> on any new line.</div>
   </div>
 </div>
+
+<h2>Angular components inside the document</h2>
+<p>No static mockups below — every widget is a standalone Angular 18+ component persisted in ProseMirror with Signals, DI, and <code>Ctrl+Z</code> history.</p>
 
 <div data-component="editableCard" data-kicker="contentMode: block" data-tone="dark" data-route="/docs/angular-nodes" data-link-label="Angular Nodes guide">
   <h3>Real Angular components as editable containers</h3>
@@ -113,7 +113,14 @@ const HOME_LIVING_HTML = `
 
 <h2>Multi-image selection &amp; batch resize</h2>
 <p>Hold <strong>Ctrl</strong> (or <strong>Cmd</strong>) and click both editor previews to resize them together in one transaction, or click one image for the <code>33% / 50% / 100%</code> presets.</p>
-<p><img src="assets/ate-preview-light.svg" alt="/ATE Classic mode editor preview in light theme" width="495" /><img src="assets/ate-preview-dark.svg" alt="/ATE Seamless Notion mode editor preview in dark theme" width="495" /></p>
+<div data-ate-columns>
+  <div data-ate-column>
+    <p><img src="assets/ate-preview-light.svg" alt="/ATE Classic mode editor preview in light theme" /></p>
+  </div>
+  <div data-ate-column>
+    <p><img src="assets/ate-preview-dark.svg" alt="/ATE Seamless Notion mode editor preview in dark theme" /></p>
+  </div>
+</div>
 
 <h2>One package, zero paywalls</h2>
 <p>Inspect how Word cleanup, Angular DI nodes, lossless Markdown, and zero-JS SSR fit together, or jump straight into any module guide.</p>
@@ -222,146 +229,6 @@ const HOME_SSR_HTML = `
           28px 28px;
         -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 100%);
         mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 100%);
-      }
-
-      .home-shell {
-        --ate-h1-size: clamp(2.75rem, 5.4vw, 4.35rem);
-        --ate-h1-weight: 700;
-        --ate-h1-line-height: 1.04;
-        --ate-h1-letter-spacing: -0.045em;
-        --ate-h1-margin: 0.45em 0 0.4em 0;
-        --ate-h2-size: clamp(1.7rem, 3vw, 2.35rem);
-        --ate-h2-weight: 700;
-        --ate-h2-line-height: 1.14;
-        --ate-h2-letter-spacing: -0.032em;
-        --ate-h2-margin: 6.5rem 0 0.75rem 0;
-        --ate-h3-size: 1.2rem;
-        --ate-h3-weight: 650;
-        --ate-h3-margin: 2rem 0 0.5rem 0;
-        --ate-p-size: 1.04rem;
-        --ate-p-margin: 0.7em 0;
-      }
-
-      .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) > h1 + p {
-        max-width: 60ch;
-        font-size: 1.125rem;
-        line-height: 1.65;
-        color: var(--doc-text-secondary);
-      }
-
-      .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) > h2 {
-        margin: 6.5rem 0 0.75rem 0;
-        padding-top: 4rem;
-        border-top: 1px solid var(--doc-border);
-      }
-
-      .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) > h2 + p {
-        max-width: 60ch;
-        font-size: 1.06rem;
-        line-height: 1.65;
-        color: var(--doc-text-secondary);
-        margin-bottom: 2rem;
-      }
-
-      /* Native /ATE multi-column row for inline-editable Angular Node tiles */
-      .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) [data-ate-columns] {
-        --ate-columns-gap: 1.25rem;
-        margin: 1.25rem 0;
-      }
-
-      .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .ate-node-homeMetric,
-      .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .metric-node {
-        height: 100%;
-        margin: 0;
-      }
-
-      @media (min-width: 768px) {
-        .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .metric-node {
-          min-height: 122px;
-        }
-      }
-
-      /* Balanced breathing room above first H2 on desktop viewports */
-      @media (min-width: 1024px) {
-        .home-shell.mode-notion ::ng-deep :is(.ProseMirror, .ate-content-viewer) {
-          padding-top: 4rem;
-        }
-        .home-shell.mode-notion ::ng-deep :is(.ProseMirror, .ate-content-viewer) > h2:first-of-type {
-          margin-top: 5.5rem;
-          padding-top: 3.5rem;
-        }
-      }
-
-      /* Non-blocking staggered first-screen Hero entrance (GPU-only) */
-      @keyframes heroCascade {
-        from {
-          opacity: 0;
-          transform: translateY(6px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      @keyframes heroFade {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
-      }
-
-      .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(-n + 5) {
-        animation: heroCascade 240ms var(--ease-out) both;
-      }
-      .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(1) {
-        animation-delay: 0ms;
-      }
-      .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(2) {
-        animation-delay: 45ms;
-      }
-      .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(3) {
-        animation-delay: 85ms;
-      }
-      .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(4) {
-        animation-delay: 120ms;
-      }
-      .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(5) {
-        animation-delay: 150ms;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(-n + 5) {
-          animation: heroFade 180ms ease both;
-          animation-delay: 0ms;
-        }
-      }
-
-      @media (max-width: 768px) {
-        .home-shell ::ng-deep .ProseMirror > h2 {
-          margin: 4rem 0 0.65rem 0;
-          padding-top: 2.75rem;
-        }
-      }
-
-      /* Clean side-by-side layout for multi-image resize demo */
-      @media (min-width: 768px) {
-        .home-shell ::ng-deep .ProseMirror .resizable-image-wrapper:not([style*="justify-content"]) {
-          display: inline-block !important;
-          width: auto !important;
-          max-width: 100%;
-          vertical-align: top;
-          margin: 0.5rem 16px 0.5rem 0;
-        }
-      }
-
-      .home-shell ::ng-deep .ProseMirror img {
-        border-radius: 12px;
-        box-shadow:
-          0 0 0 1px var(--doc-border),
-          0 8px 24px -12px rgba(15, 23, 42, 0.14);
       }
 
       @media (max-width: 1360px) {

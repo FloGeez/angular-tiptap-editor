@@ -52,8 +52,8 @@ const TONE_LABELS: Record<CardTone, string> = {
   styles: [
     `
       .editable-card {
-        margin: 1.75rem 0;
-        padding: 2rem 2.25rem;
+        margin: 2rem 0;
+        padding: 2.25rem 2.5rem;
         border-radius: 16px;
         background: var(--doc-surface);
         box-shadow:

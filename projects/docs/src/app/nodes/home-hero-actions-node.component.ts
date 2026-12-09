@@ -73,7 +73,7 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
   styles: [
     `
       .hero-actions-block {
-        margin: 2rem 0 2.5rem;
+        margin: 2.25rem 0 0;
         user-select: none;
       }
 
@@ -81,8 +81,8 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        margin: 1.15rem 0 0;
-        font-size: 12.5px;
+        margin: 1.25rem 0 0;
+        font-size: 13px;
         line-height: 1.5;
         color: var(--doc-text-muted);
       }

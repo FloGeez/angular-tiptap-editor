@@ -150,10 +150,10 @@ import {
       .docs-layout {
         max-width: var(--doc-max-width);
         margin: 0 auto;
-        padding: 2.5rem 1.5rem 6rem;
+        padding: 3.25rem 1.5rem 7rem;
         display: grid;
-        grid-template-columns: 210px minmax(0, 1fr);
-        gap: 3.5rem;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 4.5rem;
         align-items: start;
       }
 
@@ -246,7 +246,7 @@ import {
 
       .docs-main {
         min-width: 0;
-        max-width: 72ch;
+        max-width: 74ch;
       }
 
       .doc-toolbar {
@@ -254,8 +254,8 @@ import {
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        margin-bottom: 1.5rem;
-        padding-bottom: 0.85rem;
+        margin-bottom: 2.25rem;
+        padding-bottom: 1rem;
         border-bottom: 1px solid var(--doc-border);
         flex-wrap: wrap;
       }

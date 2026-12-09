@@ -40,7 +40,7 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --doc-header-height: 64px;
-  --doc-max-width: 1080px;
+  --doc-max-width: 1140px;
 
   --ate-primary: #2563eb;
   --ate-primary-hover: #1d4ed8;
@@ -222,7 +222,7 @@ a:focus-visible {
   --ate-border-width: 0px;
   --ate-background: transparent;
   --ate-content-padding-inline: 0px;
-  --ate-content-padding-block: 3.25rem;
+  --ate-content-padding-block: 4.5rem 7rem;
   --ate-content-gutter: 0px;
 }
 
@@ -233,7 +233,7 @@ a:focus-visible {
 }
 
 /* Keep text aligned with header/footer on wide viewports while leaving room inside .ate-editor on the left for + ⋮⋮ block controls (58px + 8px offset + 8px boundary pad = 74px <= 80px) */
-@media (min-width: 1240px) {
+@media (min-width: 1280px) {
   .living-shell.mode-notion {
     max-width: calc(var(--doc-max-width) + 160px);
   }
@@ -363,7 +363,7 @@ a:focus-visible {
 
 .living-shell :is(.ProseMirror, .ate-content-viewer) table th,
 .living-shell :is(.ProseMirror, .ate-content-viewer) table td {
-  padding: 0.9rem 1.1rem;
+  padding: 13px 16px;
   line-height: 1.5;
 }
 
@@ -381,9 +381,321 @@ a:focus-visible {
   display: block;
 }
 
+/* ===== HOME LIVING PAGE ===== */
+.home-shell {
+  --ate-h1-size: clamp(2.25rem, 5.4vw, 4.35rem);
+  --ate-h1-weight: 700;
+  --ate-h1-line-height: 1.05;
+  --ate-h1-letter-spacing: -0.045em;
+  --ate-h1-margin: 1.15rem 0 1.35rem 0;
+  --ate-h2-size: clamp(1.8rem, 3vw, 2.4rem);
+  --ate-h2-weight: 700;
+  --ate-h2-line-height: 1.14;
+  --ate-h2-letter-spacing: -0.034em;
+  --ate-h2-margin: 12.5rem 0 0.9rem 0;
+  --ate-h3-size: 1.28rem;
+  --ate-h3-weight: 650;
+  --ate-h3-margin: 1.5rem 0 0.65rem 0;
+  --ate-p-size: 1.05rem;
+  --ate-p-margin: 0.75em 0;
+  --ate-line-height: 1.68;
+}
+
+.home-shell :is(.ProseMirror, .ate-content-viewer) > h1 + p {
+  max-width: 56ch;
+  font-size: 1.18rem;
+  line-height: 1.65;
+  color: var(--doc-text-secondary);
+  margin: 0;
+}
+
+.home-shell :is(.ProseMirror, .ate-content-viewer) > h2 {
+  position: relative;
+  margin: 12.5rem 0 0.9rem 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.home-shell :is(.ProseMirror, .ate-content-viewer) > h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -5rem;
+  height: 1px;
+  background: var(--doc-border);
+  pointer-events: none;
+}
+
+.home-shell :is(.ProseMirror, .ate-content-viewer) > h2:first-of-type {
+  margin-top: 13.5rem;
+  padding-top: 0;
+}
+
+.home-shell :is(.ProseMirror, .ate-content-viewer) > h2:first-of-type::before {
+  top: -5.5rem;
+}
+
+.home-shell :is(.ProseMirror, .ate-content-viewer) > h2 + p {
+  max-width: 58ch;
+  font-size: 1.08rem;
+  line-height: 1.68;
+  color: var(--doc-text-secondary);
+  margin: 0 0 2.75rem 0;
+}
+
+.home-shell :is(.ProseMirror, .ate-content-viewer) [data-ate-columns] {
+  --ate-columns-gap: 1.5rem;
+  margin: 2.75rem 0 1rem;
+}
+
+.home-shell :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .ate-node-homeMetric,
+.home-shell :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .metric-node {
+  height: 100%;
+  margin: 0;
+}
+
+.home-shell .ProseMirror [data-ate-column] .resizable-image-wrapper {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .home-shell :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .metric-node {
+    min-height: 132px;
+  }
+}
+
+.home-shell .ProseMirror img {
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px var(--doc-border),
+    0 8px 24px -12px rgba(15, 23, 42, 0.14);
+}
+
+.home-shell.mode-notion .ProseMirror > :nth-child(-n + 5) {
+  animation: heroEnter 240ms var(--ease-out) both;
+}
+.home-shell.mode-notion .ProseMirror > :nth-child(1) {
+  animation-delay: 0ms;
+}
+.home-shell.mode-notion .ProseMirror > :nth-child(2) {
+  animation-delay: 45ms;
+}
+.home-shell.mode-notion .ProseMirror > :nth-child(3) {
+  animation-delay: 85ms;
+}
+.home-shell.mode-notion .ProseMirror > :nth-child(4) {
+  animation-delay: 120ms;
+}
+.home-shell.mode-notion .ProseMirror > :nth-child(5) {
+  animation-delay: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-shell.mode-notion .ProseMirror > :nth-child(-n + 5) {
+    animation: docFade 180ms ease both;
+    animation-delay: 0ms;
+  }
+}
+
+/* ===== COMPARE LIVING PAGE ===== */
+.compare-shell {
+  --ate-h1-size: clamp(2.4rem, 4.4vw, 3.4rem);
+  --ate-h1-weight: 700;
+  --ate-h1-line-height: 1.08;
+  --ate-h1-letter-spacing: -0.04em;
+  --ate-h1-margin: 1rem 0 1.25rem 0;
+  --ate-h2-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  --ate-h2-weight: 700;
+  --ate-h2-line-height: 1.18;
+  --ate-h2-letter-spacing: -0.03em;
+  --ate-h2-margin: 6rem 0 1.5rem 0;
+  --ate-h3-size: 1.15rem;
+  --ate-h3-weight: 650;
+  --ate-h3-margin: 0 0 0.5rem 0;
+  --ate-p-size: 1.02rem;
+  --ate-p-margin: 0.6em 0;
+  --ate-line-height: 1.65;
+}
+
+.compare-shell :is(.ProseMirror, .ate-content-viewer) > h1 + p {
+  max-width: 60ch;
+  font-size: 1.14rem;
+  line-height: 1.65;
+  color: var(--doc-text-secondary);
+  margin: 0 0 2.75rem 0;
+}
+
+.compare-shell :is(.ProseMirror, .ate-content-viewer) > h2 {
+  position: relative;
+  margin: 10.5rem 0 1.75rem 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.compare-shell :is(.ProseMirror, .ate-content-viewer) > h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -4.25rem;
+  height: 1px;
+  background: var(--doc-border);
+  pointer-events: none;
+}
+
+.compare-shell :is(.ProseMirror, .ate-content-viewer) > h2:first-of-type {
+  margin-top: 3rem;
+  padding-top: 0;
+  border-top: none;
+}
+
+.compare-shell :is(.ProseMirror, .ate-content-viewer) > h2:first-of-type::before {
+  display: none;
+}
+
+.compare-shell :is(.ProseMirror, .ate-content-viewer) table {
+  font-size: 0.875rem;
+  table-layout: fixed;
+}
+
+.compare-shell .ProseMirror table th,
+.compare-shell .ProseMirror table td {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.compare-shell .ProseMirror table th:nth-child(1),
+.compare-shell .ProseMirror table td:nth-child(1) {
+  width: 11%;
+}
+
+.compare-shell .ProseMirror table th:nth-child(2),
+.compare-shell .ProseMirror table td:nth-child(2) {
+  width: 20%;
+}
+
+.compare-shell .ProseMirror table th:nth-child(3),
+.compare-shell .ProseMirror table td:nth-child(3) {
+  width: 23%;
+}
+
+.compare-shell .ProseMirror table th:nth-child(3) {
+  box-shadow: inset 0 2px 0 var(--doc-primary);
+  background: color-mix(in srgb, var(--doc-primary) 7%, var(--doc-surface-subtle));
+}
+
+.compare-shell .ProseMirror table td:nth-child(3) {
+  background: color-mix(in srgb, var(--doc-primary) 4%, transparent);
+  font-weight: 500;
+}
+
+.compare-shell .ProseMirror table .inline-pill {
+  height: auto;
+  min-height: 22px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.compare-shell :is(.ProseMirror, .ate-content-viewer) [data-ate-columns] {
+  --ate-columns-gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.compare-shell :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .ate-node-editableCard,
+.compare-shell :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .editable-card {
+  height: 100%;
+  margin: 0;
+  padding: 1.6rem 1.75rem;
+}
+
+@media (min-width: 960px) {
+  .compare-shell :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .editable-card {
+    min-height: 272px;
+  }
+}
+
+.compare-shell .ProseMirror .tableWrapper {
+  overflow-x: auto;
+}
+
+/* ===== DOCS ARTICLE ===== */
+.docs-article {
+  --ate-h1-size: clamp(2rem, 3.4vw, 2.6rem);
+  --ate-h1-weight: 700;
+  --ate-h1-line-height: 1.14;
+  --ate-h1-letter-spacing: -0.035em;
+  --ate-h1-margin: 0 0 1.25rem 0;
+  --ate-h2-size: 1.55rem;
+  --ate-h2-weight: 680;
+  --ate-h2-line-height: 1.24;
+  --ate-h2-letter-spacing: -0.025em;
+  --ate-h2-margin: 3.5rem 0 1rem 0;
+  --ate-h3-size: 1.18rem;
+  --ate-h3-weight: 650;
+  --ate-h3-margin: 2.25rem 0 0.65rem 0;
+  --ate-p-size: 1.02rem;
+  --ate-p-margin: 1rem 0;
+  --ate-line-height: 1.72;
+}
+
+.docs-article :is(.ProseMirror, .ate-content-viewer) > h2 {
+  position: relative;
+  margin: 5.5rem 0 1rem 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.docs-article :is(.ProseMirror, .ate-content-viewer) > h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2.25rem;
+  height: 1px;
+  background: var(--doc-border);
+  pointer-events: none;
+}
+
 @media (max-width: 767px) {
   .living-shell.mode-notion {
     padding: 0 1rem;
+  }
+  .living-shell.mode-notion angular-tiptap-editor,
+  .living-shell.mode-notion ate-content-viewer {
+    --ate-content-padding-block: 2.5rem 6rem;
+  }
+  .home-shell :is(.ProseMirror, .ate-content-viewer) > h2 {
+    margin: 7.5rem 0 0.75rem 0;
+    padding-top: 0;
+  }
+  .home-shell :is(.ProseMirror, .ate-content-viewer) > h2::before {
+    top: -3rem;
+  }
+  .home-shell :is(.ProseMirror, .ate-content-viewer) > h2:first-of-type {
+    margin-top: 7rem;
+    padding-top: 0;
+  }
+  .home-shell :is(.ProseMirror, .ate-content-viewer) > h2:first-of-type::before {
+    top: -3rem;
+  }
+  .compare-shell :is(.ProseMirror, .ate-content-viewer) > h2 {
+    margin: 6.5rem 0 1.25rem;
+    padding-top: 0;
+  }
+  .compare-shell :is(.ProseMirror, .ate-content-viewer) > h2::before {
+    top: -2.75rem;
+  }
+  .docs-article :is(.ProseMirror, .ate-content-viewer) > h2 {
+    margin: 4rem 0 0.85rem;
+  }
+  .docs-article :is(.ProseMirror, .ate-content-viewer) > h2::before {
+    top: -1.75rem;
+  }
+  .compare-shell .ProseMirror table {
+    table-layout: auto;
+    min-width: 680px;
   }
   .living-shell.mode-classic {
     margin: 1rem 1rem 0;

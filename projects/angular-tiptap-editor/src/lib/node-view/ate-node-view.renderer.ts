@@ -217,6 +217,9 @@ export function AteNodeViewRenderer<T>(
       },
 
       stopEvent: event => {
+        if (event.type.startsWith("drag") || event.type === "drop") {
+          return false;
+        }
         const target = event.target as Node | null;
         if (!target) {
           return false;

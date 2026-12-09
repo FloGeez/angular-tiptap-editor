@@ -6,6 +6,7 @@ import {
   OnDestroy,
   effect,
   signal,
+  computed,
   inject,
   ChangeDetectionStrategy,
   AfterViewInit,
@@ -43,6 +44,7 @@ function prefersReducedMotion(): boolean {
     <div
       #menuRef
       class="ate-block-controls"
+      [class.in-column]="isInNestedColumn()"
       (mouseenter)="onMouseEnter()"
       (mouseleave)="onMouseLeave()"
       (mousedown)="onContainerMouseDown($event)">
@@ -77,6 +79,14 @@ function prefersReducedMotion(): boolean {
         padding: 4px;
         pointer-events: auto;
         will-change: transform;
+      }
+
+      .ate-block-controls.in-column {
+        background: var(--ate-menu-bg, var(--ate-surface, #ffffff));
+        border: 1px solid var(--ate-border, #e2e8f0);
+        border-radius: 7px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+        padding: 2px;
       }
 
       .ate-control-btn {
@@ -127,11 +137,20 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
   turnInto = input<boolean>(false);
   hoveredData = input<{ node: PMNode; element: HTMLElement; pos: number } | null>(null);
 
+  protected readonly isInNestedColumn = computed(() => {
+    const el = this.hoveredData()?.element;
+    const col = el?.closest("[data-ate-column]");
+    return !!(col && col.previousElementSibling?.hasAttribute("data-ate-column"));
+  });
+
   menuRef = viewChild.required<ElementRef<HTMLDivElement>>("menuRef");
 
   protected isInteracting = signal(false);
+  private isDragging = signal(false);
+  private dragCleanup: (() => void) | null = null;
   private lastValidData: { node: PMNode; element: HTMLElement; pos: number } | null = null;
   private lastValidRect: DOMRect | null = null;
+  private lastOffsetDistance = 8;
   private tippyInstance: TippyInstance | null = null;
   private updateTimeout: ReturnType<typeof setTimeout> | null = null;
   private glideFrame: number | null = null;
@@ -141,6 +160,7 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
     effect(() => {
       const data = this.hoveredData();
       const interacting = this.isInteracting();
+      const dragging = this.isDragging();
 
       if (data) {
         this.lastValidData = data;
@@ -149,7 +169,7 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
         }
       }
 
-      this.updateMenu(!!data || interacting);
+      this.updateMenu(!dragging && (!!data || interacting));
     });
   }
 
@@ -160,6 +180,8 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     window.removeEventListener("scroll", this.onScroll, { capture: true });
+    this.dragCleanup?.();
+    this.dragCleanup = null;
     if (this.updateTimeout) {
       clearTimeout(this.updateTimeout);
     }
@@ -187,6 +209,7 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
       interactive: true,
       hideOnClick: false,
       arrow: false,
+      duration: [150, 0],
       offset: [0, 8],
       zIndex: 99,
       plugins: [sticky],
@@ -197,10 +220,16 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
       popperOptions: {
         modifiers: [
           {
+            name: "flip",
+            enabled: false,
+          },
+          {
             name: "preventOverflow",
             options: {
               boundary: (this.editor()?.options?.element as HTMLElement) || document.body,
-              padding: 8,
+              padding: 4,
+              mainAxis: false,
+              altAxis: true,
             },
           },
         ],
@@ -257,9 +286,18 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
       if (!this.tippyInstance.state.isVisible) {
         this.withoutGlide();
       }
-      this.tippyInstance.setProps({
-        getReferenceClientRect: () => this.getSelectionRect(),
-      });
+      const nextOffset = this.isInNestedColumn() ? 4 : 8;
+      if (nextOffset !== this.lastOffsetDistance) {
+        this.lastOffsetDistance = nextOffset;
+        this.tippyInstance.setProps({
+          offset: [0, nextOffset],
+          getReferenceClientRect: () => this.getSelectionRect(),
+        });
+      } else {
+        this.tippyInstance.setProps({
+          getReferenceClientRect: () => this.getSelectionRect(),
+        });
+      }
       this.tippyInstance.show();
     }
   }
@@ -389,18 +427,37 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
     event.dataTransfer.effectAllowed = "move";
     event.dataTransfer.setData(ATE_BLOCK_DRAG_MIME, "1");
 
-    // 3. Dispatch virtual dragstart, handled by the block drag plugin of AteBlockControlsExtension
+    // 3. Dispatch virtual dragstart directly on view.dom so NodeViews cannot intercept it
     const pmEvent = new DragEvent("dragstart", {
       dataTransfer: event.dataTransfer,
       bubbles: true,
       cancelable: true,
     });
-    element.dispatchEvent(pmEvent);
+    view.dom.dispatchEvent(pmEvent);
 
-    // 4. Cleanup UI
+    // 4. Cleanup UI right after browser captures dragstart, suppressing re-show until drag ends
+    this.dragCleanup?.();
+    const finishDrag = () => {
+      this.dragCleanup = null;
+      this.isDragging.set(false);
+      window.removeEventListener("dragend", finishDrag, true);
+      window.removeEventListener("drop", finishDrag, true);
+    };
+    window.addEventListener("dragend", finishDrag, true);
+    window.addEventListener("drop", finishDrag, true);
+    this.dragCleanup = () => {
+      window.removeEventListener("dragend", finishDrag, true);
+      window.removeEventListener("drop", finishDrag, true);
+    };
+
     setTimeout(() => {
-      this.hideTippy();
+      this.isDragging.set(true);
       this.isInteracting.set(false);
+      if (this.updateTimeout) {
+        clearTimeout(this.updateTimeout);
+        this.updateTimeout = null;
+      }
+      this.hideTippy();
     }, 0);
   }
 

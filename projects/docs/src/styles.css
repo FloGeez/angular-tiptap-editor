@@ -47,6 +47,8 @@
   --ate-border-color: #e2e8f0;
 }
 
+:root.dark,
+body.dark,
 .docs-app.dark {
   --doc-bg: #020617;
   --doc-surface: #0f172a;
@@ -189,7 +191,8 @@ a:focus-visible {
   box-shadow: none !important;
 }
 
-.docs-seamless-editor .ProseMirror {
+.docs-seamless-editor .ProseMirror,
+.docs-seamless-editor .ate-content-viewer {
   padding-inline: 0 !important;
 }
 
@@ -240,8 +243,8 @@ a:focus-visible {
 }
 
 /* Pro Dev Docs code blocks + refined inline code */
-.docs-article .ProseMirror :not(pre) > code,
-.living-shell .ProseMirror :not(pre) > code {
+.docs-article :is(.ProseMirror, .ate-content-viewer) :not(pre) > code,
+.living-shell :is(.ProseMirror, .ate-content-viewer) :not(pre) > code {
   font-family: var(--doc-font-mono);
   font-size: 0.855em;
   padding: 0.14em 0.42em;
@@ -251,7 +254,7 @@ a:focus-visible {
   color: var(--doc-text);
 }
 
-.docs-article .ProseMirror pre {
+.docs-article :is(.ProseMirror, .ate-content-viewer) pre {
   position: relative;
   margin: 1.5rem 0;
   padding: 0 1.25rem 1.1rem;
@@ -264,7 +267,7 @@ a:focus-visible {
   line-height: 1.6;
 }
 
-.docs-article .ProseMirror pre code {
+.docs-article :is(.ProseMirror, .ate-content-viewer) pre code {
   display: block;
   padding: 0;
   background: transparent;
@@ -354,12 +357,12 @@ a:focus-visible {
   --ate-content-padding-block: 2.75rem;
 }
 
-.living-shell .ProseMirror table {
+.living-shell :is(.ProseMirror, .ate-content-viewer) table {
   margin: 2rem 0;
 }
 
-.living-shell .ProseMirror table th,
-.living-shell .ProseMirror table td {
+.living-shell :is(.ProseMirror, .ate-content-viewer) table th,
+.living-shell :is(.ProseMirror, .ate-content-viewer) table td {
   padding: 0.9rem 1.1rem;
   line-height: 1.5;
 }
@@ -375,9 +378,7 @@ a:focus-visible {
 }
 
 .ssr-fallback {
-  max-width: var(--doc-max-width);
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
+  display: block;
 }
 
 @media (max-width: 767px) {

@@ -149,17 +149,25 @@ const COMPARE_LIVING_HTML = `
 </table>
 
 <h2>Choosing the right fit</h2>
-<div data-component="editableCard" data-kicker="Minimal wrapper" data-tone="surface">
-  <h3>ngx-tiptap</h3>
-  <p>Best if you want a thin directive over raw Tiptap and plan to design and maintain every toolbar, bubble menu, slash command, paste handler, and table interaction yourself.</p>
-</div>
-<div data-component="editableCard" data-kicker="Enterprise SLA" data-tone="surface">
-  <h3>CKEditor 5 &amp; TinyMCE</h3>
-  <p>Best if you need an enterprise SLA, dedicated support contracts, or turnkey compliance add-ons like Track Changes and Word/PDF export, with the licensing budget to match.</p>
-</div>
-<div data-component="editableCard" data-kicker="Recommended · MIT" data-tone="accent" data-route="/docs/getting-started" data-link-label="Get started">
-  <h3>/ATE (@flogeez/angular-tiptap-editor)</h3>
-  <p>Best if you want a polished, Signal-native Angular 18+ editor on Tiptap v3 with pro tables, clean Office paste, floating TOC, and editable Angular Nodes under MIT.</p>
+<div data-ate-columns>
+  <div data-ate-column>
+    <div data-component="editableCard" data-kicker="Minimal wrapper" data-tone="surface">
+      <h3>ngx-tiptap</h3>
+      <p>Best if you want a thin directive over raw Tiptap and plan to design and maintain every toolbar, bubble menu, slash command, paste handler, and table interaction yourself.</p>
+    </div>
+  </div>
+  <div data-ate-column>
+    <div data-component="editableCard" data-kicker="Enterprise SLA" data-tone="surface">
+      <h3>CKEditor 5 &amp; TinyMCE</h3>
+      <p>Best if you need an enterprise SLA, dedicated support contracts, or turnkey compliance add-ons like Track Changes and Word/PDF export, with the licensing budget to match.</p>
+    </div>
+  </div>
+  <div data-ate-column>
+    <div data-component="editableCard" data-kicker="Recommended · MIT" data-tone="accent" data-route="/docs/getting-started" data-link-label="Get started">
+      <h3>/ATE (@flogeez/angular-tiptap-editor)</h3>
+      <p>Best if you want a polished, Signal-native Angular 18+ editor on Tiptap v3 with pro tables, clean Office paste, floating TOC, and editable Angular Nodes under MIT.</p>
+    </div>
+  </div>
 </div>
 `;
 
@@ -243,7 +251,7 @@ const COMPARE_SSR_HTML = `
         class="living-shell compare-shell"
         [class.mode-notion]="editorMode() === 'notion'"
         [class.mode-classic]="editorMode() === 'classic'">
-        @defer (on idle) {
+        @defer (on immediate) {
           <angular-tiptap-editor
             #compareEditor
             id="compare-living-doc"
@@ -295,12 +303,12 @@ const COMPARE_SSR_HTML = `
       }
 
       @media (min-width: 1024px) {
-        .compare-shell.mode-notion ::ng-deep .ProseMirror {
+        .compare-shell.mode-notion ::ng-deep :is(.ProseMirror, .ate-content-viewer) {
           padding-top: 3rem;
         }
       }
 
-      .compare-shell ::ng-deep .ProseMirror > h1 + p {
+      .compare-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) > h1 + p {
         max-width: 62ch;
         font-size: 1.08rem;
         line-height: 1.65;
@@ -308,20 +316,20 @@ const COMPARE_SSR_HTML = `
         margin-bottom: 1.75rem;
       }
 
-      .compare-shell ::ng-deep .ProseMirror > h2 {
+      .compare-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) > h2 {
         margin: 4.5rem 0 1.25rem;
         padding-top: 3rem;
         border-top: 1px solid var(--doc-border);
       }
 
-      .compare-shell ::ng-deep .ProseMirror > h2:first-of-type {
+      .compare-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) > h2:first-of-type {
         margin-top: 3.5rem;
         padding-top: 0;
         border-top: none;
       }
 
       /* Highlight the /ATE column inside the native ProseMirror Pro Table */
-      .compare-shell ::ng-deep .ProseMirror table {
+      .compare-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) table {
         font-size: 0.875rem;
         table-layout: fixed;
       }
@@ -365,18 +373,20 @@ const COMPARE_SSR_HTML = `
         white-space: nowrap;
       }
 
+      /* Native /ATE multi-column row for recommendation cards */
+      .compare-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) [data-ate-columns] {
+        --ate-columns-gap: 1.25rem;
+        margin: 1rem 0;
+      }
+
+      .compare-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .ate-node-editableCard,
+      .compare-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .editable-card {
+        height: 100%;
+        margin: 0;
+      }
+
       @media (min-width: 960px) {
-        .compare-shell ::ng-deep .ProseMirror > .ate-node-editableCard {
-          display: inline-block;
-          width: calc(33.333% - 0.8rem);
-          vertical-align: top;
-          box-sizing: border-box;
-        }
-        .compare-shell ::ng-deep .ProseMirror > .ate-node-editableCard + .ate-node-editableCard {
-          margin-left: 1.2rem;
-        }
-        .compare-shell ::ng-deep .ProseMirror > .ate-node-editableCard .editable-card {
-          margin: 0.75rem 0;
+        .compare-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .editable-card {
           min-height: 272px;
         }
       }
@@ -444,6 +454,7 @@ export class ComparePageComponent implements OnInit {
         custom: this.customSlash,
       },
       blockControls: isNotion ? "inside" : "none",
+      enableColumns: true,
       enableTableHandles: true,
       enableTableSort: true,
       enableTableFilter: true,

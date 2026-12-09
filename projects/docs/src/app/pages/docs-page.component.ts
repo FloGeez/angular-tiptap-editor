@@ -100,7 +100,7 @@ import {
         }
 
         <article class="docs-article">
-          @defer (on idle) {
+          @defer (on immediate) {
             <div class="docs-seamless-editor" [class.with-gutter]="isEditing()">
               <angular-tiptap-editor
                 #docReader

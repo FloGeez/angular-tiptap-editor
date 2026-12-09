@@ -39,8 +39,14 @@ const HOME_LIVING_HTML = `
 <h2>Angular components inside the document</h2>
 <p>No static mockups below — every widget is a standalone Angular 18+ component persisted in ProseMirror with Signals, DI, and <code>Ctrl+Z</code> history.</p>
 
-<div data-component="homeMetric" data-status="shipped" data-votes="24"><strong>Inline-Editable Angular Node</strong> — cycle the status pill, increment the counter, or edit this text directly (<code>Ctrl+Z</code> undoable).</div>
-<div data-component="homeMetric" data-status="review" data-votes="16"><strong>Custom Slash Commands</strong> — type <code>/card</code>, <code>/status</code>, <code>/callout</code>, <code>/pill</code>, or <code>/paste</code> on any new line.</div>
+<div data-ate-columns>
+  <div data-ate-column>
+    <div data-component="homeMetric" data-status="shipped" data-votes="24"><strong>Inline-Editable Angular Node</strong> — cycle the status pill, increment the counter, or edit this text directly (<code>Ctrl+Z</code> undoable).</div>
+  </div>
+  <div data-ate-column>
+    <div data-component="homeMetric" data-status="review" data-votes="16"><strong>Custom Slash Commands</strong> — type <code>/card</code>, <code>/2col</code>, <code>/callout</code>, <code>/pill</code>, or <code>/paste</code> on any new line.</div>
+  </div>
+</div>
 
 <div data-component="editableCard" data-kicker="contentMode: block" data-tone="dark" data-route="/docs/angular-nodes" data-link-label="Angular Nodes guide">
   <h3>Real Angular components as editable containers</h3>
@@ -161,7 +167,7 @@ const HOME_SSR_HTML = `
         class="living-shell home-shell"
         [class.mode-notion]="editorMode() === 'notion'"
         [class.mode-classic]="editorMode() === 'classic'">
-        @defer (on idle) {
+        @defer (on immediate) {
           <angular-tiptap-editor
             #liveEditor
             id="home-living-doc"
@@ -236,20 +242,20 @@ const HOME_SSR_HTML = `
         --ate-p-margin: 0.7em 0;
       }
 
-      .home-shell ::ng-deep .ProseMirror > h1 + p {
+      .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) > h1 + p {
         max-width: 60ch;
         font-size: 1.125rem;
         line-height: 1.65;
         color: var(--doc-text-secondary);
       }
 
-      .home-shell ::ng-deep .ProseMirror > h2 {
+      .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) > h2 {
         margin: 6.5rem 0 0.75rem 0;
         padding-top: 4rem;
         border-top: 1px solid var(--doc-border);
       }
 
-      .home-shell ::ng-deep .ProseMirror > h2 + p {
+      .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) > h2 + p {
         max-width: 60ch;
         font-size: 1.06rem;
         line-height: 1.65;
@@ -257,36 +263,30 @@ const HOME_SSR_HTML = `
         margin-bottom: 2rem;
       }
 
-      /* Clean 2-column grid for inline-editable Angular Node tiles */
+      /* Native /ATE multi-column row for inline-editable Angular Node tiles */
+      .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) [data-ate-columns] {
+        --ate-columns-gap: 1.25rem;
+        margin: 1.25rem 0;
+      }
+
+      .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .ate-node-homeMetric,
+      .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .metric-node {
+        height: 100%;
+        margin: 0;
+      }
+
       @media (min-width: 768px) {
-        .home-shell ::ng-deep .ProseMirror > .ate-node-homeMetric {
-          display: inline-block;
-          width: calc(50% - 0.6rem);
-          vertical-align: top;
-          box-sizing: border-box;
-        }
-        .home-shell ::ng-deep .ProseMirror > .ate-node-homeMetric + .ate-node-homeMetric {
-          margin-left: 1.2rem;
-        }
-        .home-shell
-          ::ng-deep
-          .ProseMirror
-          > .ate-node-homeMetric
-          + .ate-node-homeMetric
-          + .ate-node-homeMetric {
-          margin-left: 0;
-        }
-        .home-shell ::ng-deep .ProseMirror > .ate-node-homeMetric .metric-node {
+        .home-shell ::ng-deep :is(.ProseMirror, .ate-content-viewer) [data-ate-column] .metric-node {
           min-height: 122px;
         }
       }
 
       /* Balanced breathing room above first H2 on desktop viewports */
       @media (min-width: 1024px) {
-        .home-shell.mode-notion ::ng-deep .ProseMirror {
+        .home-shell.mode-notion ::ng-deep :is(.ProseMirror, .ate-content-viewer) {
           padding-top: 4rem;
         }
-        .home-shell.mode-notion ::ng-deep .ProseMirror > h2:first-of-type {
+        .home-shell.mode-notion ::ng-deep :is(.ProseMirror, .ate-content-viewer) > h2:first-of-type {
           margin-top: 5.5rem;
           padding-top: 3.5rem;
         }
@@ -428,6 +428,7 @@ export class HomePageComponent implements OnInit {
         custom: this.customSlash,
       },
       blockControls: isNotion ? "inside" : "none",
+      enableColumns: true,
       enableTableHandles: true,
       enableTableSort: true,
       enableTableFilter: true,

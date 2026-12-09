@@ -168,6 +168,13 @@ import { PlaygroundStudioState } from "./playground-code-gen";
                 [checked]="state().codeBlock"
                 (change)="toggleBool('codeBlock')" />
             </label>
+            <label class="toggle-row">
+              <span>Multi-column layout (/2col – /4col)</span>
+              <input
+                type="checkbox"
+                [checked]="state().enableColumns"
+                (change)="toggleBool('enableColumns')" />
+            </label>
           </div>
         </section>
 
@@ -518,6 +525,7 @@ export class PlaygroundConfigPanelComponent {
       s.showBubbleMenu,
       s.enableSlashCommands,
       s.fontsAndColors,
+      s.enableColumns,
       s.enableTableHandles,
       s.enableTableSort,
       s.enableTableFilter,

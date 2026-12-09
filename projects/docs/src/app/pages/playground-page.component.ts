@@ -51,7 +51,7 @@ const PLAYGROUND_RICH_SPEC = `
 
 <div data-component="editableCard" data-kicker="Custom Slash Commands" data-tone="surface">
   <h3>Try inserting nodes with <code>/</code></h3>
-  <p>Press Enter below and type <code>/callout</code>, <code>/card</code>, <code>/status</code>, <code>/pill</code>, or <code>/paste</code> — or select any sentence to test <strong>Wrap in Callout</strong> in the Bubble Menu.</p>
+  <p>Press Enter below and type <code>/2col</code>, <code>/3col</code>, <code>/callout</code>, <code>/card</code>, <code>/status</code>, or <code>/pill</code> — or select any sentence to test <strong>Wrap in Callout</strong> in the Bubble Menu.</p>
   <ul data-type="taskList">
     <li data-type="taskItem" data-checked="true"><p>Switch language in the top bar (EN / FR / DE / ES) to translate menus in real time</p></li>
     <li data-type="taskItem" data-checked="false"><p>Inspect live generated code in the <strong>Code &amp; Export</strong> view above</p></li>
@@ -331,7 +331,7 @@ This document was imported via \`setContent(md, { contentType: 'markdown' })\`.
                 </div>
               }
 
-              @defer (on idle) {
+              @defer (on immediate) {
                 <div class="living-shell pg-shell" [class.mode-notion]="state().mode === 'notion'" [class.mode-classic]="state().mode === 'classic'">
                   <angular-tiptap-editor
                     #pgEditor
@@ -773,6 +773,7 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
         custom: this.customSlash,
       },
       blockControls: s.blockControls,
+      enableColumns: s.enableColumns,
       enableTableHandles: s.enableTableHandles,
       enableTableSort: s.enableTableSort,
       enableTableFilter: s.enableTableFilter,

@@ -10,6 +10,12 @@ export class DocsThemeService {
   readonly darkMode = this._darkMode.asReadonly();
 
   constructor() {
+    if (isPlatformBrowser(this.platformId)) {
+      const initialDark = this._darkMode();
+      document.documentElement.classList.toggle("dark", initialDark);
+      document.body.classList.toggle("dark", initialDark);
+    }
+
     effect(() => {
       const dark = this._darkMode();
       if (!isPlatformBrowser(this.platformId)) {
@@ -20,11 +26,8 @@ export class DocsThemeService {
       } catch {
         // Ignore storage restrictions
       }
-      if (dark) {
-        document.body.classList.add("dark");
-      } else {
-        document.body.classList.remove("dark");
-      }
+      document.documentElement.classList.toggle("dark", dark);
+      document.body.classList.toggle("dark", dark);
     });
   }
 

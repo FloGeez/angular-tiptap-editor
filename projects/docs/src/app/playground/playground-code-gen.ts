@@ -29,6 +29,7 @@ export interface PlaygroundStudioState {
   table: boolean;
   image: boolean;
   codeBlock: boolean;
+  enableColumns: boolean;
   enableTableHandles: boolean;
   enableTableSort: boolean;
   enableTableFilter: boolean;
@@ -60,6 +61,7 @@ export const DEFAULT_STUDIO_STATE: PlaygroundStudioState = {
   table: true,
   image: true,
   codeBlock: true,
+  enableColumns: true,
   enableTableHandles: true,
   enableTableSort: true,
   enableTableFilter: true,
@@ -191,6 +193,7 @@ export function generatePlaygroundAngularCode(
     `    showBubbleMenu: ${state.showBubbleMenu},`,
     `    enableSlashCommands: ${state.enableSlashCommands},`,
     `    blockControls: "${state.blockControls}",`,
+    `    enableColumns: ${state.enableColumns},`,
     `    enableTableHandles: ${state.enableTableHandles},`,
     `    enableTableSort: ${state.enableTableSort},`,
     `    enableTableFilter: ${state.enableTableFilter},`,

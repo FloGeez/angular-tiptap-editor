@@ -35,6 +35,7 @@ export function AteNodeViewRenderer<T>(
 }) => NodeView {
   return props => {
     const { node, view: _view, getPos, decorations, editor, extension } = props;
+    let currentNode = node;
     const {
       injector,
       inputs = {},
@@ -83,11 +84,24 @@ export function AteNodeViewRenderer<T>(
         selected: false,
         extension,
         getPos,
-        updateAttributes: attrs => editor.commands.updateAttributes(node.type.name, attrs),
+        updateAttributes: attrs => {
+          const pos = getPos();
+          if (typeof pos === "number") {
+            const liveNode = editor.state.doc.nodeAt(pos) ?? currentNode;
+            const tr = editor.state.tr.setNodeMarkup(pos, undefined, {
+              ...liveNode.attrs,
+              ...attrs,
+            });
+            editor.view.dispatch(tr);
+            return;
+          }
+          editor.commands.updateAttributes(currentNode.type.name, attrs);
+        },
         deleteNode: () => {
           const pos = getPos();
-          if (pos !== undefined) {
-            editor.commands.deleteRange({ from: pos, to: pos + node.nodeSize });
+          if (typeof pos === "number") {
+            const liveNode = editor.state.doc.nodeAt(pos) ?? currentNode;
+            editor.commands.deleteRange({ from: pos, to: pos + liveNode.nodeSize });
           }
         },
       });
@@ -160,6 +174,7 @@ export function AteNodeViewRenderer<T>(
         if (updatedNode.type !== node.type) {
           return false;
         }
+        currentNode = updatedNode;
 
         // Update Aware component signals
         if (instance instanceof AteAngularNodeView) {

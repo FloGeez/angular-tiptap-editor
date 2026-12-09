@@ -33,27 +33,45 @@ import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
         overflow-wrap: break-word;
       }
 
+      :host ::ng-deep .ate-content-viewer {
+        max-width: var(--ate-content-max-width, none);
+        margin-inline: auto;
+      }
+
+      :host ::ng-deep .ate-content-viewer > h1,
+      :host ::ng-deep .ate-content-viewer > h2,
+      :host ::ng-deep .ate-content-viewer > h3,
+      :host ::ng-deep .ate-content-viewer > h4,
+      :host ::ng-deep .ate-content-viewer > h5,
+      :host ::ng-deep .ate-content-viewer > h6,
+      :host ::ng-deep .ate-content-viewer > p,
+      :host ::ng-deep .ate-content-viewer > ul,
+      :host ::ng-deep .ate-content-viewer > ol,
+      :host ::ng-deep .ate-content-viewer > blockquote,
+      :host ::ng-deep .ate-content-viewer > pre {
+        max-width: var(--ate-prose-max-width, none);
+      }
+
       :host ::ng-deep .ate-content-viewer h1 {
-        font-size: 2em;
-        font-weight: 700;
-        margin-top: 0;
-        margin-bottom: 0.5em;
-        line-height: 1.25;
+        font-size: var(--ate-h1-size, 2em);
+        font-weight: var(--ate-h1-weight, 700);
+        margin: var(--ate-h1-margin, 0 0 0.5em 0);
+        line-height: var(--ate-h1-line-height, 1.25);
+        letter-spacing: var(--ate-h1-letter-spacing, normal);
       }
 
       :host ::ng-deep .ate-content-viewer h2 {
-        font-size: 1.5em;
-        font-weight: 700;
-        margin-top: 1.25em;
-        margin-bottom: 0.5em;
-        line-height: 1.3;
+        font-size: var(--ate-h2-size, 1.5em);
+        font-weight: var(--ate-h2-weight, 700);
+        margin: var(--ate-h2-margin, 1.25em 0 0.5em 0);
+        line-height: var(--ate-h2-line-height, 1.3);
+        letter-spacing: var(--ate-h2-letter-spacing, normal);
       }
 
       :host ::ng-deep .ate-content-viewer h3 {
-        font-size: 1.25em;
-        font-weight: 650;
-        margin-top: 1em;
-        margin-bottom: 0.45em;
+        font-size: var(--ate-h3-size, 1.25em);
+        font-weight: var(--ate-h3-weight, 650);
+        margin: var(--ate-h3-margin, 1em 0 0.45em 0);
         line-height: 1.35;
       }
 
@@ -65,7 +83,8 @@ import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
       }
 
       :host ::ng-deep .ate-content-viewer p {
-        margin: 0.55em 0;
+        font-size: var(--ate-p-size, 1em);
+        margin: var(--ate-p-margin, 0.55em 0);
       }
 
       :host ::ng-deep .ate-content-viewer a {

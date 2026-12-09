@@ -15,7 +15,10 @@ import {
   untracked,
   booleanAttribute,
   isDevMode,
+  PLATFORM_ID,
 } from "@angular/core";
+import { isPlatformBrowser } from "@angular/common";
+import { DomSanitizer } from "@angular/platform-browser";
 
 function transformBooleanInput(val: unknown): boolean | undefined {
   if (val === undefined || val === null) {
@@ -40,6 +43,7 @@ import { Node as PMNode } from "@tiptap/pm/model";
 
 import { AteResizableImage } from "../../extensions/ate-resizable-image.extension";
 import { AteHeading, AteParagraph } from "../../extensions/ate-markdown-html.extension";
+import { AteColumns, AteColumn } from "../../extensions/ate-columns.extension";
 import { AteIconRegistry } from "../../services/ate-icon-registry.service";
 import { AteUploadProgress } from "../../extensions/ate-upload-progress.extension";
 import { AtePastedImage } from "../../extensions/ate-pasted-image.extension";
@@ -230,9 +234,15 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
       }
 
       <!-- Editor Content -->
+      @if (!editor() && ssrPreviewHtml()) {
+        <div class="ate-content ate-ssr-preview">
+          <div class="ProseMirror" [innerHTML]="ssrPreviewHtml()"></div>
+        </div>
+      }
       <div
         #editorElement
         class="ate-content"
+        [hidden]="!editor() && !!ssrPreviewHtml()"
         [class.drag-over]="isDragOver()"
         (dragover)="onDragOver($event)"
         (drop)="onDrop($event)"
@@ -1428,6 +1438,9 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   enableTableHandles = input<boolean | undefined, unknown>(undefined, {
     transform: transformBooleanInput,
   });
+  enableColumns = input<boolean | undefined, unknown>(undefined, {
+    transform: transformBooleanInput,
+  });
   slashCommands = input<AteSlashCommandsConfig | undefined>(undefined);
   customSlashCommands = input<AteCustomSlashCommands | undefined>(undefined);
   blockControls = input<AteBlockControlsMode>();
@@ -1770,9 +1783,18 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
         ? fromInputOptions
         : fromConfigOptions;
 
+    const effectiveConfig = this.finalEnableColumns()
+      ? baseConfig || {}
+      : {
+          ...(baseConfig || {}),
+          columns2: false,
+          columns3: false,
+          columns4: false,
+        };
+
     return {
       commands: filterSlashCommands(
-        baseConfig || {},
+        effectiveConfig,
         this.editorI18n,
         this.editorCommandsService,
         this.finalImageUploadConfig()
@@ -1802,6 +1824,9 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   );
   readonly finalEnableImageMultiSelect = computed(
     () => this.enableImageMultiSelect() ?? this.effectiveConfig().enableImageMultiSelect ?? false
+  );
+  readonly finalEnableColumns = computed(
+    () => this.enableColumns() ?? this.effectiveConfig().enableColumns ?? false
   );
   readonly finalBlockControls = computed(
     () => this.blockControls() ?? this.effectiveConfig().blockControls ?? "none"
@@ -1923,7 +1948,14 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   readonly registeredId = this._registeredId.asReadonly();
 
   private injector = inject(Injector);
+  private platformId = inject(PLATFORM_ID);
+  private sanitizer = inject(DomSanitizer);
   private globalConfig = inject(ATE_GLOBAL_CONFIG, { optional: true });
+
+  readonly ssrPreviewHtml = computed(() => {
+    const raw = this.content() || "";
+    return raw ? this.sanitizer.bypassSecurityTrustHtml(raw) : null;
+  });
 
   /**
    * Final merged configuration.
@@ -2090,9 +2122,9 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    // La vue est déjà complètement initialisée dans ngAfterViewInit
-    // Initialiser l'éditeur
-    this.initEditor();
+    if (isPlatformBrowser(this.platformId)) {
+      this.initEditor();
+    }
 
     // S'abonner aux changements du FormControl
     this.setupFormControlSubscription();
@@ -2125,6 +2157,7 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
       this.finalBlockControls(),
       this.finalEnableTextAlign(),
       this.finalKeepsBlockStyles(),
+      this.finalEnableColumns(),
     ];
   }
 
@@ -2263,6 +2296,9 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
       }),
       TaskList,
       TaskItem.configure({ nested: true }),
+      ...(this.finalEnableColumns()
+        ? [AteColumns.configure({ schema }), AteColumn.configure({ schema })]
+        : []),
       AteTableExtension,
       AteSourceStyles.configure({ styleAttribute: this.finalKeepsBlockStyles() }),
       AteTableSort.configure({
@@ -2300,6 +2336,7 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
       extensions.push(
         AteBlockControlsExtension.configure({
           onHover: data => this._hoveredBlock.set(data),
+          enableColumns: () => this.finalEnableColumns(),
         })
       );
     }

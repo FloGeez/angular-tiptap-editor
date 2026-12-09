@@ -36,6 +36,8 @@ import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
       :host ::ng-deep .ate-content-viewer {
         max-width: var(--ate-content-max-width, none);
         margin-inline: auto;
+        padding-inline: calc(var(--ate-content-padding-inline, 0px) + var(--ate-content-gutter, 0px));
+        padding-block: var(--ate-content-padding-block, 0px);
       }
 
       :host ::ng-deep .ate-content-viewer > h1,
@@ -232,6 +234,40 @@ import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
       :host ::ng-deep .ate-content-viewer th {
         background: var(--ate-surface-secondary);
         font-weight: 600;
+      }
+
+      :host ::ng-deep .ate-content-viewer [data-ate-columns] {
+        display: flex;
+        align-items: stretch;
+        gap: var(--ate-columns-gap, 1.5rem);
+        margin: 1.25rem 0;
+        width: 100%;
+      }
+
+      :host ::ng-deep .ate-content-viewer [data-ate-column] {
+        flex: 1 1 0%;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+
+      :host ::ng-deep .ate-content-viewer [data-ate-column] > :first-child {
+        margin-top: 0;
+      }
+
+      :host ::ng-deep .ate-content-viewer [data-ate-column] > :last-child {
+        margin-bottom: 0;
+      }
+
+      @media (max-width: 768px) {
+        :host ::ng-deep .ate-content-viewer [data-ate-columns] {
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        :host ::ng-deep .ate-content-viewer [data-ate-column] {
+          flex: 1 1 auto !important;
+          width: 100% !important;
+        }
       }
     `,
   ],

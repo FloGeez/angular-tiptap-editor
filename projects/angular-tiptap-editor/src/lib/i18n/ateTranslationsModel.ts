@@ -138,6 +138,21 @@ export interface AteTranslations {
       description: string;
       keywords: string[];
     };
+    columns2: {
+      title: string;
+      description: string;
+      keywords: string[];
+    };
+    columns3: {
+      title: string;
+      description: string;
+      keywords: string[];
+    };
+    columns4: {
+      title: string;
+      description: string;
+      keywords: string[];
+    };
     filterPlaceholder?: string;
   };
 

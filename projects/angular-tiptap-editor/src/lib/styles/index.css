@@ -46,10 +46,103 @@
   display: none;
 }
 
-.ProseMirror > .ate-block-drop-before {
-  box-shadow: 0 -2px 0 0 var(--ate-primary, #2563eb);
+.ate-block-dragging .ate-column-resize-handle {
+  display: none !important;
+  pointer-events: none;
 }
 
-.ProseMirror > .ate-block-drop-after {
-  box-shadow: 0 2px 0 0 var(--ate-primary, #2563eb);
+.ProseMirror .ate-block-drop-before {
+  box-shadow: 0 -3px 0 0 var(--ate-primary, #2563eb);
+}
+
+.ProseMirror .ate-block-drop-after {
+  box-shadow: 0 3px 0 0 var(--ate-primary, #2563eb);
+}
+
+.ProseMirror .ate-block-drop-left {
+  box-shadow: -4px 0 0 0 var(--ate-primary, #2563eb);
+  background: color-mix(in srgb, var(--ate-primary, #2563eb) 6%, transparent);
+  border-radius: 6px;
+}
+
+.ProseMirror .ate-block-drop-right {
+  box-shadow: 4px 0 0 0 var(--ate-primary, #2563eb);
+  background: color-mix(in srgb, var(--ate-primary, #2563eb) 6%, transparent);
+  border-radius: 6px;
+}
+
+/* Native Multi-Column Layout */
+.ProseMirror [data-ate-columns],
+.ate-content-viewer [data-ate-columns] {
+  display: flex;
+  align-items: stretch;
+  gap: var(--ate-columns-gap, 1.5rem);
+  margin: 1.25rem 0;
+  width: 100%;
+}
+
+.ProseMirror [data-ate-column],
+.ate-content-viewer [data-ate-column] {
+  flex: 1 1 0%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.ProseMirror [data-ate-column] > :first-child,
+.ate-content-viewer [data-ate-column] > :first-child {
+  margin-top: 0;
+}
+
+.ProseMirror [data-ate-column] > :last-child,
+.ate-content-viewer [data-ate-column] > :last-child {
+  margin-bottom: 0;
+}
+
+.ate-column-resize-handle {
+  position: absolute;
+  width: 12px;
+  z-index: 25;
+  cursor: col-resize;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  touch-action: none;
+}
+
+.ate-column-resize-handle::before {
+  content: "";
+  width: 3px;
+  border-radius: 999px;
+  margin-block: 4px;
+  background: color-mix(in srgb, var(--ate-border, #e2e8f0) 85%, transparent);
+  transition:
+    background-color 140ms ease,
+    width 140ms ease,
+    opacity 140ms ease;
+  opacity: 0.7;
+}
+
+.ate-column-resize-handle:hover::before,
+.ate-column-resize-handle.is-dragging::before {
+  width: 4px;
+  background: var(--ate-primary, #2563eb);
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .ProseMirror [data-ate-columns],
+  .ate-content-viewer [data-ate-columns] {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .ProseMirror [data-ate-column],
+  .ate-content-viewer [data-ate-column] {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+  }
+
+  .ate-column-resize-handle {
+    display: none !important;
+  }
 }

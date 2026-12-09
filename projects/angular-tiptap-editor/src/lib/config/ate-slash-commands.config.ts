@@ -2,6 +2,7 @@ import { Editor } from "@tiptap/core";
 import { AteSlashCommandItem } from "../models/ate-slash-command.model";
 import { AteI18nService } from "../services/ate-i18n.service";
 import { AteEditorCommandsService } from "../services/ate-editor-commands.service";
+import { isInsideAteColumn } from "../extensions/ate-columns.extension";
 
 /**
  * Clés des commandes natives dans l'ordre d'affichage
@@ -18,6 +19,9 @@ export const ATE_SLASH_COMMAND_KEYS = [
   "image",
   "horizontalRule",
   "table",
+  "columns2",
+  "columns3",
+  "columns4",
   "tableOfContents",
 ] as const;
 
@@ -49,6 +53,9 @@ export const ATE_DEFAULT_SLASH_COMMANDS_CONFIG: AteSlashCommandsConfig = {
   image: true,
   horizontalRule: true,
   table: true,
+  columns2: true,
+  columns3: true,
+  columns4: true,
   tableOfContents: false,
 };
 
@@ -153,6 +160,36 @@ export function createDefaultSlashCommands(
       icon: "table",
       keywords: t.table.keywords,
       command: (editor: Editor) => commands.insertTable(editor),
+    },
+    {
+      title: t.columns2.title,
+      description: t.columns2.description,
+      icon: "columns",
+      keywords: t.columns2.keywords,
+      isAvailable: (editor: Editor) =>
+        !!editor.schema.nodes["ateColumns"] &&
+        !isInsideAteColumn(editor.state.doc, editor.state.selection.from),
+      command: (editor: Editor) => editor.chain().focus().insertColumns(2).run(),
+    },
+    {
+      title: t.columns3.title,
+      description: t.columns3.description,
+      icon: "columns",
+      keywords: t.columns3.keywords,
+      isAvailable: (editor: Editor) =>
+        !!editor.schema.nodes["ateColumns"] &&
+        !isInsideAteColumn(editor.state.doc, editor.state.selection.from),
+      command: (editor: Editor) => editor.chain().focus().insertColumns(3).run(),
+    },
+    {
+      title: t.columns4.title,
+      description: t.columns4.description,
+      icon: "columns",
+      keywords: t.columns4.keywords,
+      isAvailable: (editor: Editor) =>
+        !!editor.schema.nodes["ateColumns"] &&
+        !isInsideAteColumn(editor.state.doc, editor.state.selection.from),
+      command: (editor: Editor) => editor.chain().focus().insertColumns(4).run(),
     },
     {
       title: t.tableOfContents.title,

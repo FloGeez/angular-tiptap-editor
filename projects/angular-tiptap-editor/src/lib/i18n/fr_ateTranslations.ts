@@ -124,6 +124,21 @@ export const FRENCH_TRANSLATIONS: AteTranslations = {
       description: "Insérer une table des matières",
       keywords: ["toc", "table", "matières", "sommaire", "index", "headings", "titres"],
     },
+    columns2: {
+      title: "2 Colonnes",
+      description: "Diviser la mise en page en 2 colonnes côte à côte",
+      keywords: ["2col", "columns", "col", "two", "layout", "grid", "colonnes", "deux", "grille"],
+    },
+    columns3: {
+      title: "3 Colonnes",
+      description: "Diviser la mise en page en 3 colonnes côte à côte",
+      keywords: ["3col", "columns", "col", "three", "layout", "grid", "colonnes", "trois", "grille"],
+    },
+    columns4: {
+      title: "4 Colonnes",
+      description: "Diviser la mise en page en 4 colonnes côte à côte",
+      keywords: ["4col", "columns", "col", "four", "layout", "grid", "colonnes", "quatre", "grille"],
+    },
     filterPlaceholder: "Filtrer...",
   },
   table: {

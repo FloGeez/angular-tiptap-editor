@@ -168,6 +168,21 @@ export const SPANISH_TRANSLATIONS: AteTranslations = {
         "títulos",
       ],
     },
+    columns2: {
+      title: "2 Columnas",
+      description: "Dividir el diseño en 2 columnas paralelas",
+      keywords: ["2col", "columns", "col", "two", "layout", "grid", "columnas", "dos", "diseño"],
+    },
+    columns3: {
+      title: "3 Columnas",
+      description: "Dividir el diseño en 3 columnas paralelas",
+      keywords: ["3col", "columns", "col", "three", "layout", "grid", "columnas", "tres", "diseño"],
+    },
+    columns4: {
+      title: "4 Columnas",
+      description: "Dividir el diseño en 4 columnas paralelas",
+      keywords: ["4col", "columns", "col", "four", "layout", "grid", "columnas", "cuatro", "diseño"],
+    },
     filterPlaceholder: "Filtrar...",
   },
   table: {

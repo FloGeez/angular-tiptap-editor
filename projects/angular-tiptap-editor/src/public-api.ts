@@ -75,6 +75,12 @@ export {
   type AteMarkdownHtmlOptions,
 } from "./lib/extensions/ate-markdown-html.extension";
 export {
+  AteColumns,
+  AteColumn,
+  isInsideAteColumn,
+  type AteColumnsOptions,
+} from "./lib/extensions/ate-columns.extension";
+export {
   AteLinkShortcut,
   isLinkShortcut,
   type AteLinkShortcutOptions,

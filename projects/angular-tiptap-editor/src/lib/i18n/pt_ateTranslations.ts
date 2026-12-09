@@ -148,6 +148,21 @@ export const PORTUGUESE_TRANSLATIONS: AteTranslations = {
         "títulos",
       ],
     },
+    columns2: {
+      title: "2 Colunas",
+      description: "Dividir o layout em 2 colunas lado a lado",
+      keywords: ["2col", "columns", "col", "two", "layout", "grid", "colunas", "duas"],
+    },
+    columns3: {
+      title: "3 Colunas",
+      description: "Dividir o layout em 3 colunas lado a lado",
+      keywords: ["3col", "columns", "col", "three", "layout", "grid", "colunas", "três"],
+    },
+    columns4: {
+      title: "4 Colunas",
+      description: "Dividir o layout em 4 colunas lado a lado",
+      keywords: ["4col", "columns", "col", "four", "layout", "grid", "colunas", "quatro"],
+    },
     filterPlaceholder: "Filtrar...",
   },
   table: {

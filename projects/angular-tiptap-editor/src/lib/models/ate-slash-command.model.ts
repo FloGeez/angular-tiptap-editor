@@ -10,6 +10,8 @@ export interface AteSlashCommandItem {
   icon: AteIconKey;
   keywords: string[];
   command: (editor: Editor) => void;
+  /** Optional predicate checked when opening the slash menu */
+  isAvailable?: (editor: Editor) => boolean;
 }
 
 /**

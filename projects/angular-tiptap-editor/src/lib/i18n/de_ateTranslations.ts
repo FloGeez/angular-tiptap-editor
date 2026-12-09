@@ -135,6 +135,21 @@ export const GERMAN_TRANSLATIONS: AteTranslations = {
       description: "Ein Inhaltsverzeichnis einfügen",
       keywords: ["toc", "inhaltsverzeichnis", "tabelle", "inhalte", "index", "überschriften"],
     },
+    columns2: {
+      title: "2 Spalten",
+      description: "Layout in 2 nebeneinanderliegende Spalten aufteilen",
+      keywords: ["2col", "columns", "col", "two", "layout", "grid", "spalten", "zwei"],
+    },
+    columns3: {
+      title: "3 Spalten",
+      description: "Layout in 3 nebeneinanderliegende Spalten aufteilen",
+      keywords: ["3col", "columns", "col", "three", "layout", "grid", "spalten", "drei"],
+    },
+    columns4: {
+      title: "4 Spalten",
+      description: "Layout in 4 nebeneinanderliegende Spalten aufteilen",
+      keywords: ["4col", "columns", "col", "four", "layout", "grid", "spalten", "vier"],
+    },
     filterPlaceholder: "Filtern...",
   },
 

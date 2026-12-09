@@ -124,6 +124,21 @@ export const ENGLISH_TRANSLATIONS: AteTranslations = {
       description: "Insert a table of contents",
       keywords: ["toc", "table", "contents", "summary", "index", "headings", "outline"],
     },
+    columns2: {
+      title: "2 Columns",
+      description: "Split layout into 2 side-by-side columns",
+      keywords: ["2col", "columns", "col", "two", "layout", "grid"],
+    },
+    columns3: {
+      title: "3 Columns",
+      description: "Split layout into 3 side-by-side columns",
+      keywords: ["3col", "columns", "col", "three", "layout", "grid"],
+    },
+    columns4: {
+      title: "4 Columns",
+      description: "Split layout into 4 side-by-side columns",
+      keywords: ["4col", "columns", "col", "four", "layout", "grid"],
+    },
     filterPlaceholder: "Filter...",
   },
   table: {

@@ -169,6 +169,21 @@ export const ITALIAN_TRANSLATIONS: AteTranslations = {
         "titoli",
       ],
     },
+    columns2: {
+      title: "2 Colonne",
+      description: "Dividi il layout in 2 colonne affiancate",
+      keywords: ["2col", "columns", "col", "two", "layout", "grid", "colonne", "due"],
+    },
+    columns3: {
+      title: "3 Colonne",
+      description: "Dividi il layout in 3 colonne affiancate",
+      keywords: ["3col", "columns", "col", "three", "layout", "grid", "colonne", "tre"],
+    },
+    columns4: {
+      title: "4 Colonne",
+      description: "Dividi il layout in 4 colonne affiancate",
+      keywords: ["4col", "columns", "col", "four", "layout", "grid", "colonne", "quattro"],
+    },
     filterPlaceholder: "Filtra...",
   },
   table: {

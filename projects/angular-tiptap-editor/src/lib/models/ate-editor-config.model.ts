@@ -109,6 +109,11 @@ export interface AteEditorConfig {
    * and the image bubble menu size, alignment and delete buttons then apply to every selected image.
    */
   enableImageMultiSelect?: boolean;
+  /**
+   * Enable multi-column layout (`2` to `4` responsive columns via `/2col`, `/3col`, `/4col`
+   * or dragging blocks laterally) (opt-in, `false` by default).
+   */
+  enableColumns?: boolean;
   /** Maximum number of characters allowed */
   maxCharacters?: number;
   /**

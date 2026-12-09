@@ -182,6 +182,7 @@ export class AteSlashCommandsComponent implements AfterViewInit, OnDestroy {
   // Local state
   private isActive = false;
   private currentQuery = signal("");
+  private menuVersion = signal(0);
   private slashRange: { from: number; to: number } | null = null;
 
   // Signal for selected index
@@ -205,8 +206,12 @@ export class AteSlashCommandsComponent implements AfterViewInit, OnDestroy {
   });
 
   filteredCommands = computed(() => {
+    this.menuVersion();
+    const editor = this.editor();
     const query = this.currentQuery().toLowerCase();
-    const commands = this.commands();
+    const commands = this.commands().filter(
+      command => !command.isAvailable || command.isAvailable(editor)
+    );
 
     if (!query) {
       return commands;
@@ -360,6 +365,7 @@ export class AteSlashCommandsComponent implements AfterViewInit, OnDestroy {
       const wasActive = this.isActive;
 
       this.currentQuery.set(query);
+      this.menuVersion.update(v => v + 1);
       this.slashRange = {
         from: from - slashMatch[0].length + slashMatch[0].indexOf("/"),
         to: from,

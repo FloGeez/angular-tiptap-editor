@@ -41,6 +41,7 @@ const ICONS = {
   horizontalRule: "horizontal_rule",
   image: "image",
   table: "table_view",
+  columns: "view_column",
   tableOfContents: "format_list_bulleted",
 
   // Text alignment

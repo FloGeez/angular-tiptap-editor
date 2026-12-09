@@ -521,4 +521,64 @@ test.describe("Block drag handle", () => {
       })
       .toBe(true);
   });
+
+  test("never flips block controls to the right of narrow blocks or columns", async ({ page }) => {
+    // Enable columns too and insert narrow blocks inside 2 columns
+    await page.evaluate(() => {
+      const win = window as DebugWindow;
+      const host = document.querySelector("angular-tiptap-editor");
+      const app = win.ng!.getOwningComponent(host!);
+      const next = { ...app.editorConfig(), enableColumns: true, blockControls: "inside" };
+      app.editorConfig = () => next;
+      win.ng!.applyChanges(app);
+    });
+
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const win = window as DebugWindow;
+          const host = document.querySelector("angular-tiptap-editor");
+          const ed = win.ng?.getComponent(host!)?.getEditor() as
+            | { schema: { nodes: Record<string, unknown> } }
+            | null;
+          return !!ed?.schema?.nodes["ateColumns"];
+        })
+      )
+      .toBe(true);
+
+    await page.evaluate(() => {
+      const win = window as DebugWindow;
+      const host = document.querySelector("angular-tiptap-editor");
+      win.ng!
+        .getComponent(host!)
+        .getEditor()!
+        .commands.setContent(
+          '<div data-ate-columns><div data-ate-column><p style="max-width: 120px">Narrow left</p></div><div data-ate-column><p>Right col</p></div></div>'
+        );
+    });
+
+    const leftColP = page.locator(".ProseMirror [data-ate-column]").nth(0).locator("p");
+    const rightColP = page.locator(".ProseMirror [data-ate-column]").nth(1).locator("p");
+
+    await leftColP.hover();
+    const handle = page.locator(".ate-block-drag");
+    await expect(handle).toBeVisible();
+    const leftPBox = (await leftColP.boundingBox())!;
+    const leftHandleBox = (await handle.boundingBox())!;
+    // Must stay to the left of the hovered block, never flipped to the right edge
+    expect(leftHandleBox.x).toBeLessThan(leftPBox.x + 20);
+
+    // Moving horizontally to column 2 must switch block controls to column 2 without staying stuck
+    await rightColP.hover();
+    const rightPBox = (await rightColP.boundingBox())!;
+    await expect
+      .poll(async () => {
+        const box = await handle.boundingBox();
+        return box ? box.x + box.width : 0;
+      })
+      .toBeGreaterThan(leftPBox.x + leftPBox.width);
+
+    const rightHandleBox = (await handle.boundingBox())!;
+    expect(rightHandleBox.x).toBeLessThan(rightPBox.x + 20);
+  });
 });

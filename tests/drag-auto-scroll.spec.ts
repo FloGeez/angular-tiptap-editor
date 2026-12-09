@@ -86,6 +86,11 @@ async function grabHandleBesideImage(page: Page) {
     await page.locator(".ProseMirror p").first().hover();
     await image.hover();
     await expect(handle).toBeVisible({ timeout: 1500 });
+    const imgBox = await image.boundingBox();
+    const hBox = await handle.boundingBox();
+    expect(imgBox).not.toBeNull();
+    expect(hBox).not.toBeNull();
+    expect(Math.abs(hBox!.y + hBox!.height / 2 - (imgBox!.y + imgBox!.height / 2))).toBeLessThan(20);
   }).toPass();
   return center(handle);
 }

@@ -217,15 +217,28 @@ export function AteNodeViewRenderer<T>(
       },
 
       stopEvent: event => {
-        const target = event.target as HTMLElement;
-        const isEditable =
-          target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable;
-        return isEditable;
+        const target = event.target as Node | null;
+        if (!target) {
+          return false;
+        }
+        // Let ProseMirror handle paste, keydown, drop and selection events inside its own contentDOM
+        if (contentDOM && contentDOM.contains(target)) {
+          return false;
+        }
+        if (target instanceof HTMLElement) {
+          return (
+            target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable
+          );
+        }
+        return false;
       },
 
       ignoreMutation: mutation => {
         if (typeof ignoreMutation === "function") {
           return ignoreMutation(mutation);
+        }
+        if (contentDOM && (mutation.target === contentDOM || contentDOM.contains(mutation.target))) {
+          return mutation.type === "attributes" && mutation.target === contentDOM;
         }
         return ignoreMutation;
       },

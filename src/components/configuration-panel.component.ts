@@ -16,6 +16,7 @@ import { BlockControlsConfigComponent } from "./block-controls-config.component"
 import { PasteConfigComponent } from "./paste-config.component";
 import { BlockShortcutsConfigComponent } from "./block-shortcuts-config.component";
 import { TableColumnConfigComponent } from "./table-column-config.component";
+import { ColumnsConfigComponent } from "./columns-config.component";
 import { TocConfigComponent } from "./toc-config.component";
 import {
   createBubbleMenuItems,
@@ -43,6 +44,7 @@ import {
     PasteConfigComponent,
     BlockShortcutsConfigComponent,
     TableColumnConfigComponent,
+    ColumnsConfigComponent,
     TocConfigComponent,
   ],
   template: `
@@ -172,6 +174,9 @@ import {
 
           <!-- Table Configuration -->
           <app-table-column-config [disabled]="!editorState().editable || editorState().disabled" />
+
+          <!-- Multi-Column Layout Configuration -->
+          <app-columns-config [disabled]="!editorState().editable || editorState().disabled" />
 
           <!-- Table of Contents (TOC) Configuration -->
           <app-toc-config />

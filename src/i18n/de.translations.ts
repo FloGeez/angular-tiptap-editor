@@ -66,6 +66,7 @@ export const GERMAN_APP_TRANSLATIONS: AppTranslations = {
     enableTableSort: "Nach Spalte sortieren",
     enableTableFilter: "Nach Spalte filtern",
     enableTableHandles: "Zeilen- und Spaltengriffe",
+    enableColumns: "Mehrspaltiges Layout",
     tableOfContents: "Inhaltsverzeichnis (TOC)",
     tocFloating: "Schwebender Modus (Fixiert)",
     tocHoverExpand: "Aufklappen bei Hover (Notion-Stil)",

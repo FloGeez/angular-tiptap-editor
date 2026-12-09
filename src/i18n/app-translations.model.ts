@@ -86,6 +86,7 @@ export interface AppTranslations {
     enableTableSort: string;
     enableTableFilter: string;
     enableTableHandles: string;
+    enableColumns: string;
     tableOfContents: string;
     tocFloating: string;
     tocHoverExpand: string;

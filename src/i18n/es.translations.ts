@@ -66,6 +66,7 @@ export const SPANISH_APP_TRANSLATIONS: AppTranslations = {
     enableTableSort: "Ordenar por columna",
     enableTableFilter: "Filtrar por columna",
     enableTableHandles: "Asas de fila y columna",
+    enableColumns: "Diseño en columnas",
     tableOfContents: "Tabla de contenidos (TOC)",
     tocFloating: "Modo flotante (Fijo)",
     tocHoverExpand: "Desplegar al pasar el cursor (estilo Notion)",

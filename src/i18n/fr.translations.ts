@@ -66,6 +66,7 @@ export const FRENCH_APP_TRANSLATIONS: AppTranslations = {
     enableTableSort: "Tri par colonne",
     enableTableFilter: "Filtre par colonne",
     enableTableHandles: "Poignées de ligne et de colonne",
+    enableColumns: "Mise en page multi-colonnes",
     tableOfContents: "Table des Matières (TOC)",
     tocFloating: "Mode Flottant (Fixé)",
     tocHoverExpand: "Déplier au survol (Style Notion)",

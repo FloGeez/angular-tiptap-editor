@@ -66,6 +66,7 @@ export const ITALIAN_APP_TRANSLATIONS: AppTranslations = {
     enableTableSort: "Ordina per colonna",
     enableTableFilter: "Filtra per colonna",
     enableTableHandles: "Maniglie di riga e colonna",
+    enableColumns: "Layout a più colonne",
     tableOfContents: "Indice dei contenuti (TOC)",
     tocFloating: "Modalità fluttuante (Fissa)",
     tocHoverExpand: "Espandi al passaggio del mouse (stile Notion)",

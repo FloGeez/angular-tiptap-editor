@@ -26,6 +26,7 @@ export interface EditorState {
   enableTableSort: boolean;
   enableTableFilter: boolean;
   enableTableHandles: boolean;
+  enableColumns: boolean;
   placeholder: string;
   locale?: string;
   // Height configuration

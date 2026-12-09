@@ -48,6 +48,7 @@ export const DEFAULT_EDITOR_STATE: EditorState = {
   enableTableSort: false,
   enableTableFilter: false,
   enableTableHandles: false,
+  enableColumns: false,
   placeholder: "Start typing...",
   locale: undefined,
   minHeight: undefined,

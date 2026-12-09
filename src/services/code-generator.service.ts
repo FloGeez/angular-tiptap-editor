@@ -547,6 +547,9 @@ ${importsLines.join("\n")}`;
     if (editorState.enableTableHandles) {
       configItems.push(`    enableTableHandles: true,`);
     }
+    if (editorState.enableColumns) {
+      configItems.push(`    enableColumns: true,`);
+    }
     if (editorState.blockControls && editorState.blockControls !== "none") {
       configItems.push(`    blockControls: '${editorState.blockControls}',`);
     }

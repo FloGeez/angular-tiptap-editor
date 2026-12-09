@@ -474,6 +474,7 @@ export class App {
       enableTableSort: state.enableTableSort,
       enableTableFilter: state.enableTableFilter,
       enableTableHandles: state.enableTableHandles,
+      enableColumns: state.enableColumns,
       angularNodes: this.finalAngularNodes(),
       blockControls: state.blockControls,
       paste:

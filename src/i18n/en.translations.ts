@@ -66,6 +66,7 @@ export const ENGLISH_APP_TRANSLATIONS: AppTranslations = {
     enableTableSort: "Sort by column",
     enableTableFilter: "Filter by column",
     enableTableHandles: "Row and column handles",
+    enableColumns: "Multi-column layout",
     tableOfContents: "Table of Contents (TOC)",
     tocFloating: "Floating Mode (Fixed)",
     tocHoverExpand: "Hover Expand (Notion style)",

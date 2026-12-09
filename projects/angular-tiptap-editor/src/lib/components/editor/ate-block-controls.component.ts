@@ -312,7 +312,19 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
     const data = this.hoveredData();
     // A block removed by an edit is detached: its rect is (0, 0), which would send the controls to the editor's corner
     if (data?.element?.isConnected) {
-      this.lastValidRect = data.element.getBoundingClientRect();
+      const rect = data.element.getBoundingClientRect();
+      if (/^H[1-6]$|^P$/.test(data.element.tagName)) {
+        const cs = getComputedStyle(data.element);
+        const padTop = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.borderTopWidth) || 0);
+        const padBottom =
+          (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+        const innerHeight = rect.height - padTop - padBottom;
+        if ((padTop > 0 || padBottom > 0) && innerHeight >= 16) {
+          this.lastValidRect = new DOMRect(rect.left, rect.top + padTop, rect.width, innerHeight);
+          return this.lastValidRect;
+        }
+      }
+      this.lastValidRect = rect;
       return this.lastValidRect;
     }
     return this.lastValidRect || new DOMRect(-9999, -9999, 0, 0);

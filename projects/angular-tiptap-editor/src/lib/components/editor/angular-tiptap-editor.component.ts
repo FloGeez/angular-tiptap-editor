@@ -458,27 +458,6 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
         --ate-task-checked-text-color: var(--ate-text-muted, #a0aec0);
         --ate-link-color: var(--ate-primary);
         --ate-link-hover-color: var(--ate-primary-hover);
-        --ate-line-height: 1.6;
-        --ate-content-padding-block: 16px;
-        --ate-content-padding-inline: 16px;
-        --ate-content-gutter: 0px;
-        --ate-content-max-width: none;
-        --ate-prose-max-width: none;
-        --ate-h1-size: 2em;
-        --ate-h1-weight: bold;
-        --ate-h1-line-height: 1.2;
-        --ate-h1-letter-spacing: normal;
-        --ate-h1-margin: 0 0 0.5em 0;
-        --ate-h2-size: 1.5em;
-        --ate-h2-weight: bold;
-        --ate-h2-line-height: 1.3;
-        --ate-h2-letter-spacing: normal;
-        --ate-h2-margin: 1em 0 0.5em 0;
-        --ate-h3-size: 1.25em;
-        --ate-h3-weight: bold;
-        --ate-h3-margin: 1em 0 0.5em 0;
-        --ate-p-size: 1em;
-        --ate-p-margin: 0.5em 0;
 
         /* ===== MENUS (Slash/Bubble) ===== */
         --ate-menu-bg: var(--ate-surface, #ffffff);
@@ -757,12 +736,12 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
 
       /* Styles ProseMirror avec :host ::ng-deep */
       :host ::ng-deep .ProseMirror {
-        max-width: var(--ate-content-max-width);
+        max-width: var(--ate-content-max-width, none);
         margin-inline: auto;
-        padding-inline: calc(var(--ate-content-padding-inline) + var(--ate-content-gutter));
-        padding-block: var(--ate-content-padding-block);
+        padding-inline: calc(var(--ate-content-padding-inline, 16px) + var(--ate-content-gutter, 0px));
+        padding-block: var(--ate-content-padding-block, 16px);
         outline: none;
-        line-height: var(--ate-line-height);
+        line-height: var(--ate-line-height, 1.6);
         color: var(--ate-text-color);
         min-height: 100%;
         /* S'assurer que le contenu s'étend correctement dans un conteneur scrollable */
@@ -781,7 +760,7 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
       :host ::ng-deep .ProseMirror > ol,
       :host ::ng-deep .ProseMirror > blockquote,
       :host ::ng-deep .ProseMirror > pre {
-        max-width: var(--ate-prose-max-width);
+        max-width: var(--ate-prose-max-width, none);
       }
 
       :host ::ng-deep .ProseMirror ::selection {
@@ -796,25 +775,25 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
 
       /* Titres */
       :host ::ng-deep .ProseMirror h1 {
-        font-size: var(--ate-h1-size);
-        font-weight: var(--ate-h1-weight);
-        line-height: var(--ate-h1-line-height);
-        letter-spacing: var(--ate-h1-letter-spacing);
-        margin: var(--ate-h1-margin);
+        font-size: var(--ate-h1-size, 2em);
+        font-weight: var(--ate-h1-weight, bold);
+        line-height: var(--ate-h1-line-height, 1.2);
+        letter-spacing: var(--ate-h1-letter-spacing, normal);
+        margin: var(--ate-h1-margin, 0 0 0.5em 0);
       }
 
       :host ::ng-deep .ProseMirror h2 {
-        font-size: var(--ate-h2-size);
-        font-weight: var(--ate-h2-weight);
-        line-height: var(--ate-h2-line-height);
-        letter-spacing: var(--ate-h2-letter-spacing);
-        margin: var(--ate-h2-margin);
+        font-size: var(--ate-h2-size, 1.5em);
+        font-weight: var(--ate-h2-weight, bold);
+        line-height: var(--ate-h2-line-height, 1.3);
+        letter-spacing: var(--ate-h2-letter-spacing, normal);
+        margin: var(--ate-h2-margin, 1em 0 0.5em 0);
       }
 
       :host ::ng-deep .ProseMirror h3 {
-        font-size: var(--ate-h3-size);
-        font-weight: var(--ate-h3-weight);
-        margin: var(--ate-h3-margin);
+        font-size: var(--ate-h3-size, 1.25em);
+        font-weight: var(--ate-h3-weight, bold);
+        margin: var(--ate-h3-margin, 1em 0 0.5em 0);
       }
 
       :host ::ng-deep .ProseMirror h4 {
@@ -834,8 +813,8 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
 
       /* Paragraphes et listes (Normalisation contre les CSS Resets globaux type Tailwind) */
       :host ::ng-deep .ProseMirror p {
-        font-size: var(--ate-p-size);
-        margin: var(--ate-p-margin);
+        font-size: var(--ate-p-size, 1em);
+        margin: var(--ate-p-margin, 0.5em 0);
       }
 
       :host ::ng-deep .ProseMirror ul {
@@ -892,7 +871,7 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
       :host ::ng-deep .ProseMirror ul[data-type="taskList"] > li > label {
         display: flex;
         align-items: center;
-        height: calc(var(--ate-line-height) * 1em);
+        height: calc(var(--ate-line-height, 1.6) * 1em);
         flex-shrink: 0;
         user-select: none;
       }

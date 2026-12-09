@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" width="800" height="460" fill="none">
+  <rect width="800" height="460" rx="16" fill="#060A13"/>
+  <rect x="28" y="26" width="744" height="408" rx="14" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Left Block Controls (+ ⋮⋮) -->
+  <rect x="56" y="76" width="52" height="28" rx="7" fill="#0F172A" stroke="#334155"/>
+  <path d="M68 90H78M73 85V95" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round"/>
+  <circle cx="91" cy="86" r="1.4" fill="#94A3B8"/>
+  <circle cx="97" cy="86" r="1.4" fill="#94A3B8"/>
+  <circle cx="91" cy="90" r="1.4" fill="#94A3B8"/>
+  <circle cx="97" cy="90" r="1.4" fill="#94A3B8"/>
+  <circle cx="91" cy="94" r="1.4" fill="#94A3B8"/>
+  <circle cx="97" cy="94" r="1.4" fill="#94A3B8"/>
+
+  <!-- Seamless Document Heading & Callout -->
+  <text x="128" y="99" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.6" fill="#F8FAFC">Angular Nodes inside the AST</text>
+  <rect x="128" y="118" width="440" height="10" rx="5" fill="#475569"/>
+
+  <rect x="128" y="146" width="584" height="58" rx="10" fill="#062217" stroke="#166534" stroke-width="1.2"/>
+  <circle cx="154" cy="175" r="8" stroke="#4ADE80" stroke-width="1.6"/>
+  <rect x="174" y="165" width="380" height="8" rx="4" fill="#BBF7D0"/>
+  <rect x="174" y="181" width="260" height="7" rx="3.5" fill="#4ADE80" opacity="0.65"/>
+
+  <!-- Typed Slash Trigger Line -->
+  <text x="128" y="236" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#60A5FA">/card</text>
+  <rect x="174" y="220" width="2" height="19" rx="1" fill="#3B82F6"/>
+
+  <!-- Slash Commands Menu -->
+  <g filter="drop-shadow(0 16px 32px rgba(0,0,0,0.45))">
+    <rect x="128" y="250" width="290" height="156" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.2"/>
+
+    <rect x="136" y="258" width="274" height="44" rx="8" fill="#1E293B"/>
+    <rect x="148" y="268" width="24" height="24" rx="6" fill="#1D4ED8"/>
+    <rect x="155" y="276" width="10" height="8" rx="1.5" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="184" y="278" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="#F8FAFC">Editable Card</text>
+    <text x="184" y="294" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#94A3B8">Full Angular container (contentMode: block)</text>
+
+    <rect x="148" y="316" width="24" height="24" rx="6" fill="#064E3B"/>
+    <circle cx="160" cy="328" r="5" stroke="#4ADE80" stroke-width="1.5"/>
+    <text x="184" y="326" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="#E2E8F0">Callout</text>
+    <text x="184" y="341" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#64748B">Tip, info, or warning Angular Node</text>
+
+    <rect x="148" y="362" width="24" height="24" rx="6" fill="#1E293B"/>
+    <rect x="154" y="368" width="12" height="12" rx="2" stroke="#94A3B8" stroke-width="1.4"/>
+    <text x="184" y="372" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="#E2E8F0">Office Paste Lab</text>
+    <text x="184" y="387" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#64748B">Keep | Merge | Clean up test zone</text>
+  </g>
+
+  <!-- Right Floating Outline Preview -->
+  <rect x="466" y="254" width="246" height="126" rx="10" fill="#0F172A" stroke="#1E293B"/>
+  <rect x="484" y="272" width="76" height="7" rx="3.5" fill="#64748B"/>
+  <rect x="484" y="294" width="18" height="3" rx="1.5" fill="#3B82F6"/>
+  <rect x="510" y="291" width="142" height="8" rx="4" fill="#F8FAFC"/>
+  <rect x="484" y="318" width="14" height="3" rx="1.5" fill="#475569"/>
+  <rect x="510" y="315" width="118" height="7" rx="3.5" fill="#94A3B8"/>
+  <rect x="484" y="340" width="14" height="3" rx="1.5" fill="#475569"/>
+  <rect x="510" y="337" width="156" height="7" rx="3.5" fill="#94A3B8"/>
+  <rect x="484" y="362" width="14" height="3" rx="1.5" fill="#475569"/>
+  <rect x="510" y="359" width="102" height="7" rx="3.5" fill="#94A3B8"/>
+</svg>

@@ -36,8 +36,8 @@ const TONE_CYCLE: PillTone[] = ["blue", "green", "slate", "amber"];
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        height: 24px;
-        padding: 0 10px;
+        height: 26px;
+        padding: 0 11px;
         border-radius: 999px;
         border: none;
         background: color-mix(in srgb, var(--doc-primary) 10%, var(--doc-surface));
@@ -59,8 +59,10 @@ const TONE_CYCLE: PillTone[] = ["blue", "green", "slate", "amber"];
         cursor: pointer;
       }
 
-      .inline-pill.is-editable:hover {
-        transform: translateY(-1px);
+      @media (hover: hover) and (pointer: fine) {
+        .inline-pill.is-editable:hover {
+          transform: translateY(-1px);
+        }
       }
 
       .inline-pill.is-editable:active {

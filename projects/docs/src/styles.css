@@ -39,7 +39,7 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  --doc-header-height: 56px;
+  --doc-header-height: 64px;
   --doc-max-width: 1080px;
 
   --ate-primary: #2563eb;
@@ -113,6 +113,33 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+/* Syntax highlighting tokens on dark code surfaces */
+.tok-cm {
+  color: #64748b;
+  font-style: italic;
+}
+.tok-kw {
+  color: #7dd3fc;
+}
+.tok-str {
+  color: #86efac;
+}
+.tok-type {
+  color: #fde68a;
+}
+.tok-fn {
+  color: #93c5fd;
+}
+.tok-num {
+  color: #fcd34d;
+}
+.tok-attr {
+  color: #bae6fd;
+}
+.tok-tag {
+  color: #7dd3fc;
+}
+
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -128,7 +155,7 @@ a:focus-visible {
 @keyframes heroEnter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -136,13 +163,22 @@ a:focus-visible {
   }
 }
 
+@keyframes docFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .doc-enter {
-  animation: heroEnter 320ms var(--ease-out) both;
+  animation: heroEnter 240ms var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .doc-enter {
-    animation: none;
+    animation: docFade 180ms ease both;
   }
 }
 
@@ -183,7 +219,8 @@ a:focus-visible {
   --ate-border-width: 0px;
   --ate-background: transparent;
   --ate-content-padding-inline: 0px;
-  --ate-content-padding-block: 2rem;
+  --ate-content-padding-block: 3.25rem;
+  --ate-content-gutter: 0px;
 }
 
 .living-shell.mode-notion .ate-editor {
@@ -192,16 +229,115 @@ a:focus-visible {
   background: transparent;
 }
 
-/* Keep text aligned with header/footer on wide viewports; Tippy block controls float cleanly in the outer margin */
-@media (min-width: 1180px) {
-  .living-shell.mode-notion angular-tiptap-editor.ate-blocks-inside {
-    --ate-content-gutter: 0px;
+/* Keep text aligned with header/footer on wide viewports while leaving room inside .ate-editor on the left for + ⋮⋮ block controls (58px + 8px offset + 8px boundary pad = 74px <= 80px) */
+@media (min-width: 1240px) {
+  .living-shell.mode-notion {
+    max-width: calc(var(--doc-max-width) + 160px);
   }
+  .living-shell.mode-notion angular-tiptap-editor.ate-blocks-inside {
+    --ate-content-gutter: 80px;
+  }
+}
+
+/* Pro Dev Docs code blocks + refined inline code */
+.docs-article .ProseMirror :not(pre) > code,
+.living-shell .ProseMirror :not(pre) > code {
+  font-family: var(--doc-font-mono);
+  font-size: 0.855em;
+  padding: 0.14em 0.42em;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--doc-text) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--doc-border) 85%, transparent);
+  color: var(--doc-text);
+}
+
+.docs-article .ProseMirror pre {
+  position: relative;
+  margin: 1.5rem 0;
+  padding: 0 1.25rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid var(--doc-code-border);
+  background: var(--doc-code-bg);
+  color: var(--doc-code-text);
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.6;
+}
+
+.docs-article .ProseMirror pre code {
+  display: block;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-family: var(--doc-font-mono);
+  font-size: 13px;
+  color: inherit;
+  white-space: pre;
+}
+
+.docs-code-bar {
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -1.25rem 0.9rem;
+  padding: 7px 12px 7px 14px;
+  border-bottom: 1px solid var(--doc-code-border);
+  background: rgba(15, 23, 42, 0.72);
+  font-family: var(--doc-font-mono);
+  font-size: 11px;
+  user-select: none;
+}
+
+.docs-code-lang {
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.docs-code-copy {
+  padding: 2px 9px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: var(--doc-font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 140ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .docs-code-copy:hover {
+    border-color: #64748b;
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+.docs-code-copy:active {
+  transform: scale(0.96);
+}
+
+.docs-code-copy.copied {
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+/* Checked task items remain clearly legible in both light & dark modes */
+.living-shell .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--doc-text-secondary);
+  opacity: 0.82;
 }
 
 .living-shell.mode-classic {
   max-width: calc(var(--doc-max-width) - 3rem);
-  margin: 1.35rem auto 0;
+  margin: 2rem auto 0;
   border-radius: 12px;
   background: var(--doc-surface);
   box-shadow:
@@ -214,8 +350,18 @@ a:focus-visible {
   --ate-content-max-width: none;
   --ate-border-width: 0px;
   --ate-background: transparent;
-  --ate-content-padding-inline: 2rem;
-  --ate-content-padding-block: 1.85rem;
+  --ate-content-padding-inline: 2.75rem;
+  --ate-content-padding-block: 2.75rem;
+}
+
+.living-shell .ProseMirror table {
+  margin: 2rem 0;
+}
+
+.living-shell .ProseMirror table th,
+.living-shell .ProseMirror table td {
+  padding: 0.9rem 1.1rem;
+  line-height: 1.5;
 }
 
 .living-shell.mode-classic .ate-editor {
@@ -234,7 +380,7 @@ a:focus-visible {
   padding: 2rem 1.5rem;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .living-shell.mode-notion {
     padding: 0 1rem;
   }

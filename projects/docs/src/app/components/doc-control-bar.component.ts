@@ -10,49 +10,37 @@ export type DocOutputView = "none" | "markdown" | "json";
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="doc-control-wrap">
-      <div class="doc-control-bar">
-        <div class="bar-left">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span class="bar-hint">{{ hint() }}</span>
-        </div>
-
-        <div class="bar-right">
-          @if (wordCount() !== null) {
-            <span class="bar-words">{{ wordCount() }} words</span>
-          }
-
-          <div class="clip-tabs" role="tablist" aria-label="Editor mode">
-            <button
-              type="button"
-              role="tab"
-              class="clip-tab"
-              [attr.aria-selected]="mode() === 'notion'"
-              (click)="mode.set('notion')">
-              Notion
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="clip-tab"
-              [attr.aria-selected]="mode() === 'classic'"
-              (click)="mode.set('classic')">
-              Classic
-            </button>
-
-            <div
-              class="clip-tabs-overlay"
-              aria-hidden="true"
-              [style.clip-path]="
-                mode() === 'notion'
-                  ? 'inset(0 50% 0 0 round 6px)'
-                  : 'inset(0 0 0 50% round 6px)'
-              ">
-              <span class="clip-tab overlay-item">Notion</span>
-              <span class="clip-tab overlay-item">Classic</span>
+    <div class="dock-root" role="region" aria-label="Live editor controls">
+      @if (outputView() !== "none") {
+        <div class="output-drawer">
+          <div class="output-head">
+            <span>
+              {{
+                outputView() === "markdown"
+                  ? "Live Markdown (AST-synced)"
+                  : "Live ProseMirror JSON AST"
+              }}
+            </span>
+            <div class="output-head-right">
+              <span class="output-live">Synced</span>
+              <button type="button" class="output-copy-btn" (click)="copyOutput()">
+                {{ copied() ? "Copied" : "Copy" }}
+              </button>
+              <button
+                type="button"
+                class="output-close-btn"
+                aria-label="Close drawer"
+                (click)="outputView.set('none')">
+                ×
+              </button>
             </div>
           </div>
+          <pre class="output-pre"><code>{{ outputContent() }}</code></pre>
+        </div>
+      }
 
+      @if (mobileMenuOpen()) {
+        <div class="dock-mobile-tray">
           <div class="locale-group" role="group" aria-label="Editor language">
             @for (loc of locales; track loc) {
               <button
@@ -87,55 +75,141 @@ export type DocOutputView = "none" | "markdown" | "json";
             <button type="button" class="bar-btn reset-btn" (click)="resetDoc.emit()">Reset</button>
           }
         </div>
-      </div>
-
-      @if (outputView() !== "none") {
-        <div class="output-drawer">
-          <div class="output-head">
-            <span>
-              {{
-                outputView() === "markdown"
-                  ? "Live Markdown (lossless @tiptap/markdown)"
-                  : "Live ProseMirror JSON AST"
-              }}
-            </span>
-            <div class="output-head-right">
-              <span class="output-live">Synced</span>
-              <button type="button" class="output-copy-btn" (click)="copyOutput()">
-                {{ copied() ? "Copied" : "Copy" }}
-              </button>
-            </div>
-          </div>
-          <pre class="output-pre"><code>{{ outputContent() }}</code></pre>
-        </div>
       }
+
+      <div class="dock-bar" [title]="hint()">
+        <div class="dock-status">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="dock-brand">/ATE</span>
+          @if (wordCount() !== null) {
+            <span class="bar-words">{{ wordCount() }}w</span>
+          }
+        </div>
+
+        <span class="dock-sep" aria-hidden="true"></span>
+
+        <div class="clip-tabs" role="tablist" aria-label="Editor mode">
+          <button
+            type="button"
+            role="tab"
+            class="clip-tab"
+            [attr.aria-selected]="mode() === 'notion'"
+            (click)="mode.set('notion')">
+            Notion
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="clip-tab"
+            [attr.aria-selected]="mode() === 'classic'"
+            (click)="mode.set('classic')">
+            Classic
+          </button>
+
+          <div
+            class="clip-tabs-overlay"
+            aria-hidden="true"
+            [style.clip-path]="
+              mode() === 'notion'
+                ? 'inset(0 50% 0 0 round 6px)'
+                : 'inset(0 0 0 50% round 6px)'
+            ">
+            <span class="clip-tab overlay-item">Notion</span>
+            <span class="clip-tab overlay-item">Classic</span>
+          </div>
+        </div>
+
+        <div class="dock-desktop-controls">
+          <span class="dock-sep" aria-hidden="true"></span>
+
+          <div class="locale-group" role="group" aria-label="Editor language">
+            @for (loc of locales; track loc) {
+              <button
+                type="button"
+                class="locale-btn"
+                [class.active]="locale() === loc"
+                (click)="locale.set(loc)">
+                {{ loc.toUpperCase() }}
+              </button>
+            }
+          </div>
+
+          <span class="dock-sep" aria-hidden="true"></span>
+
+          <button
+            type="button"
+            class="bar-btn"
+            [class.active]="outputView() === 'markdown'"
+            [attr.aria-expanded]="outputView() === 'markdown'"
+            (click)="toggleOutput('markdown')">
+            Markdown
+          </button>
+
+          <button
+            type="button"
+            class="bar-btn"
+            [class.active]="outputView() === 'json'"
+            [attr.aria-expanded]="outputView() === 'json'"
+            (click)="toggleOutput('json')">
+            JSON
+          </button>
+
+          @if (isDirty()) {
+            <button type="button" class="bar-btn reset-btn" (click)="resetDoc.emit()">Reset</button>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="bar-btn dock-more-btn"
+          [class.active]="mobileMenuOpen()"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          (click)="mobileMenuOpen.set(!mobileMenuOpen())">
+          Tools
+        </button>
+      </div>
     </div>
   `,
   styles: [
     `
-      .doc-control-wrap {
-        position: relative;
-        z-index: 2;
-        max-width: var(--doc-max-width);
-        margin: 0 auto;
-        padding: 1rem 1.5rem 0;
+      :host {
+        display: block;
+        height: 0;
       }
 
-      .doc-control-bar {
+      .dock-root {
+        position: fixed;
+        inset: auto 0 18px 0;
+        z-index: 55;
         display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem 1rem;
-        flex-wrap: wrap;
+        gap: 10px;
+        padding: 0 12px;
+        pointer-events: none;
       }
 
-      .bar-left {
+      .dock-bar {
+        pointer-events: auto;
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        font-size: 12px;
-        color: var(--doc-text-muted);
-        min-width: 0;
+        max-width: 100%;
+        padding: 6px 8px 6px 12px;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--doc-surface) 90%, transparent);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow:
+          0 0 0 1px var(--doc-border-strong),
+          0 14px 36px -12px rgba(15, 23, 42, 0.24);
+      }
+
+      .dock-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        flex-shrink: 0;
       }
 
       .live-dot {
@@ -146,24 +220,41 @@ export type DocOutputView = "none" | "markdown" | "json";
         flex-shrink: 0;
       }
 
-      .bar-hint {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .bar-right {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
+      .dock-brand {
+        font-family: var(--doc-font-mono);
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--doc-text);
       }
 
       .bar-words {
         font-family: var(--doc-font-mono);
-        font-size: 11.5px;
+        font-size: 11px;
         color: var(--doc-text-muted);
         font-variant-numeric: tabular-nums;
+      }
+
+      .dock-sep {
+        width: 1px;
+        height: 18px;
+        background: var(--doc-border);
+        flex-shrink: 0;
+      }
+
+      .dock-desktop-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .dock-more-btn {
+        display: none;
+      }
+
+      .dock-mobile-tray {
+        pointer-events: auto;
+        display: none;
       }
 
       /* Clip-Path Segmented Tabs */
@@ -190,6 +281,9 @@ export type DocOutputView = "none" | "markdown" | "json";
         align-items: center;
         justify-content: center;
         user-select: none;
+        transition:
+          color 140ms var(--ease-out),
+          transform 140ms var(--ease-out);
       }
 
       .clip-tabs-overlay {
@@ -230,17 +324,25 @@ export type DocOutputView = "none" | "markdown" | "json";
         cursor: pointer;
         transition:
           background-color 140ms var(--ease-out),
-          color 140ms var(--ease-out);
+          color 140ms var(--ease-out),
+          transform 140ms var(--ease-out);
       }
 
-      .locale-btn:hover {
-        color: var(--doc-text);
+      @media (hover: hover) and (pointer: fine) {
+        .locale-btn:hover {
+          color: var(--doc-text);
+        }
       }
 
       .locale-btn.active {
         background: var(--doc-surface);
         color: var(--doc-text);
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      }
+
+      .locale-btn:active,
+      .clip-tab:active {
+        transform: scale(0.97);
       }
 
       .bar-btn {
@@ -276,16 +378,45 @@ export type DocOutputView = "none" | "markdown" | "json";
       }
 
       .bar-btn:active,
-      .output-copy-btn:active {
+      .output-copy-btn:active,
+      .output-close-btn:active {
         transform: scale(0.97);
       }
 
       .output-drawer {
-        margin-top: 0.9rem;
-        border-radius: 10px;
+        pointer-events: auto;
+        width: min(820px, 100%);
+        border-radius: 12px;
         background: var(--doc-code-bg);
-        box-shadow: 0 0 0 1px var(--doc-code-border);
+        box-shadow:
+          0 0 0 1px var(--doc-code-border),
+          0 20px 44px -14px rgba(15, 23, 42, 0.42);
         overflow: hidden;
+        transform-origin: bottom center;
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        transition:
+          opacity 180ms var(--ease-out),
+          transform 180ms var(--ease-out);
+      }
+
+      @starting-style {
+        .output-drawer {
+          opacity: 0;
+          transform: translateY(6px) scale(0.99);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .output-drawer {
+          transition: opacity 160ms ease;
+        }
+        @starting-style {
+          .output-drawer {
+            opacity: 0;
+            transform: none;
+          }
+        }
       }
 
       .output-head {
@@ -302,14 +433,15 @@ export type DocOutputView = "none" | "markdown" | "json";
       .output-head-right {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
       }
 
       .output-live {
         color: #16a34a;
       }
 
-      .output-copy-btn {
+      .output-copy-btn,
+      .output-close-btn {
         padding: 3px 9px;
         border-radius: 6px;
         border: 1px solid #334155;
@@ -322,23 +454,55 @@ export type DocOutputView = "none" | "markdown" | "json";
         transition: transform 140ms var(--ease-out);
       }
 
+      .output-close-btn {
+        padding: 2px 8px;
+        font-size: 14px;
+        line-height: 1;
+      }
+
       .output-pre {
         margin: 0;
         padding: 0.9rem 1.1rem;
-        max-height: 240px;
+        max-height: min(280px, 42vh);
         overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
         font-family: var(--doc-font-mono);
         font-size: 11.5px;
         line-height: 1.55;
         color: var(--doc-code-text);
       }
 
-      @media (max-width: 768px) {
-        .doc-control-wrap {
-          padding: 0.85rem 1rem 0;
+      .dock-bar .dock-more-btn {
+        display: none;
+      }
+
+      @media (max-width: 720px) {
+        .dock-root {
+          bottom: 12px;
         }
-        .bar-left {
+        .dock-desktop-controls,
+        .bar-words {
           display: none;
+        }
+        .dock-bar .dock-more-btn {
+          display: inline-flex;
+        }
+        .dock-mobile-tray {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          flex-wrap: wrap;
+          max-width: 100%;
+          padding: 8px 10px;
+          border-radius: 12px;
+          background: color-mix(in srgb, var(--doc-surface) 94%, transparent);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          box-shadow:
+            0 0 0 1px var(--doc-border-strong),
+            0 12px 28px -10px rgba(15, 23, 42, 0.24);
         }
       }
     `,
@@ -359,6 +523,7 @@ export class DocControlBarComponent {
   readonly resetDoc = output<void>();
 
   readonly copied = signal(false);
+  readonly mobileMenuOpen = signal(false);
 
   toggleOutput(view: "markdown" | "json") {
     this.outputView.update(current => (current === view ? "none" : view));

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" width="800" height="460" fill="none">
+  <rect width="800" height="460" rx="16" fill="#F8FAFC"/>
+  <rect x="28" y="26" width="744" height="408" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Classic Toolbar -->
+  <rect x="28" y="26" width="744" height="50" rx="14" fill="#F8FAFC"/>
+  <path d="M28 76H772" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="46" y="40" width="46" height="22" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="58" y="55" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" fill="#475569">Aa</text>
+  <rect x="102" y="40" width="24" height="22" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="110" y="55" font-family="Inter, system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#2563EB">B</text>
+  <rect x="132" y="40" width="24" height="22" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="141" y="55" font-family="Georgia, serif" font-size="11.5" font-style="italic" fill="#475569">I</text>
+  <rect x="162" y="40" width="24" height="22" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="169" y="55" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" text-decoration="underline" fill="#475569">U</text>
+  <line x1="198" y1="42" x2="198" y2="60" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="210" y="40" width="32" height="22" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="218" y="55" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#475569">H1</text>
+  <rect x="248" y="40" width="32" height="22" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="256" y="55" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#475569">H2</text>
+  <rect x="292" y="40" width="54" height="22" rx="6" fill="#F1F5F9"/>
+  <circle cx="304" cy="51" r="4" fill="#2563EB"/>
+  <rect x="313" y="49" width="24" height="4" rx="2" fill="#94A3B8"/>
+
+  <!-- Editor Heading & Prose -->
+  <rect x="72" y="94" width="112" height="20" rx="10" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <circle cx="85" cy="104" r="3.5" fill="#2563EB"/>
+  <rect x="95" y="101" width="76" height="6" rx="3" fill="#2563EB"/>
+
+  <text x="72" y="142" font-family="Inter, system-ui, sans-serif" font-size="23" font-weight="700" letter-spacing="-0.6" fill="#0F172A">Q3 Product Release Brief</text>
+  <rect x="72" y="162" width="465" height="9" rx="4.5" fill="#CBD5E1"/>
+  <rect x="72" y="206" width="230" height="9" rx="4.5" fill="#CBD5E1"/>
+  <rect x="308" y="201" width="160" height="18" rx="4" fill="#FEF08A"/>
+  <rect x="316" y="206" width="144" height="8" rx="4" fill="#A16207"/>
+  <rect x="476" y="206" width="175" height="9" rx="4.5" fill="#CBD5E1"/>
+
+  <!-- Floating Bubble Menu -->
+  <g filter="drop-shadow(0 8px 18px rgba(15,23,42,0.12))">
+    <rect x="260" y="156" width="254" height="36" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="276" y="178" font-family="Inter, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">T</text>
+    <line x1="296" y1="164" x2="296" y2="184" stroke="#E2E8F0"/>
+    <rect x="306" y="164" width="24" height="20" rx="5" fill="#EFF6FF"/>
+    <text x="314" y="178" font-family="Inter, system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#2563EB">B</text>
+    <text x="342" y="178" font-family="Georgia, serif" font-size="11.5" font-style="italic" fill="#475569">I</text>
+    <text x="364" y="178" font-family="Inter, system-ui, sans-serif" font-size="11" text-decoration="underline" fill="#475569">U</text>
+    <rect x="386" y="166" width="26" height="16" rx="4" fill="#FEF08A"/>
+    <text x="394" y="178" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#854D0E">H</text>
+    <circle cx="430" cy="174" r="5" fill="#2563EB"/>
+    <line x1="446" y1="164" x2="446" y2="184" stroke="#E2E8F0"/>
+    <rect x="456" y="166" width="46" height="16" rx="4" fill="#F1F5F9"/>
+    <rect x="462" y="171" width="34" height="6" rx="3" fill="#475569"/>
+  </g>
+
+  <!-- Pro Table Card -->
+  <rect x="72" y="238" width="656" height="156" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="72" y="238" width="656" height="40" rx="10" fill="#F8FAFC"/>
+  <path d="M72 278H728M72 317H728M72 356H728" stroke="#E2E8F0" stroke-width="1.2"/>
+  <path d="M292 238V394M512 238V394" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <rect x="92" y="253" width="84" height="9" rx="4.5" fill="#475569"/>
+  <rect x="312" y="253" width="74" height="9" rx="4.5" fill="#475569"/>
+  <rect x="532" y="253" width="66" height="9" rx="4.5" fill="#475569"/>
+
+  <rect x="92" y="293" width="144" height="8" rx="4" fill="#94A3B8"/>
+  <rect x="312" y="289" width="76" height="18" rx="9" fill="#DCFCE7"/>
+  <rect x="324" y="295" width="52" height="6" rx="3" fill="#15803D"/>
+  <rect x="532" y="293" width="90" height="8" rx="4" fill="#64748B"/>
+
+  <rect x="92" y="332" width="168" height="8" rx="4" fill="#94A3B8"/>
+  <rect x="312" y="328" width="76" height="18" rx="9" fill="#EFF6FF"/>
+  <rect x="324" y="334" width="52" height="6" rx="3" fill="#2563EB"/>
+  <rect x="532" y="332" width="76" height="8" rx="4" fill="#64748B"/>
+
+  <rect x="92" y="371" width="122" height="8" rx="4" fill="#94A3B8"/>
+  <rect x="312" y="367" width="76" height="18" rx="9" fill="#DCFCE7"/>
+  <rect x="324" y="373" width="52" height="6" rx="3" fill="#15803D"/>
+  <rect x="532" y="371" width="108" height="8" rx="4" fill="#64748B"/>
+</svg>

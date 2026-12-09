@@ -8,17 +8,18 @@ export function expandDirectivesForEditor(markdown: string): string {
   const normalized = markdown.replace(/\r\n/g, "\n");
 
   // 1. Expand :::demo{feature="..."} :::
+  // Match only horizontal trailing whitespace so the blank line before any following heading stays intact.
   let out = normalized.replace(
-    /^:::demo\{feature="([^"]+)"\}\s*\n:::\s*$/gm,
-    (_match, feature: string) => `<div data-component="docDemo" data-feature="${feature}"></div>`
+    /^:::demo\{feature="([^"]+)"\}[ \t]*\n:::[ \t]*$/gm,
+    (_match, feature: string) => `<div data-component="docDemo" data-feature="${feature}"></div>\n`
   );
 
   // 2. Expand :::callout{type="..."} ... :::
   out = out.replace(
-    /^:::callout\{type="([^"]+)"\}\s*\n([\s\S]*?)\n:::\s*$/gm,
+    /^:::callout\{type="([^"]+)"\}[ \t]*\n([\s\S]*?)\n:::[ \t]*$/gm,
     (_match, type: string, body: string) => {
       const inner = inlineMarkdownToHtml(body.trim());
-      return `<div data-component="docCallout" data-type="${type}">${inner}</div>`;
+      return `<div data-component="docCallout" data-type="${type}">${inner}</div>\n`;
     }
   );
 
@@ -131,6 +132,13 @@ interface SimpleJsonNode {
 function extractInlineMarkdown(nodes: SimpleJsonNode[]): string {
   return nodes
     .map(n => {
+      if (n.type === "hardBreak") {
+        return "  \n";
+      }
+      if (n.type === "inlinePill") {
+        const label = String(n.attrs?.["label"] ?? "").trim();
+        return label ? `\`${label}\`` : "";
+      }
       let t = n.text ?? "";
       for (const mark of n.marks ?? []) {
         if (mark.type === "code") {
@@ -139,9 +147,167 @@ function extractInlineMarkdown(nodes: SimpleJsonNode[]): string {
           t = `**${t}**`;
         } else if (mark.type === "italic") {
           t = `*${t}*`;
+        } else if (mark.type === "strike") {
+          t = `~~${t}~~`;
+        } else if (mark.type === "highlight") {
+          t = `==${t}==`;
+        } else if (mark.type === "link") {
+          const href = String((mark as { attrs?: Record<string, unknown> }).attrs?.["href"] ?? "");
+          if (href) {
+            t = `[${t}](${href})`;
+          }
         }
       }
       return t;
     })
     .join("");
+}
+
+/**
+ * Serializes a rich Living /ATE document (including custom Angular Nodes and Pro Tables)
+ * into clean, readable Markdown without empty HTML artifacts or literal entity escapes.
+ */
+export function serializeLivingDocumentToMarkdown(editor: Editor): string {
+  const json = editor.getJSON() as { content?: SimpleJsonNode[] };
+  return serializeBlockList(json.content ?? [])
+    .join("\n\n")
+    .trim();
+}
+
+function serializeBlockList(nodes: SimpleJsonNode[]): string[] {
+  const out: string[] = [];
+  for (const node of nodes) {
+    const serialized = serializeBlockNode(node);
+    if (serialized) {
+      out.push(serialized);
+    }
+  }
+  return out;
+}
+
+function serializeBlockNode(node: SimpleJsonNode): string {
+  switch (node.type) {
+    case "heading": {
+      const level = Number(node.attrs?.["level"] ?? 1);
+      const inline = extractInlineMarkdown(node.content ?? []).trim();
+      return inline ? `${"#".repeat(Math.min(6, Math.max(1, level)))} ${inline}` : "";
+    }
+    case "paragraph": {
+      return extractInlineMarkdown(node.content ?? []).trim();
+    }
+    case "blockquote": {
+      const inner = serializeBlockList(node.content ?? []).join("\n\n");
+      return inner
+        ? inner
+            .split("\n")
+            .map(line => (line ? `> ${line}` : ">"))
+            .join("\n")
+        : "";
+    }
+    case "bulletList": {
+      return (node.content ?? [])
+        .map(item => serializeListItem(item, "- "))
+        .filter(Boolean)
+        .join("\n");
+    }
+    case "orderedList": {
+      return (node.content ?? [])
+        .map((item, idx) => serializeListItem(item, `${idx + 1}. `))
+        .filter(Boolean)
+        .join("\n");
+    }
+    case "taskList": {
+      return (node.content ?? [])
+        .map(item => {
+          const checked = Boolean(item.attrs?.["checked"]);
+          return serializeListItem(item, checked ? "- [x] " : "- [ ] ");
+        })
+        .filter(Boolean)
+        .join("\n");
+    }
+    case "codeBlock": {
+      const lang = String(node.attrs?.["language"] ?? "");
+      const code = (node.content ?? []).map(n => n.text ?? "").join("");
+      return `\`\`\`${lang}\n${code}\n\`\`\``;
+    }
+    case "horizontalRule": {
+      return "---";
+    }
+    case "image": {
+      const src = String(node.attrs?.["src"] ?? "");
+      const alt = String(node.attrs?.["alt"] ?? "");
+      return src ? `![${alt}](${src})` : "";
+    }
+    case "table": {
+      return serializeTableNode(node);
+    }
+    case "homeHeroActions": {
+      return "> Install: `npm install @flogeez/angular-tiptap-editor` · [Playground](/playground) · [Docs](/docs/getting-started)";
+    }
+    case "docCallout": {
+      const type = String(node.attrs?.["type"] ?? "tip");
+      const inline = extractInlineMarkdown(node.content ?? []).trim();
+      return `:::callout{type="${type}"}\n${inline}\n:::`;
+    }
+    case "homeMetric": {
+      const status = String(node.attrs?.["status"] ?? "shipped");
+      const votes = Number(node.attrs?.["votes"] ?? 12);
+      const inline = extractInlineMarkdown(node.content ?? []).trim();
+      return `- **[${status} · ▲ ${votes}]** ${inline}`;
+    }
+    case "editableCard": {
+      const tone = String(node.attrs?.["tone"] ?? "surface");
+      const kicker = String(node.attrs?.["kicker"] ?? "").trim();
+      const inner = serializeBlockList(node.content ?? []).join("\n\n");
+      const attrs = kicker ? `tone="${tone}" kicker="${kicker}"` : `tone="${tone}"`;
+      return `:::card{${attrs}}\n${inner}\n:::`;
+    }
+    case "pasteLab": {
+      const inner = serializeBlockList(node.content ?? []).join("\n\n");
+      return `:::paste-lab\n${inner}\n:::`;
+    }
+    case "architecturePipeline": {
+      const lane = String(node.attrs?.["activeLane"] ?? "signals");
+      return `:::pipeline{lane="${lane}"}\nSignal Inputs -> ProseMirror + Plugins -> AteAngularNodeView -> HTML / Markdown / JSON\n:::`;
+    }
+    default: {
+      if (node.content?.length) {
+        return serializeBlockList(node.content).join("\n\n");
+      }
+      return "";
+    }
+  }
+}
+
+function serializeListItem(item: SimpleJsonNode, prefix: string): string {
+  const inner = serializeBlockList(item.content ?? []);
+  if (!inner.length) {
+    return "";
+  }
+  const [first, ...rest] = inner;
+  const tail = rest.map(block => `  ${block.replace(/\n/g, "\n  ")}`).join("\n");
+  return tail ? `${prefix}${first}\n${tail}` : `${prefix}${first}`;
+}
+
+function serializeTableNode(table: SimpleJsonNode): string {
+  const rows = (table.content ?? []).filter(r => r.type === "tableRow");
+  if (!rows.length) {
+    return "";
+  }
+  const matrix = rows.map(row =>
+    (row.content ?? []).map(cell => {
+      const cellText = serializeBlockList(cell.content ?? [])
+        .join(" ")
+        .replace(/\n+/g, " ")
+        .replace(/\|/g, "\\|")
+        .trim();
+      return cellText || " ";
+    })
+  );
+  const colCount = Math.max(...matrix.map(r => r.length), 1);
+  const pad = (r: string[]) => Array.from({ length: colCount }, (_, i) => r[i] ?? " ");
+  const header = `| ${pad(matrix[0]).join(" | ")} |`;
+  const divider = `| ${Array.from({ length: colCount }, () => "---").join(" | ")} |`;
+  const body = matrix.slice(1).map(r => `| ${pad(r).join(" | ")} |`);
+  return [header, divider, ...body].join("\n");
 }

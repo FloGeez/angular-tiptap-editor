@@ -3,7 +3,7 @@
 `@flogeez/angular-tiptap-editor` (`/ATE`) is a Signal-based rich-text editor for **Angular 18+**, built directly on **Tiptap v3** with `ChangeDetectionStrategy.OnPush` and zero jQuery or legacy dependencies.
 
 :::callout{type="tip"}
-This entire documentation page is written in Markdown and rendered by `/ATE` itself. Click **Edit this page** above to edit it live and inspect the lossless Markdown round-trip.
+This entire documentation page is written in Markdown and rendered by `/ATE` itself. Click **Edit page in /ATE** above to edit it live and inspect the lossless Markdown round-trip.
 :::
 
 ## Installation

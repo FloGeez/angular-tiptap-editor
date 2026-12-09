@@ -28,18 +28,18 @@ import {
   createDocsBubbleMenuCustomItems,
   createDocsSlashCommands,
 } from "../utils/docs-editor-extensions";
+import { serializeLivingDocumentToMarkdown } from "../utils/docs-markdown.utils";
 
 const HOME_LIVING_HTML = `
 <p><span data-component="inlinePill" data-label="Tiptap v3" data-tone="blue"></span> <span data-component="inlinePill" data-label="Angular 18+ Signals" data-tone="slate"></span> <span data-component="inlinePill" data-label="100% MIT" data-tone="green"></span></p>
 <h1>The rich-text editor<br />Angular deserves.</h1>
 <p>Signal-native rich text editing for Angular 18+ with clean <mark>Word &amp; Excel paste</mark>, editable Angular components inside the document tree, and pro tables — zero API keys.</p>
 <div data-component="homeHeroActions"></div>
-<div data-component="docCallout" data-type="tip">You are inside <strong>/ATE</strong> right now. Edit any text, click this callout icon to switch style, select words for fonts &amp; colors, drag blocks from the left, or type <code>/</code> to insert Angular Nodes.</div>
+
+<h2>Angular components inside the document</h2>
+<p>No static mockups below — every widget is a standalone Angular 18+ component persisted in ProseMirror with Signals, DI, and <code>Ctrl+Z</code> history.</p>
+
 <div data-component="homeMetric" data-status="shipped" data-votes="24"><strong>Inline-Editable Angular Node</strong> — cycle the status pill, increment the counter, or edit this text directly (<code>Ctrl+Z</code> undoable).</div>
-
-<h2>Try every capability live</h2>
-<p>No static mockups below — every element is a real ProseMirror block or Angular Node persisted in this document. Edit freely and press <code>Ctrl+Z</code>.</p>
-
 <div data-component="homeMetric" data-status="review" data-votes="16"><strong>Custom Slash Commands</strong> — type <code>/card</code>, <code>/status</code>, <code>/callout</code>, <code>/pill</code>, or <code>/paste</code> on any new line.</div>
 
 <div data-component="editableCard" data-kicker="contentMode: block" data-tone="dark" data-route="/docs/angular-nodes" data-link-label="Angular Nodes guide">
@@ -52,7 +52,7 @@ const HOME_LIVING_HTML = `
   </ul>
 </div>
 
-<h3>Pro tables — drag, sort &amp; filter</h3>
+<h2>Pro tables — drag, sort &amp; filter</h2>
 <p>Hover any row or column edge for drag handles, click column headers to sort dates and budgets, or apply multi-column filters — shipped under MIT.</p>
 <table>
   <tr>
@@ -99,14 +99,15 @@ const HOME_LIVING_HTML = `
   </tr>
 </table>
 
-<h3>Word &amp; Excel paste — live prompt</h3>
+<h2>Clean Word &amp; Excel paste</h2>
+<p>Strips Word XML bloat while keeping headings, lists, and highlights — with a non-blocking prompt to keep, merge, or clean styles.</p>
 <div data-component="pasteLab">
   <p>Click <strong>Copy Word/Docs HTML</strong> in the bar above, click right here, and press <code>Ctrl+V</code> to trigger the real <strong>Keep | Merge | Clean up</strong> prompt.</p>
 </div>
 
-<h3>Multi-image selection &amp; batch resize</h3>
-<p>Hold <strong>Ctrl</strong> (or <strong>Cmd</strong>) and click both images to resize them together in one transaction, or click one image for the <code>33% / 50% / 100%</code> presets.</p>
-<p><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=460&fit=crop" alt="Alpine mountain ridge at sunrise" width="495" /><img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=460&fit=crop" alt="Misty forest valley" width="495" /></p>
+<h2>Multi-image selection &amp; batch resize</h2>
+<p>Hold <strong>Ctrl</strong> (or <strong>Cmd</strong>) and click both editor previews to resize them together in one transaction, or click one image for the <code>33% / 50% / 100%</code> presets.</p>
+<p><img src="assets/ate-preview-light.svg" alt="/ATE Classic mode editor preview in light theme" width="495" /><img src="assets/ate-preview-dark.svg" alt="/ATE Seamless Notion mode editor preview in dark theme" width="495" /></p>
 
 <h2>One package, zero paywalls</h2>
 <p>Inspect how Word cleanup, Angular DI nodes, lossless Markdown, and zero-JS SSR fit together, or jump straight into any module guide.</p>
@@ -117,13 +118,14 @@ const HOME_SSR_HTML = `
 <h1>The rich-text editor Angular deserves.</h1>
 <p>Signal-native rich text editing for Angular 18+ with clean Word &amp; Excel paste, editable Angular components inside the document tree, and pro tables — zero API keys.</p>
 <p><code>npm install @flogeez/angular-tiptap-editor</code></p>
-<h2>Try every capability live</h2>
-<ul>
-  <li>Inline and block-editable Angular Nodes via AteAngularNodeView</li>
-  <li>Pro tables with drag handles, typed sorting, and multi-column filters</li>
-  <li>Word &amp; Excel paste with Keep / Merge / Clean up prompt</li>
-  <li>Multi-image batch resize and custom slash commands</li>
-</ul>
+<h2>Angular components inside the document</h2>
+<p>Standalone Angular 18+ components persisted in ProseMirror with Signals, DI, and Ctrl+Z history.</p>
+<h2>Pro tables — drag, sort &amp; filter</h2>
+<p>Row and column drag handles, typed sorting, and multi-column filters shipped under MIT.</p>
+<h2>Clean Word &amp; Excel paste</h2>
+<p>Keep, Merge, or Clean up pasted Word, Excel, and Google Docs HTML without layout breakage.</p>
+<h2>Multi-image selection &amp; batch resize</h2>
+<p>Multi-select images with Ctrl/Cmd + click and resize them together in one transaction.</p>
 <h2>One package, zero paywalls</h2>
 <ul>
   <li>Pro tables, Office &amp; Markdown paste, Angular Nodes, Lossless Markdown</li>
@@ -179,9 +181,9 @@ const HOME_SSR_HTML = `
         [floating]="true"
         positionMode="fixed"
         position="right"
-        variant="minimal"
+        variant="card"
         [hoverExpand]="true"
-        [showTitle]="false" />
+        [showTitle]="true" />
     </main>
   `,
   styles: [
@@ -189,14 +191,14 @@ const HOME_SSR_HTML = `
       .living-page {
         position: relative;
         width: 100%;
-        padding-bottom: 2.5rem;
+        padding-bottom: 1rem;
       }
 
       /* Subtle cobalt atmospheric glow + fading dot grid (zero violet) */
       .hero-atmosphere {
         position: absolute;
         inset: 0 0 auto 0;
-        height: 460px;
+        height: 520px;
         pointer-events: none;
         background:
           radial-gradient(
@@ -217,30 +219,130 @@ const HOME_SSR_HTML = `
       }
 
       .home-shell {
-        --ate-h1-size: clamp(2.55rem, 5.2vw, 4.05rem);
+        --ate-h1-size: clamp(2.75rem, 5.4vw, 4.35rem);
         --ate-h1-weight: 700;
         --ate-h1-line-height: 1.04;
         --ate-h1-letter-spacing: -0.045em;
-        --ate-h1-margin: 0.35em 0 0.35em 0;
-        --ate-h2-size: clamp(1.5rem, 2.7vw, 2.05rem);
+        --ate-h1-margin: 0.45em 0 0.4em 0;
+        --ate-h2-size: clamp(1.7rem, 3vw, 2.35rem);
         --ate-h2-weight: 700;
-        --ate-h2-line-height: 1.15;
-        --ate-h2-letter-spacing: -0.03em;
-        --ate-h2-margin: 3.25rem 0 0.75rem 0;
-        --ate-h3-size: 1.18rem;
+        --ate-h2-line-height: 1.14;
+        --ate-h2-letter-spacing: -0.032em;
+        --ate-h2-margin: 6.5rem 0 0.75rem 0;
+        --ate-h3-size: 1.2rem;
         --ate-h3-weight: 650;
-        --ate-h3-margin: 2rem 0 0.45rem 0;
+        --ate-h3-margin: 2rem 0 0.5rem 0;
         --ate-p-size: 1.04rem;
-        --ate-p-margin: 0.6em 0;
+        --ate-p-margin: 0.7em 0;
       }
 
-      /* Keep the Hero cleanly alone on Screen 1 on desktop viewports */
+      .home-shell ::ng-deep .ProseMirror > h1 + p {
+        max-width: 60ch;
+        font-size: 1.125rem;
+        line-height: 1.65;
+        color: var(--doc-text-secondary);
+      }
+
+      .home-shell ::ng-deep .ProseMirror > h2 {
+        margin: 6.5rem 0 0.75rem 0;
+        padding-top: 4rem;
+        border-top: 1px solid var(--doc-border);
+      }
+
+      .home-shell ::ng-deep .ProseMirror > h2 + p {
+        max-width: 60ch;
+        font-size: 1.06rem;
+        line-height: 1.65;
+        color: var(--doc-text-secondary);
+        margin-bottom: 2rem;
+      }
+
+      /* Clean 2-column grid for inline-editable Angular Node tiles */
+      @media (min-width: 768px) {
+        .home-shell ::ng-deep .ProseMirror > .ate-node-homeMetric {
+          display: inline-block;
+          width: calc(50% - 0.6rem);
+          vertical-align: top;
+          box-sizing: border-box;
+        }
+        .home-shell ::ng-deep .ProseMirror > .ate-node-homeMetric + .ate-node-homeMetric {
+          margin-left: 1.2rem;
+        }
+        .home-shell
+          ::ng-deep
+          .ProseMirror
+          > .ate-node-homeMetric
+          + .ate-node-homeMetric
+          + .ate-node-homeMetric {
+          margin-left: 0;
+        }
+        .home-shell ::ng-deep .ProseMirror > .ate-node-homeMetric .metric-node {
+          min-height: 122px;
+        }
+      }
+
+      /* Balanced breathing room above first H2 on desktop viewports */
       @media (min-width: 1024px) {
         .home-shell.mode-notion ::ng-deep .ProseMirror {
-          padding-top: 2.75rem;
+          padding-top: 4rem;
         }
         .home-shell.mode-notion ::ng-deep .ProseMirror > h2:first-of-type {
-          margin-top: 21rem;
+          margin-top: 5.5rem;
+          padding-top: 3.5rem;
+        }
+      }
+
+      /* Non-blocking staggered first-screen Hero entrance (GPU-only) */
+      @keyframes heroCascade {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes heroFade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(-n + 5) {
+        animation: heroCascade 240ms var(--ease-out) both;
+      }
+      .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(1) {
+        animation-delay: 0ms;
+      }
+      .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(2) {
+        animation-delay: 45ms;
+      }
+      .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(3) {
+        animation-delay: 85ms;
+      }
+      .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(4) {
+        animation-delay: 120ms;
+      }
+      .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(5) {
+        animation-delay: 150ms;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .home-shell.mode-notion ::ng-deep .ProseMirror > :nth-child(-n + 5) {
+          animation: heroFade 180ms ease both;
+          animation-delay: 0ms;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .home-shell ::ng-deep .ProseMirror > h2 {
+          margin: 4rem 0 0.65rem 0;
+          padding-top: 2.75rem;
         }
       }
 
@@ -256,7 +358,10 @@ const HOME_SSR_HTML = `
       }
 
       .home-shell ::ng-deep .ProseMirror img {
-        border-radius: 10px;
+        border-radius: 12px;
+        box-shadow:
+          0 0 0 1px var(--doc-border),
+          0 8px 24px -12px rgba(15, 23, 42, 0.14);
       }
 
       @media (max-width: 1360px) {
@@ -401,12 +506,7 @@ export class HomePageComponent implements OnInit {
 
     const view = this.outputView();
     if (view === "markdown") {
-      try {
-        const md = (editor as unknown as { getMarkdown?: () => string }).getMarkdown?.();
-        this.liveOutput.set(md ?? editor.getHTML());
-      } catch {
-        this.liveOutput.set(editor.getHTML());
-      }
+      this.liveOutput.set(serializeLivingDocumentToMarkdown(editor));
     } else if (view === "json") {
       this.liveOutput.set(JSON.stringify(editor.getJSON(), null, 2));
     }

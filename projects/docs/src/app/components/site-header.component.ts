@@ -2,6 +2,7 @@ import { Component, inject } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { RouterLink, RouterLinkActive } from "@angular/router";
 import { DocsThemeService } from "../services/docs-theme.service";
+import { DocsSearchService } from "../services/docs-search.service";
 
 @Component({
   selector: "app-site-header",
@@ -36,6 +37,29 @@ import { DocsThemeService } from "../services/docs-theme.service";
         </div>
 
         <div class="header-actions">
+          <button
+            type="button"
+            class="search-trigger"
+            (click)="search.open()"
+            title="Search documentation (Ctrl+K)"
+            aria-label="Search documentation">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <span class="search-label">Search</span>
+            <kbd class="search-kbd">⌘K</kbd>
+          </button>
+
           <button
             type="button"
             class="icon-btn"
@@ -111,11 +135,19 @@ import { DocsThemeService } from "../services/docs-theme.service";
         display: inline-flex;
         align-items: center;
         text-decoration: none;
-        transition: opacity 150ms var(--ease-out);
+        transition:
+          opacity 150ms var(--ease-out),
+          transform 140ms var(--ease-out);
       }
 
-      .brand-link:hover {
-        opacity: 0.85;
+      @media (hover: hover) and (pointer: fine) {
+        .brand-link:hover {
+          opacity: 0.85;
+        }
+      }
+
+      .brand-link:active {
+        transform: scale(0.97);
       }
 
       .brand-logo {
@@ -139,8 +171,10 @@ import { DocsThemeService } from "../services/docs-theme.service";
         transition: color 150ms var(--ease-out);
       }
 
-      .nav-link:hover {
-        color: var(--doc-text);
+      @media (hover: hover) and (pointer: fine) {
+        .nav-link:hover {
+          color: var(--doc-text);
+        }
       }
 
       .nav-link.active {
@@ -152,7 +186,7 @@ import { DocsThemeService } from "../services/docs-theme.service";
         position: absolute;
         left: 0;
         right: 0;
-        bottom: -17px;
+        bottom: -21px;
         height: 2px;
         background: var(--doc-primary);
       }
@@ -164,7 +198,8 @@ import { DocsThemeService } from "../services/docs-theme.service";
       }
 
       .icon-btn,
-      .github-btn {
+      .github-btn,
+      .search-trigger {
         height: 32px;
         padding: 0 10px;
         border-radius: 8px;
@@ -184,14 +219,27 @@ import { DocsThemeService } from "../services/docs-theme.service";
           transform 140ms var(--ease-out);
       }
 
-      .icon-btn:hover,
-      .github-btn:hover {
-        color: var(--doc-text);
-        border-color: var(--doc-border-strong);
+      .search-kbd {
+        font-family: var(--doc-font-mono);
+        font-size: 10.5px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--doc-surface-subtle);
+        color: var(--doc-text-muted);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .icon-btn:hover,
+        .github-btn:hover,
+        .search-trigger:hover {
+          color: var(--doc-text);
+          border-color: var(--doc-border-strong);
+        }
       }
 
       .icon-btn:active,
-      .github-btn:active {
+      .github-btn:active,
+      .search-trigger:active {
         transform: scale(0.97);
       }
 
@@ -205,37 +253,42 @@ import { DocsThemeService } from "../services/docs-theme.service";
         .nav-links {
           gap: 0.85rem;
         }
-        .github-text {
+        .github-text,
+        .search-label,
+        .search-kbd {
           display: none;
         }
       }
 
       @media (max-width: 480px) {
         .header-inner {
-          gap: 0.5rem;
-          padding: 0 0.85rem;
+          gap: 0.45rem;
+          padding: 0 0.75rem;
         }
         .header-left {
-          gap: 0.55rem;
+          gap: 0.5rem;
           min-width: 0;
         }
         .brand-logo {
-          height: 20px;
+          height: 18px;
         }
         .nav-links {
-          gap: 0.55rem;
+          gap: 0.5rem;
         }
         .nav-link {
-          font-size: 13px;
+          font-size: 12.5px;
         }
         .header-actions {
-          gap: 6px;
+          gap: 5px;
           flex-shrink: 0;
         }
         .icon-btn,
-        .github-btn {
-          height: 30px;
-          padding: 0 8px;
+        .github-btn,
+        .search-trigger {
+          height: 28px;
+          width: 28px;
+          padding: 0;
+          justify-content: center;
         }
       }
     `,
@@ -243,4 +296,5 @@ import { DocsThemeService } from "../services/docs-theme.service";
 })
 export class SiteHeaderComponent {
   readonly theme = inject(DocsThemeService);
+  readonly search = inject(DocsSearchService);
 }

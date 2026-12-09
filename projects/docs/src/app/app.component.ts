@@ -2,12 +2,13 @@ import { Component, inject } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
 import { SiteHeaderComponent } from "./components/site-header.component";
 import { SiteFooterComponent } from "./components/site-footer.component";
+import { DocsSearchModalComponent } from "./components/docs-search-modal.component";
 import { DocsThemeService } from "./services/docs-theme.service";
 
 @Component({
   selector: "app-root",
   standalone: true,
-  imports: [RouterOutlet, SiteHeaderComponent, SiteFooterComponent],
+  imports: [RouterOutlet, SiteHeaderComponent, SiteFooterComponent, DocsSearchModalComponent],
   template: `
     <div class="docs-app" [class.dark]="theme.darkMode()">
       <app-site-header />
@@ -15,6 +16,7 @@ import { DocsThemeService } from "./services/docs-theme.service";
         <router-outlet />
       </div>
       <app-site-footer />
+      <app-docs-search-modal />
     </div>
   `,
   styles: [

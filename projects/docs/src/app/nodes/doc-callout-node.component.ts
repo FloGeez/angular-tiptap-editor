@@ -55,15 +55,15 @@ const CALLOUT_CYCLE: CalloutKind[] = ["tip", "info", "warning"];
       .doc-callout {
         display: flex;
         align-items: flex-start;
-        gap: 10px;
-        margin: 1.15rem 0;
-        padding: 0.85rem 1rem;
-        border-radius: 10px;
+        gap: 12px;
+        margin: 1.75rem 0;
+        padding: 1.15rem 1.35rem;
+        border-radius: 12px;
         border: 1px solid var(--doc-info-border);
         background: var(--doc-info-bg);
         color: var(--doc-info-text);
-        font-size: 0.92rem;
-        line-height: 1.55;
+        font-size: 0.95rem;
+        line-height: 1.6;
         transition:
           background-color 160ms var(--ease-out),
           border-color 160ms var(--ease-out),
@@ -105,8 +105,10 @@ const CALLOUT_CYCLE: CalloutKind[] = ["tip", "info", "warning"];
         cursor: pointer;
       }
 
-      .callout-icon.is-editable:hover {
-        background: color-mix(in srgb, currentColor 12%, transparent);
+      @media (hover: hover) and (pointer: fine) {
+        .callout-icon.is-editable:hover {
+          background: color-mix(in srgb, currentColor 12%, transparent);
+        }
       }
 
       .callout-icon.is-editable:active {

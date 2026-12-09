@@ -19,66 +19,78 @@ const STATUS_LABELS: Record<StatusKind, string> = {
   imports: [CommonModule],
   template: `
     <div class="metric-node" [attr.data-status]="status()">
-      <div class="metric-controls" contenteditable="false">
-        <button
-          type="button"
-          class="status-pill"
-          [attr.data-status]="status()"
-          (mousedown)="$event.stopPropagation()"
-          (click)="cycleStatus($event)"
-          title="Click to cycle status (undoable with Ctrl+Z)">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>{{ statusLabel() }}</span>
-        </button>
+      <div class="metric-head" contenteditable="false">
+        <div class="metric-controls">
+          <button
+            type="button"
+            class="status-pill"
+            [attr.data-status]="status()"
+            (mousedown)="$event.stopPropagation()"
+            (click)="cycleStatus($event)"
+            title="Click to cycle status (undoable with Ctrl+Z)">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>{{ statusLabel() }}</span>
+          </button>
 
-        <button
-          type="button"
-          class="vote-btn"
-          (mousedown)="$event.stopPropagation()"
-          (click)="incrementVotes($event)"
-          title="Click to increment ProseMirror attribute">
-          <svg
-            viewBox="0 0 24 24"
-            width="12"
-            height="12"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true">
-            <path d="m18 15-6-6-6 6" />
-          </svg>
-          <span>{{ votes() }}</span>
-        </button>
+          <button
+            type="button"
+            class="vote-btn"
+            (mousedown)="$event.stopPropagation()"
+            (click)="incrementVotes($event)"
+            title="Click to increment ProseMirror attribute">
+            <svg
+              viewBox="0 0 24 24"
+              width="12"
+              height="12"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="m18 15-6-6-6 6" />
+            </svg>
+            <span>{{ votes() }}</span>
+          </button>
+        </div>
+
+        <span class="metric-tag">Angular Node</span>
       </div>
 
       <div class="metric-body"></div>
-
-      <span class="metric-tag" contenteditable="false">Angular Node</span>
     </div>
   `,
   styles: [
     `
       .metric-node {
         display: flex;
-        align-items: center;
-        gap: 10px;
+        flex-direction: column;
+        gap: 0.75rem;
+        height: 100%;
         margin: 0.75rem 0;
-        padding: 0.65rem 0.8rem;
-        border-radius: 10px;
-        background: var(--doc-surface-subtle);
-        box-shadow: inset 0 0 0 1px var(--doc-border);
-        font-size: 0.92rem;
-        line-height: 1.45;
+        padding: 1.15rem 1.25rem;
+        border-radius: 12px;
+        background: var(--doc-surface);
+        box-shadow:
+          0 0 0 1px var(--doc-border),
+          0 2px 8px rgba(15, 23, 42, 0.03);
+        font-size: 0.94rem;
+        line-height: 1.55;
+      }
+
+      .metric-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        user-select: none;
       }
 
       .metric-controls {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
         flex-shrink: 0;
-        user-select: none;
       }
 
       .status-pill,
@@ -90,7 +102,7 @@ const STATUS_LABELS: Record<StatusKind, string> = {
         padding: 0 9px;
         border-radius: 6px;
         border: none;
-        background: var(--doc-surface);
+        background: var(--doc-surface-subtle);
         box-shadow: 0 0 0 1px var(--doc-border);
         color: var(--doc-text);
         font-size: 11.5px;
@@ -145,16 +157,6 @@ const STATUS_LABELS: Record<StatusKind, string> = {
         font-size: 10.5px;
         font-weight: 500;
         color: var(--doc-text-muted);
-        user-select: none;
-      }
-
-      @media (max-width: 640px) {
-        .metric-node {
-          flex-wrap: wrap;
-        }
-        .metric-tag {
-          display: none;
-        }
       }
     `,
   ],

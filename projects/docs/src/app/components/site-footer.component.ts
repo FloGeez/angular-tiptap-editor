@@ -49,7 +49,7 @@ import { RouterLink } from "@angular/router";
     `
       .site-footer {
         width: 100%;
-        padding: 2rem 0 3.5rem;
+        padding: 5.5rem 0 6.5rem;
       }
 
       .footer-wrap {
@@ -61,8 +61,8 @@ import { RouterLink } from "@angular/router";
       .closing-card {
         position: relative;
         overflow: hidden;
-        padding: 3.25rem 2.5rem 2.25rem;
-        border-radius: 16px;
+        padding: 4.25rem 3.25rem 2.75rem;
+        border-radius: 18px;
         background: #0b1120;
         color: #f8fafc;
         box-shadow:
@@ -89,7 +89,7 @@ import { RouterLink } from "@angular/router";
         align-items: flex-end;
         justify-content: space-between;
         gap: 2rem;
-        padding-bottom: 2.25rem;
+        padding-bottom: 2.75rem;
         border-bottom: 1px solid rgba(148, 163, 184, 0.16);
         flex-wrap: wrap;
       }
@@ -168,7 +168,7 @@ import { RouterLink } from "@angular/router";
         align-items: baseline;
         justify-content: space-between;
         gap: 1.5rem;
-        padding-top: 1.65rem;
+        padding-top: 2rem;
         flex-wrap: wrap;
       }
 

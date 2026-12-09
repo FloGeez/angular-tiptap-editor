@@ -25,13 +25,12 @@ import {
   createDocsBubbleMenuCustomItems,
   createDocsSlashCommands,
 } from "../utils/docs-editor-extensions";
+import { serializeLivingDocumentToMarkdown } from "../utils/docs-markdown.utils";
 
 const COMPARE_LIVING_HTML = `
 <p><span data-component="inlinePill" data-label="Factual Matrix" data-tone="blue"></span> <span data-component="inlinePill" data-label="Live Pro Table" data-tone="green"></span></p>
 <h1>Compare editors</h1>
-<p>A factual comparison of rich-text editors for Angular. Every option below makes real trade-offs depending on your team, compliance requirements, and budget.</p>
-
-<div data-component="docCallout" data-type="tip">The matrix below is a <strong>real /ATE Pro Table</strong> — hover row or column handles to reorder criteria, click any header to sort or filter by group, or edit verdicts directly.</div>
+<p>A factual comparison of rich-text editors for Angular. The matrix below is a live <strong>/ATE Pro Table</strong> — hover row or column handles to reorder criteria, click any header to sort or filter, or edit cells directly.</p>
 
 <h2>Feature matrix</h2>
 <table>
@@ -62,14 +61,14 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Angular DX</td>
     <td>Ready-to-use UI &amp; Notion mode</td>
-    <td>Toolbar, bubbles, seamless mode</td>
-    <td>Build UI yourself</td>
+    <td>Toolbar, bubbles, seamless</td>
+    <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
     <td>Classic / balloon / inline</td>
     <td>Classic / inline</td>
   </tr>
   <tr>
     <td>Angular DX</td>
-    <td>Reactive Forms (ControlValueAccessor)</td>
+    <td>Reactive Forms (CVA)</td>
     <td>Built-in (CVA)</td>
     <td>Built-in (CVA)</td>
     <td>Built-in (CVA)</td>
@@ -78,40 +77,40 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Authoring</td>
     <td>Word &amp; Excel paste</td>
-    <td>Keep / Merge / Clean prompt (MIT)</td>
-    <td>Build yourself</td>
-    <td>Paid enhanced paste</td>
-    <td>Paid PowerPaste</td>
+    <td><span data-component="inlinePill" data-label="Keep / Merge / Clean" data-tone="green"></span></td>
+    <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
+    <td><span data-component="inlinePill" data-label="Paid paste" data-tone="amber"></span></td>
+    <td><span data-component="inlinePill" data-label="Paid PowerPaste" data-tone="amber"></span></td>
   </tr>
   <tr>
     <td>Authoring</td>
     <td>Pro tables (drag, sort, filter)</td>
-    <td>Handles, drag, typed sort &amp; filters</td>
-    <td>Build yourself</td>
-    <td>Paid add-on</td>
-    <td>Paid add-on</td>
+    <td><span data-component="inlinePill" data-label="Built-in · MIT" data-tone="green"></span></td>
+    <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
+    <td><span data-component="inlinePill" data-label="Paid add-on" data-tone="amber"></span></td>
+    <td><span data-component="inlinePill" data-label="Paid add-on" data-tone="amber"></span></td>
   </tr>
   <tr>
     <td>Authoring</td>
     <td>Block handles &amp; slash menu</td>
     <td>Notion handles + / commands</td>
-    <td>Build yourself</td>
-    <td>Paid slash commands</td>
-    <td>Paid slash commands</td>
+    <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
+    <td><span data-component="inlinePill" data-label="Paid slash" data-tone="amber"></span></td>
+    <td><span data-component="inlinePill" data-label="Paid slash" data-tone="amber"></span></td>
   </tr>
   <tr>
     <td>Authoring</td>
     <td>Floating Table of Contents</td>
     <td>Scroll-spy floating TOC</td>
-    <td>Build yourself</td>
-    <td>Paid document outline</td>
-    <td>Paid table of contents</td>
+    <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
+    <td><span data-component="inlinePill" data-label="Paid outline" data-tone="amber"></span></td>
+    <td><span data-component="inlinePill" data-label="Paid TOC" data-tone="amber"></span></td>
   </tr>
   <tr>
     <td>Media &amp; SSR</td>
     <td>Multi-image batch resize</td>
     <td>Multi-select + batch resize</td>
-    <td>Build yourself</td>
+    <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
     <td>Single image resize</td>
     <td>Single image resize</td>
   </tr>
@@ -135,15 +134,15 @@ const COMPARE_LIVING_HTML = `
     <td>Media &amp; SSR</td>
     <td>Dark mode &amp; i18n</td>
     <td>CSS tokens + 6 locales built-in</td>
-    <td>Build yourself</td>
+    <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
     <td>Built-in</td>
     <td>Built-in</td>
   </tr>
   <tr>
     <td>Licensing</td>
     <td>Commercial-free license</td>
-    <td>100% MIT — no API keys</td>
-    <td>MIT</td>
+    <td><span data-component="inlinePill" data-label="100% MIT" data-tone="green"></span></td>
+    <td><span data-component="inlinePill" data-label="MIT" data-tone="green"></span></td>
     <td>GPLv2+ or commercial</td>
     <td>GPLv2+ or commercial</td>
   </tr>
@@ -264,9 +263,9 @@ const COMPARE_SSR_HTML = `
         [floating]="true"
         positionMode="fixed"
         position="right"
-        variant="minimal"
+        variant="card"
         [hoverExpand]="true"
-        [showTitle]="false" />
+        [showTitle]="true" />
     </main>
   `,
   styles: [
@@ -274,25 +273,51 @@ const COMPARE_SSR_HTML = `
       .living-page {
         position: relative;
         width: 100%;
-        padding-bottom: 2.5rem;
+        padding-bottom: 1rem;
       }
 
       .compare-shell {
-        --ate-h1-size: clamp(2.2rem, 4.1vw, 3.05rem);
+        --ate-h1-size: clamp(2.35rem, 4.3vw, 3.25rem);
         --ate-h1-weight: 700;
         --ate-h1-line-height: 1.08;
-        --ate-h1-letter-spacing: -0.036em;
-        --ate-h1-margin: 0.25em 0 0.4em 0;
-        --ate-h2-size: clamp(1.4rem, 2.3vw, 1.8rem);
+        --ate-h1-letter-spacing: -0.038em;
+        --ate-h1-margin: 0.35em 0 0.4em 0;
+        --ate-h2-size: clamp(1.55rem, 2.5vw, 2rem);
         --ate-h2-weight: 700;
-        --ate-h2-line-height: 1.2;
-        --ate-h2-letter-spacing: -0.025em;
-        --ate-h2-margin: 2.25rem 0 0.75rem 0;
-        --ate-h3-size: 1.08rem;
+        --ate-h2-line-height: 1.18;
+        --ate-h2-letter-spacing: -0.028em;
+        --ate-h2-margin: 4.5rem 0 1.25rem 0;
+        --ate-h3-size: 1.12rem;
         --ate-h3-weight: 650;
-        --ate-h3-margin: 0 0 0.35rem 0;
-        --ate-p-size: 0.98rem;
-        --ate-p-margin: 0.45em 0;
+        --ate-h3-margin: 0 0 0.45rem 0;
+        --ate-p-size: 1rem;
+        --ate-p-margin: 0.55em 0;
+      }
+
+      @media (min-width: 1024px) {
+        .compare-shell.mode-notion ::ng-deep .ProseMirror {
+          padding-top: 3rem;
+        }
+      }
+
+      .compare-shell ::ng-deep .ProseMirror > h1 + p {
+        max-width: 62ch;
+        font-size: 1.08rem;
+        line-height: 1.65;
+        color: var(--doc-text-secondary);
+        margin-bottom: 1.75rem;
+      }
+
+      .compare-shell ::ng-deep .ProseMirror > h2 {
+        margin: 4.5rem 0 1.25rem;
+        padding-top: 3rem;
+        border-top: 1px solid var(--doc-border);
+      }
+
+      .compare-shell ::ng-deep .ProseMirror > h2:first-of-type {
+        margin-top: 3.5rem;
+        padding-top: 0;
+        border-top: none;
       }
 
       /* Highlight the /ATE column inside the native ProseMirror Pro Table */
@@ -330,6 +355,30 @@ const COMPARE_SSR_HTML = `
       .compare-shell ::ng-deep .ProseMirror table td:nth-child(3) {
         background: color-mix(in srgb, var(--doc-primary) 4%, transparent);
         font-weight: 500;
+      }
+
+      .compare-shell ::ng-deep .ProseMirror table .inline-pill {
+        height: auto;
+        min-height: 22px;
+        padding: 3px 8px;
+        font-size: 10.5px;
+        white-space: nowrap;
+      }
+
+      @media (min-width: 960px) {
+        .compare-shell ::ng-deep .ProseMirror > .ate-node-editableCard {
+          display: inline-block;
+          width: calc(33.333% - 0.8rem);
+          vertical-align: top;
+          box-sizing: border-box;
+        }
+        .compare-shell ::ng-deep .ProseMirror > .ate-node-editableCard + .ate-node-editableCard {
+          margin-left: 1.2rem;
+        }
+        .compare-shell ::ng-deep .ProseMirror > .ate-node-editableCard .editable-card {
+          margin: 0.75rem 0;
+          min-height: 272px;
+        }
       }
 
       .compare-shell ::ng-deep .ProseMirror .tableWrapper {
@@ -460,12 +509,7 @@ export class ComparePageComponent implements OnInit {
     }
     const view = this.outputView();
     if (view === "markdown") {
-      try {
-        const md = (editor as unknown as { getMarkdown?: () => string }).getMarkdown?.();
-        this.liveOutput.set(md ?? editor.getHTML());
-      } catch {
-        this.liveOutput.set(editor.getHTML());
-      }
+      this.liveOutput.set(serializeLivingDocumentToMarkdown(editor));
     } else if (view === "json") {
       this.liveOutput.set(JSON.stringify(editor.getJSON(), null, 2));
     }

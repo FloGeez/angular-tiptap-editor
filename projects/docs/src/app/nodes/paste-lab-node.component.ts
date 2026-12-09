@@ -37,8 +37,8 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
   styles: [
     `
       .paste-lab {
-        margin: 1rem 0 1.5rem;
-        border-radius: 12px;
+        margin: 2rem 0;
+        border-radius: 14px;
         background: var(--doc-surface);
         box-shadow:
           0 0 0 1px var(--doc-border),
@@ -51,7 +51,7 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem 1rem;
-        padding: 0.7rem 1rem;
+        padding: 0.95rem 1.35rem;
         background: #0b1120;
         color: #e2e8f0;
         border-bottom: 1px solid rgba(148, 163, 184, 0.18);
@@ -110,8 +110,14 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
           transform 120ms var(--ease-out);
       }
 
-      .copy-word-btn:hover {
-        background: #1d4ed8;
+      @media (hover: hover) and (pointer: fine) {
+        .copy-word-btn:hover {
+          background: #1d4ed8;
+        }
+        .paste-docs-link:hover {
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
       }
 
       .copy-word-btn.copied {
@@ -129,14 +135,9 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
         text-decoration: none;
       }
 
-      .paste-docs-link:hover {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-
       .paste-zone {
-        padding: 1rem 1.15rem;
-        min-height: 74px;
+        padding: 1.5rem;
+        min-height: 108px;
         color: var(--doc-text);
       }
 
@@ -161,8 +162,8 @@ export class PasteLabNodeComponent extends AteAngularNodeView {
     }
 
     const html =
-      `<p class="MsoNormal" style="mso-margin-top-alt:auto;color:#1d4ed8;background-color:#fef08a;font-size:17px;">` +
-      `<strong>Q2 Revenue Summary:</strong> Enterprise accounts grew ` +
+      `<p class="MsoNormal" style="mso-margin-top-alt:auto;margin-bottom:14px;font-family:Georgia,serif;font-size:17px;color:#1d4ed8;">` +
+      `<span style="background-color:#fef08a;color:#92400e;"><strong>Q2 Revenue Summary:</strong></span> Enterprise accounts grew ` +
       `<span style="color:#059669;">+34% YoY</span> across EMEA and NA.</p>`;
     const plain = "Q2 Revenue Summary: Enterprise accounts grew +34% YoY across EMEA and NA.";
 

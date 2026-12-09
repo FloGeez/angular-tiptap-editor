@@ -18,7 +18,11 @@ config: AteEditorConfig = {
           const current = editor.getAttributes("resizableImage")["alt"] || "";
           const next = window.prompt("Alt text:", current);
           if (next !== null) {
-            editor.chain().focus().updateAttributes("resizableImage", { alt: next }).run();
+            editor
+              .chain()
+              .focus()
+              .updateAttributes("resizableImage", { alt: next })
+              .run();
           }
         },
       },

@@ -52,9 +52,9 @@ const TONE_LABELS: Record<CardTone, string> = {
   styles: [
     `
       .editable-card {
-        margin: 1rem 0;
-        padding: 1.25rem 1.4rem;
-        border-radius: 14px;
+        margin: 1.75rem 0;
+        padding: 2rem 2.25rem;
+        border-radius: 16px;
         background: var(--doc-surface);
         box-shadow:
           0 0 0 1px var(--doc-border),
@@ -64,6 +64,12 @@ const TONE_LABELS: Record<CardTone, string> = {
           background-color 180ms var(--ease-out),
           box-shadow 180ms var(--ease-out),
           color 180ms var(--ease-out);
+      }
+
+      @media (max-width: 640px) {
+        .editable-card {
+          padding: 1.4rem 1.25rem;
+        }
       }
 
       .editable-card[data-tone="dark"] {
@@ -84,8 +90,8 @@ const TONE_LABELS: Record<CardTone, string> = {
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
-        margin-bottom: 0.75rem;
-        padding-bottom: 0.65rem;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.9rem;
         border-bottom: 1px solid var(--doc-border);
         user-select: none;
         flex-wrap: wrap;
@@ -174,9 +180,17 @@ const TONE_LABELS: Record<CardTone, string> = {
         color: #93c5fd;
       }
 
-      .card-doc-link:hover {
-        text-decoration: underline;
-        text-underline-offset: 3px;
+      @media (hover: hover) and (pointer: fine) {
+        .card-tone-btn:hover {
+          color: var(--doc-text);
+        }
+        .editable-card[data-tone="dark"] .card-tone-btn:hover {
+          color: #f8fafc;
+        }
+        .card-doc-link:hover {
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
       }
 
       .card-body {

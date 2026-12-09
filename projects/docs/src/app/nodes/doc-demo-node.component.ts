@@ -56,10 +56,19 @@ import { DocsThemeService } from "../services/docs-theme.service";
         color: var(--doc-text);
         cursor: pointer;
         font-weight: 600;
+        transition:
+          border-color 140ms var(--ease-out),
+          color 140ms var(--ease-out),
+          transform 140ms var(--ease-out);
       }
-      .counter-btn:hover {
-        border-color: var(--doc-primary);
-        color: var(--doc-primary);
+      @media (hover: hover) and (pointer: fine) {
+        .counter-btn:hover {
+          border-color: var(--doc-primary);
+          color: var(--doc-primary);
+        }
+      }
+      .counter-btn:active {
+        transform: scale(0.96);
       }
       .counter-val {
         min-width: 20px;
@@ -217,11 +226,10 @@ const DEMO_CONTENTS: Record<string, string> = {
         font-size: 12px;
         font-weight: 500;
         cursor: pointer;
-      }
-
-      .demo-action-btn:hover {
-        background: var(--doc-primary);
-        color: #ffffff;
+        transition:
+          background-color 140ms var(--ease-out),
+          color 140ms var(--ease-out),
+          transform 140ms var(--ease-out);
       }
 
       .locale-pills {
@@ -239,6 +247,27 @@ const DEMO_CONTENTS: Record<string, string> = {
         font-size: 11px;
         font-weight: 600;
         cursor: pointer;
+        transition:
+          border-color 140ms var(--ease-out),
+          color 140ms var(--ease-out),
+          background-color 140ms var(--ease-out),
+          transform 140ms var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .demo-action-btn:hover {
+          background: var(--doc-primary);
+          color: #ffffff;
+        }
+        .locale-pill:hover {
+          color: var(--doc-text);
+          border-color: var(--doc-border-strong);
+        }
+      }
+
+      .demo-action-btn:active,
+      .locale-pill:active {
+        transform: scale(0.96);
       }
 
       .locale-pill.active {

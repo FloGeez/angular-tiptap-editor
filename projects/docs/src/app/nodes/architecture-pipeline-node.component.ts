@@ -255,18 +255,18 @@ const CAPABILITIES: CapabilityItem[] = [
   styles: [
     `
       .arch-wrap {
-        margin: 1.25rem 0 0.5rem;
+        margin: 2rem 0 0;
         user-select: none;
       }
 
       .pipeline-card {
-        padding: 1.15rem 1.25rem;
-        border-radius: 14px;
+        padding: 1.85rem 2rem;
+        border-radius: 16px;
         background: var(--doc-surface);
         box-shadow:
           0 0 0 1px var(--doc-border),
           0 2px 8px rgba(15, 23, 42, 0.03);
-        margin-bottom: 1.75rem;
+        margin-bottom: 3rem;
       }
 
       .pipeline-top {
@@ -274,7 +274,7 @@ const CAPABILITIES: CapabilityItem[] = [
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
-        margin-bottom: 1rem;
+        margin-bottom: 1.5rem;
         flex-wrap: wrap;
       }
 
@@ -296,12 +296,23 @@ const CAPABILITIES: CapabilityItem[] = [
         cursor: pointer;
         transition:
           background-color 140ms var(--ease-out),
-          color 140ms var(--ease-out);
+          color 140ms var(--ease-out),
+          transform 140ms var(--ease-out);
       }
 
-      .lane-tab:hover {
-        background: var(--doc-hover);
-        color: var(--doc-text);
+      @media (hover: hover) and (pointer: fine) {
+        .lane-tab:hover {
+          background: var(--doc-hover);
+          color: var(--doc-text);
+        }
+        .lane-link:hover {
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
+      }
+
+      .lane-tab:active {
+        transform: scale(0.97);
       }
 
       .lane-tab.active {
@@ -315,11 +326,6 @@ const CAPABILITIES: CapabilityItem[] = [
         font-weight: 500;
         color: var(--doc-primary);
         text-decoration: none;
-      }
-
-      .lane-link:hover {
-        text-decoration: underline;
-        text-underline-offset: 3px;
       }
 
       .pipeline-svg {
@@ -401,10 +407,11 @@ const CAPABILITIES: CapabilityItem[] = [
       }
 
       .lane-detail {
-        margin: 0.85rem 0 0 !important;
-        padding-top: 0.75rem;
+        margin: 1.35rem 0 0 !important;
+        padding-top: 1.1rem;
         border-top: 1px solid var(--doc-border);
-        font-size: 0.9rem !important;
+        font-size: 0.95rem !important;
+        line-height: 1.6 !important;
         color: var(--doc-text-secondary) !important;
       }
 
@@ -412,7 +419,7 @@ const CAPABILITIES: CapabilityItem[] = [
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         border-top: 1px solid var(--doc-border);
-        column-gap: 2rem;
+        column-gap: 3rem;
       }
 
       .index-row {
@@ -420,7 +427,7 @@ const CAPABILITIES: CapabilityItem[] = [
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        padding: 0.9rem 0.5rem;
+        padding: 1.2rem 0.65rem;
         border-bottom: 1px solid var(--doc-border);
         text-decoration: none;
         transition: background-color 140ms var(--ease-out);
@@ -465,8 +472,8 @@ const CAPABILITIES: CapabilityItem[] = [
       .index-foot {
         display: flex;
         align-items: center;
-        gap: 1.75rem;
-        margin-top: 1.25rem;
+        gap: 2rem;
+        margin-top: 1.75rem;
         flex-wrap: wrap;
       }
 
@@ -480,6 +487,9 @@ const CAPABILITIES: CapabilityItem[] = [
       }
 
       @media (max-width: 780px) {
+        .pipeline-card {
+          padding: 1.25rem;
+        }
         .index-list {
           grid-template-columns: 1fr;
         }

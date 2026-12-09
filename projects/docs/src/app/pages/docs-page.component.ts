@@ -13,10 +13,12 @@ import {
   ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
 } from "angular-tiptap-editor";
 import { DocsCatalogService } from "../services/docs-catalog.service";
+import { DocsSearchService } from "../services/docs-search.service";
 import { DocsThemeService } from "../services/docs-theme.service";
 import { SeoService } from "../services/seo.service";
 import { DOC_CALLOUT_NODE } from "../nodes/doc-callout-node.component";
 import { DOC_DEMO_NODE } from "../nodes/doc-demo-node.component";
+import { DocsCodeHighlightExtension } from "../utils/docs-code-highlight.extension";
 import {
   expandDirectivesForEditor,
   serializeEditorToDirectiveMarkdown,
@@ -37,6 +39,14 @@ import {
     <div class="docs-layout">
       <!-- Left Docs Navigation -->
       <aside class="docs-sidebar" aria-label="Documentation navigation">
+        <button
+          type="button"
+          class="sidebar-search-btn"
+          (click)="search.open()">
+          <span>Search docs…</span>
+          <kbd>⌘K</kbd>
+        </button>
+
         @for (group of groupedPages(); track group.section) {
           <div class="nav-group">
             <div class="nav-group-title">{{ group.section }}</div>
@@ -130,9 +140,9 @@ import {
         [floating]="true"
         positionMode="fixed"
         position="right"
-        variant="minimal"
+        variant="card"
         [hoverExpand]="true"
-        [showTitle]="false" />
+        [showTitle]="true" />
     </div>
   `,
   styles: [
@@ -152,7 +162,41 @@ import {
         top: calc(var(--doc-header-height) + 2.5rem);
         display: flex;
         flex-direction: column;
-        gap: 1.75rem;
+        gap: 1.5rem;
+      }
+
+      .sidebar-search-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--doc-border);
+        background: var(--doc-surface);
+        color: var(--doc-text-muted);
+        font-size: 12.5px;
+        cursor: pointer;
+        transition:
+          color 140ms var(--ease-out),
+          border-color 140ms var(--ease-out);
+      }
+
+      .sidebar-search-btn kbd {
+        font-family: var(--doc-font-mono);
+        font-size: 10.5px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--doc-surface-subtle);
+        color: var(--doc-text-muted);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .sidebar-search-btn:hover {
+          color: var(--doc-text);
+          border-color: var(--doc-border-strong);
+        }
       }
 
       .nav-group {
@@ -187,9 +231,11 @@ import {
           border-color 140ms var(--ease-out);
       }
 
-      .sidebar-link:hover {
-        color: var(--doc-text);
-        border-left-color: var(--doc-border-strong);
+      @media (hover: hover) and (pointer: fine) {
+        .sidebar-link:hover {
+          color: var(--doc-text);
+          border-left-color: var(--doc-border-strong);
+        }
       }
 
       .sidebar-link.active {
@@ -243,9 +289,11 @@ import {
           transform 140ms var(--ease-out);
       }
 
-      .doc-action-btn:hover {
-        color: var(--doc-text);
-        border-color: var(--doc-border-strong);
+      @media (hover: hover) and (pointer: fine) {
+        .doc-action-btn:hover {
+          color: var(--doc-text);
+          border-color: var(--doc-border-strong);
+        }
       }
 
       .doc-action-btn:active,
@@ -266,6 +314,31 @@ import {
         background: var(--doc-code-bg);
         color: var(--doc-code-text);
         overflow: hidden;
+        transform-origin: top center;
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        transition:
+          opacity 180ms var(--ease-out),
+          transform 180ms var(--ease-out);
+      }
+
+      @starting-style {
+        .md-drawer {
+          opacity: 0;
+          transform: translateY(-4px) scale(0.99);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .md-drawer {
+          transition: opacity 160ms ease;
+        }
+        @starting-style {
+          .md-drawer {
+            opacity: 0;
+            transform: none;
+          }
+        }
       }
 
       .md-drawer-head {
@@ -294,6 +367,8 @@ import {
         padding: 12px 14px;
         max-height: 320px;
         overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
         font-family: var(--doc-font-mono);
         font-size: 12px;
         line-height: 1.55;
@@ -326,8 +401,10 @@ import {
         text-align: right;
       }
 
-      .pager-link:hover {
-        border-color: var(--doc-border-strong);
+      @media (hover: hover) and (pointer: fine) {
+        .pager-link:hover {
+          border-color: var(--doc-border-strong);
+        }
       }
 
       .pager-link:active {
@@ -385,6 +462,7 @@ import {
 export class DocsPageComponent {
   private route = inject(ActivatedRoute);
   private catalog = inject(DocsCatalogService);
+  readonly search = inject(DocsSearchService);
   private theme = inject(DocsThemeService);
   private registry = inject(AteEditorRegistry);
   private seo = inject(SeoService);
@@ -441,6 +519,7 @@ export class DocsPageComponent {
       slashCommands: { ...ATE_DEFAULT_SLASH_COMMANDS_CONFIG },
       blockControls: editing ? "inside" : "none",
       angularNodes: [DOC_CALLOUT_NODE, DOC_DEMO_NODE],
+      tiptapExtensions: [DocsCodeHighlightExtension],
     };
   });
 

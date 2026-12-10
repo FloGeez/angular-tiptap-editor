@@ -175,6 +175,15 @@ export function serializeLivingDocumentToMarkdown(editor: Editor): string {
     .trim();
 }
 
+/**
+ * Markdown of one top-level block of a living document (as returned by node.toJSON()),
+ * or "" for blocks that have none, like the home page "/" key. Joined with blank lines,
+ * these give serializeLivingDocumentToMarkdown().
+ */
+export function serializeLivingBlockToMarkdown(nodeJson: unknown): string {
+  return serializeBlockNode(nodeJson as SimpleJsonNode);
+}
+
 function serializeBlockList(nodes: SimpleJsonNode[]): string[] {
   const out: string[] = [];
   for (const node of nodes) {

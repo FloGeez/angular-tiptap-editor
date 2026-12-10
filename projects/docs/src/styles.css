@@ -829,6 +829,41 @@ kbd {
   }
 }
 
+/* Split view: the page gets about half the screen, so its type steps down a size */
+app-doc-source-swap .swap.split .home-shell,
+app-doc-source-swap .swap.split .compare-shell {
+  --ate-h1-size: clamp(2.25rem, 3.4vw, 3rem);
+  --ate-h2-size: clamp(1.5rem, 2vw, 1.85rem);
+  --ate-p-size: 1.02rem;
+}
+
+app-doc-source-swap .swap.split .home-shell :is(.ProseMirror, .ate-content-viewer) > h1 {
+  max-width: 18ch;
+}
+
+app-doc-source-swap
+  .swap.split
+  :is(.home-shell, .compare-shell)
+  :is(.ProseMirror, .ate-content-viewer)
+  > h1
+  + p,
+app-doc-source-swap
+  .swap.split
+  :is(.home-shell, .compare-shell)
+  :is(.ProseMirror, .ate-content-viewer)
+  > h2
+  + p {
+  font-size: 1.05rem;
+}
+
+app-doc-source-swap .swap.split .home-shell :is(.ProseMirror, .ate-content-viewer) > h2 {
+  margin-top: 7rem;
+}
+
+app-doc-source-swap .swap.split .home-shell :is(.ProseMirror, .ate-content-viewer) > h2::before {
+  top: -3.5rem;
+}
+
 /* ===== COMPARE LIVING PAGE ===== */
 .compare-shell {
   --ate-h1-size: clamp(2.5rem, 4.6vw, 3.6rem);

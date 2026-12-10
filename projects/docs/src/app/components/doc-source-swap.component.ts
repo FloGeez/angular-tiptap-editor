@@ -1,18 +1,61 @@
-import { Component, input, signal } from "@angular/core";
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+  viewChild,
+} from "@angular/core";
+import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
+import { Editor } from "@tiptap/core";
 import { DocOutputView } from "./doc-control-bar.component";
+import { serializeLivingBlockToMarkdown } from "../utils/docs-markdown.utils";
+import { highlightCodeToHtml } from "../utils/docs-syntax-highlight.utils";
+
+interface SourceLine {
+  no: number;
+  html: SafeHtml;
+}
+
+/** The source lines of one top-level block of the page. */
+interface SourceSegment {
+  pos: number;
+  lines: SourceLine[];
+  /** Number of the blank line written after the block, if another block follows. */
+  gapNo: number | null;
+}
 
 /**
  * Wraps a living document and, when the dock asks for Markdown or JSON, replaces it in place
  * with its source. Same diagonal wipe as the demo app (clip-path, 0.75s); a plain fade when
  * the system asks for reduced motion.
+ *
+ * With split on, and 1024px of room or more, the page stays on the left and the source file
+ * stays in view on the right. The file glides to the block being read (the one at the reading
+ * line, or the one holding the caret while typing) and marks it on both sides.
  */
 @Component({
   selector: "app-doc-source-swap",
   standalone: true,
+  host: { "(window:scroll)": "onWindowScroll()", "(window:resize)": "onWindowScroll()" },
   template: `
-    <div class="swap" [class.flipped]="view() !== 'none'">
-      <div class="page-pane" [attr.inert]="view() !== 'none' ? '' : null">
+    <div
+      class="swap"
+      [class.flipped]="view() !== 'none' && !sideBySide()"
+      [class.split]="sideBySide()">
+      <div
+        #pagePane
+        class="page-pane"
+        [attr.inert]="view() !== 'none' && !sideBySide() ? '' : null">
         <ng-content />
+        @if (sideBySide()) {
+          <span #blockMarker class="block-marker" aria-hidden="true"></span>
+        }
       </div>
 
       <section
@@ -27,7 +70,31 @@ import { DocOutputView } from "./doc-control-bar.component";
             <span class="doc-mkey-face">{{ copied() ? "Copied" : "Copy" }}</span>
           </button>
         </div>
-        <pre class="source-pre"><code>{{ source() }}</code></pre>
+        @if (sideBySide()) {
+          <div #file class="file">
+            @for (seg of segments(); track $index) {
+              <div
+                class="seg"
+                [class.is-current]="seg.pos === currentPos()"
+                [attr.data-pos]="seg.pos">
+                @for (line of seg.lines; track line.no) {
+                  <div class="ln">
+                    <span class="no" aria-hidden="true">{{ line.no }}</span>
+                    <code class="tx" [innerHTML]="line.html"></code>
+                  </div>
+                }
+              </div>
+              @if (seg.gapNo !== null) {
+                <div class="ln">
+                  <span class="no" aria-hidden="true">{{ seg.gapNo }}</span>
+                  <code class="tx"></code>
+                </div>
+              }
+            }
+          </div>
+        } @else {
+          <pre class="source-pre"><code>{{ source() }}</code></pre>
+        }
       </section>
     </div>
   `,
@@ -57,12 +124,12 @@ import { DocOutputView } from "./doc-control-bar.component";
       }
 
       /* Page shown: the page sets the height, the source waits folded on the right edge */
-      .swap:not(.flipped) .page-pane {
+      .swap:not(.flipped):not(.split) .page-pane {
         position: relative;
         z-index: 1;
       }
 
-      .swap:not(.flipped) .source-pane {
+      .swap:not(.flipped):not(.split) .source-pane {
         position: absolute;
         inset: 0;
         z-index: 2;
@@ -122,14 +189,143 @@ import { DocOutputView } from "./doc-control-bar.component";
         color: var(--doc-code-text);
       }
 
+      /* ===== Split: page on the left, the file held in view on the right ===== */
+      .swap.split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+        align-items: start;
+      }
+
+      .swap.split .page-pane {
+        position: relative;
+        min-width: 0;
+      }
+
+      .swap.split .source-pane {
+        position: sticky;
+        top: var(--doc-header-offset, 64px);
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - var(--doc-header-offset, 64px));
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        background: var(--doc-code-bg);
+        border-left: 1px solid var(--doc-code-border);
+        clip-path: none;
+        transition: top 240ms var(--ease-out);
+        animation: splitIn 260ms var(--ease-out);
+      }
+
+      .swap.split .source-head {
+        position: static;
+        flex-shrink: 0;
+        padding: 0.7rem 0.9rem 0.7rem 1.25rem;
+        background: var(--doc-code-bar);
+        border-bottom: 1px solid var(--doc-code-border);
+      }
+
+      .swap.split .source-title {
+        font-size: 13.5px;
+      }
+
+      .file {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 0.75rem 0 7rem;
+        font-family: var(--doc-font-mono);
+        font-size: 12.5px;
+        line-height: 1.65;
+        color: var(--doc-code-text);
+      }
+
+      .seg {
+        position: relative;
+        transition: background-color 200ms var(--ease-out);
+      }
+
+      .seg.is-current {
+        background: color-mix(in srgb, var(--doc-mark) 16%, transparent);
+      }
+
+      .seg.is-current::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: var(--doc-mark);
+      }
+
+      .ln {
+        display: grid;
+        grid-template-columns: 3.6em minmax(0, 1fr);
+        column-gap: 1em;
+        padding-right: 1.25rem;
+      }
+
+      .no {
+        text-align: right;
+        color: var(--doc-text-muted);
+        opacity: 0.6;
+        font-variant-numeric: tabular-nums;
+        user-select: none;
+      }
+
+      .seg.is-current .no {
+        opacity: 1;
+      }
+
+      .tx {
+        min-height: 1.65em;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: inherit;
+        background: none;
+        padding: 0;
+      }
+
+      /* The block being read, marked in the page margin */
+      .block-marker {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 3px;
+        height: 0;
+        border-radius: 2px;
+        background: var(--doc-mark);
+        pointer-events: none;
+        transition:
+          transform 220ms var(--ease-out),
+          height 220ms var(--ease-out);
+      }
+
+      @keyframes splitIn {
+        from {
+          opacity: 0;
+          transform: translateX(16px);
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
+        .swap.split .source-pane {
+          animation: none;
+        }
+        .block-marker,
+        .seg {
+          transition: none;
+        }
         .source-head {
           transition: none;
         }
         .source-pane {
           transition: opacity 200ms linear;
         }
-        .swap:not(.flipped) .source-pane {
+        .swap:not(.flipped):not(.split) .source-pane {
           opacity: 0;
         }
       }
@@ -139,8 +335,92 @@ import { DocOutputView } from "./doc-control-bar.component";
 export class DocSourceSwapComponent {
   readonly view = input<DocOutputView>("none");
   readonly source = input<string>("");
+  readonly split = input<boolean>(false);
+  /** The editor of the page, read block by block for split view. */
+  readonly editor = input<Editor | null>(null);
 
+  private readonly injector = inject(Injector);
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly pagePane = viewChild<ElementRef<HTMLElement>>("pagePane");
+  private readonly file = viewChild<ElementRef<HTMLElement>>("file");
+  private readonly blockMarker = viewChild<ElementRef<HTMLElement>>("blockMarker");
+
+  readonly segments = signal<SourceSegment[]>([]);
+  /** Position of the top-level block being read or edited. */
+  readonly currentPos = signal<number | null>(null);
   readonly copied = signal(false);
+
+  /** Whether the screen has room for the page and its source side by side. */
+  private readonly wide = signal(false);
+
+  readonly sideBySide = computed(() => this.split() && this.wide() && this.view() !== "none");
+
+  private glideFrame = 0;
+  private scrollFrame = 0;
+
+  constructor() {
+    // Rebuild the file when the document or the format changes
+    effect(
+      () => {
+        this.source();
+        const editor = this.editor();
+        const view = this.view();
+        if (!this.sideBySide() || !editor) {
+          this.segments.set([]);
+          return;
+        }
+        this.segments.set(this.buildSegments(editor, view === "json" ? "json" : "markdown"));
+        afterNextRender(() => this.follow(false), { injector: this.injector });
+      },
+      { allowSignalWrites: true }
+    );
+
+    // While typing, the block holding the caret is the one to show
+    effect(onCleanup => {
+      const editor = this.editor();
+      if (!editor || !this.sideBySide()) {
+        return;
+      }
+      const onSelection = () => {
+        const { $from } = editor.state.selection;
+        if ($from.depth >= 1) {
+          this.currentPos.set($from.before(1));
+          this.follow(true);
+        }
+      };
+      editor.on("selectionUpdate", onSelection);
+      editor.on("update", onSelection);
+      onCleanup(() => {
+        editor.off("selectionUpdate", onSelection);
+        editor.off("update", onSelection);
+      });
+    });
+
+    const destroyRef = inject(DestroyRef);
+    if (typeof window === "undefined" || !window.matchMedia) {
+      return;
+    }
+    destroyRef.onDestroy(() => {
+      cancelAnimationFrame(this.glideFrame);
+      cancelAnimationFrame(this.scrollFrame);
+    });
+
+    const query = window.matchMedia("(min-width: 1024px)");
+    this.wide.set(query.matches);
+    const onChange = (event: MediaQueryListEvent) => this.wide.set(event.matches);
+    query.addEventListener("change", onChange);
+    destroyRef.onDestroy(() => query.removeEventListener("change", onChange));
+  }
+
+  onWindowScroll() {
+    if (!this.sideBySide() || this.scrollFrame) {
+      return;
+    }
+    this.scrollFrame = requestAnimationFrame(() => {
+      this.scrollFrame = 0;
+      this.follow(true, true);
+    });
+  }
 
   copy() {
     if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
@@ -150,5 +430,120 @@ export class DocSourceSwapComponent {
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 1800);
     });
+  }
+
+  private buildSegments(editor: Editor, lang: "markdown" | "json"): SourceSegment[] {
+    const blocks: { pos: number; text: string }[] = [];
+    editor.state.doc.forEach((node, pos) => {
+      const json = node.toJSON();
+      const text =
+        lang === "json" ? JSON.stringify(json, null, 2) : serializeLivingBlockToMarkdown(json);
+      if (text.trim()) {
+        blocks.push({ pos, text });
+      }
+    });
+
+    let no = 1;
+    return blocks.map((block, i) => {
+      const lines = block.text.split("\n").map(line => ({
+        no: no++,
+        html: this.sanitizer.bypassSecurityTrustHtml(highlightCodeToHtml(line, lang)),
+      }));
+      const gapNo = i < blocks.length - 1 ? no++ : null;
+      return { pos: block.pos, lines, gapNo };
+    });
+  }
+
+  private blockElement(pos: number): HTMLElement | null {
+    const editor = this.editor();
+    if (!editor || editor.isDestroyed) {
+      return null;
+    }
+    const dom = editor.view.nodeDOM(pos);
+    return dom instanceof HTMLElement ? dom : null;
+  }
+
+  /** The block under the reading line, a third of the way down the screen. */
+  private blockAtReadingLine(): number | null {
+    const readingLine = window.innerHeight * 0.33;
+    let found: number | null = null;
+    for (const seg of this.segments()) {
+      const el = this.blockElement(seg.pos);
+      if (!el) {
+        continue;
+      }
+      if (el.getBoundingClientRect().top <= readingLine) {
+        found = seg.pos;
+      } else {
+        break;
+      }
+    }
+    return found ?? this.segments()[0]?.pos ?? null;
+  }
+
+  /**
+   * Marks the current block in the page margin and glides the file so the block's lines sit
+   * at the same height as the block, kept inside the visible part of the file.
+   */
+  private follow(animate: boolean, fromScroll = false) {
+    if (!this.sideBySide()) {
+      return;
+    }
+    if (fromScroll || this.currentPos() === null) {
+      this.currentPos.set(this.blockAtReadingLine());
+    }
+    const pos = this.currentPos();
+    const file = this.file()?.nativeElement;
+    const page = this.pagePane()?.nativeElement;
+    if (pos === null || !file || !page) {
+      return;
+    }
+    let seg = file.querySelector<HTMLElement>(`.seg[data-pos="${pos}"]`);
+    if (!seg) {
+      // The caret is in a block without source (the "/" key): use the closest one above
+      const above = this.segments()
+        .filter(s => s.pos <= pos)
+        .pop();
+      seg = above ? file.querySelector<HTMLElement>(`.seg[data-pos="${above.pos}"]`) : null;
+    }
+    const block = this.blockElement(pos);
+    if (!seg || !block) {
+      return;
+    }
+
+    const blockRect = block.getBoundingClientRect();
+    const pageRect = page.getBoundingClientRect();
+    const marker = this.blockMarker()?.nativeElement;
+    if (marker) {
+      marker.style.transform = `translate(${Math.round(blockRect.left - pageRect.left - 18)}px, ${Math.round(blockRect.top - pageRect.top)}px)`;
+      marker.style.height = `${Math.round(blockRect.height)}px`;
+    }
+
+    const fileRect = file.getBoundingClientRect();
+    const wanted = Math.min(
+      Math.max(blockRect.top - fileRect.top, 24),
+      Math.max(file.clientHeight * 0.4, 24)
+    );
+    const target = Math.max(0, seg.offsetTop - wanted);
+    this.glideTo(file, target, animate);
+  }
+
+  private glideTo(file: HTMLElement, target: number, animate: boolean) {
+    cancelAnimationFrame(this.glideFrame);
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!animate || reduce) {
+      file.scrollTop = target;
+      return;
+    }
+    const step = () => {
+      const delta = target - file.scrollTop;
+      if (Math.abs(delta) < 1) {
+        file.scrollTop = target;
+        return;
+      }
+      file.scrollTop += delta * 0.22;
+      this.glideFrame = requestAnimationFrame(step);
+    };
+    this.glideFrame = requestAnimationFrame(step);
   }
 }

@@ -177,10 +177,15 @@ const HOME_SSR_HTML = `
         [(mode)]="editorMode"
         [(locale)]="editorLocale"
         [(outputView)]="outputView"
+        [(split)]="splitView"
         (localePicked)="showTranslatedMenu()"
         (resetDoc)="resetDocument()" />
 
-      <app-doc-source-swap [view]="outputView()" [source]="liveOutput()">
+      <app-doc-source-swap
+        [view]="outputView()"
+        [source]="liveOutput()"
+        [split]="splitView()"
+        [editor]="liveEditor()?.editor() ?? null">
         <div
           class="living-shell home-shell"
           [class.mode-notion]="editorMode() === 'notion'"
@@ -270,6 +275,7 @@ export class HomePageComponent implements OnInit {
   readonly editorMode = signal<DocEditorMode>("notion");
   readonly editorLocale = signal<DocLocale>("en");
   readonly outputView = signal<DocOutputView>("none");
+  readonly splitView = signal(false);
   readonly liveOutput = signal("");
   readonly isDirty = signal(false);
 
@@ -376,6 +382,7 @@ export class HomePageComponent implements OnInit {
   /** After a language change, open the block menu so the translated labels show at once. */
   showTranslatedMenu() {
     this.outputView.set("none");
+    this.splitView.set(false);
     afterNextRender(
       () => {
         const editor = this.liveEditor()?.editor();

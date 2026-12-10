@@ -119,7 +119,7 @@ interface DocLanguage {
           class="doc-mkey"
           [class.is-on]="outputView() === 'none'"
           [attr.aria-pressed]="outputView() === 'none'"
-          (click)="outputView.set('none')">
+          (click)="showPage()">
           <span class="doc-mkey-face">Page</span>
         </button>
         <button
@@ -139,6 +139,29 @@ interface DocLanguage {
           <span class="doc-mkey-face">JSON</span>
         </button>
       </div>
+
+      <button
+        type="button"
+        class="doc-mkey split-key"
+        [class.is-on]="split()"
+        [attr.aria-pressed]="split()"
+        title="Show the page and its source side by side"
+        (click)="toggleSplit()">
+        <span class="doc-mkey-face">
+          <svg
+            viewBox="0 0 16 16"
+            width="13"
+            height="13"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true">
+            <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2" />
+            <path d="M8 2.75v10.5" />
+          </svg>
+          Split
+        </span>
+      </button>
 
       @if (isDirty()) {
         <span class="dock-sep" aria-hidden="true"></span>
@@ -225,6 +248,13 @@ interface DocLanguage {
         display: inline-flex;
         align-items: center;
         gap: 10px;
+      }
+
+      /* Side by side needs room: no Split key below 1024px */
+      @media (max-width: 1023px) {
+        .split-key {
+          display: none;
+        }
       }
 
       .reset-key .doc-mkey-face {
@@ -370,6 +400,8 @@ export class DocControlBarComponent {
   readonly mode = model<DocEditorMode>("notion");
   readonly locale = model<DocLocale>("en");
   readonly outputView = model<DocOutputView>("none");
+  /** Page and source side by side instead of the source replacing the page. */
+  readonly split = model<boolean>(false);
 
   readonly resetDoc = output<void>();
   /** A language was picked from the list (not emitted when the same one is picked again). */
@@ -377,6 +409,23 @@ export class DocControlBarComponent {
 
   readonly langOpen = signal(false);
   readonly mobileMenuOpen = signal(false);
+
+  showPage() {
+    this.outputView.set("none");
+    this.split.set(false);
+  }
+
+  /** Split shows the Markdown next to the page unless JSON is already chosen. */
+  toggleSplit() {
+    if (this.split()) {
+      this.showPage();
+      return;
+    }
+    this.split.set(true);
+    if (this.outputView() === "none") {
+      this.outputView.set("markdown");
+    }
+  }
 
   currentLanguage(): DocLanguage {
     return this.languages.find(l => l.code === this.locale()) ?? this.languages[0];

@@ -1,39 +1,49 @@
 /* /ATE Official Site — Crafted Design Tokens & Motion Primitives */
 :root {
-  --doc-bg: #fafbfd;
+  /* Paper and ink, taken from the /ATE keycap logo */
+  --doc-bg: #f5f7fc;
   --doc-surface: #ffffff;
-  --doc-surface-subtle: #f1f5f9;
-  --doc-hover: rgba(15, 23, 42, 0.045);
+  --doc-surface-subtle: #ebeff7;
+  --doc-hover: rgba(14, 26, 58, 0.045);
   --doc-active: rgba(37, 99, 235, 0.08);
-  --doc-border: #e2e8f0;
-  --doc-border-strong: #cbd5e1;
+  --doc-border: #dce2ee;
+  --doc-border-strong: #c3ccdd;
 
-  --doc-text: #0f172a;
-  --doc-text-secondary: #475569;
-  --doc-text-muted: #64748b;
+  --doc-text: #0e1a3a;
+  --doc-text-secondary: #4a5672;
+  --doc-text-muted: #6b7690;
 
+  /* The key: face and its shadow */
   --doc-primary: #2563eb;
-  --doc-primary-hover: #1d4ed8;
+  --doc-primary-hover: #153ca9;
   --doc-primary-soft: rgba(37, 99, 235, 0.08);
+  --doc-key-shadow: #153ca9;
 
-  --doc-code-bg: #0f172a;
-  --doc-code-text: #e2e8f0;
-  --doc-code-border: #1e293b;
+  /* Selection yellow: marks what can be edited or typed */
+  --doc-mark: #ffe14d;
+  --doc-mark-soft: rgba(255, 225, 77, 0.45);
 
-  --doc-tip-bg: #f0fdf4;
-  --doc-tip-border: #bbf7d0;
-  --doc-tip-text: #166534;
+  --doc-code-bg: #ebeff7;
+  --doc-code-text: #0e1a3a;
+  --doc-code-border: #dce2ee;
+  --doc-code-bar: #e2e7f2;
 
-  --doc-info-bg: #eff6ff;
-  --doc-info-border: #bfdbfe;
-  --doc-info-text: #1e40af;
+  --doc-tip-bg: #f0f7f1;
+  --doc-tip-border: #c7e3cc;
+  --doc-tip-text: #1d5b2b;
 
-  --doc-warn-bg: #fefce8;
-  --doc-warn-border: #fde68a;
-  --doc-warn-text: #854d0e;
+  --doc-info-bg: #eef3fe;
+  --doc-info-border: #c9d8fb;
+  --doc-info-text: #153ca9;
 
-  --doc-font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --doc-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --doc-warn-bg: #fff9db;
+  --doc-warn-border: #f3dd78;
+  --doc-warn-text: #6b4e00;
+
+  --doc-font-sans: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --doc-font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --doc-font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Emil Kowalski custom easing curves */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -41,10 +51,22 @@
 
   --doc-header-height: 64px;
   --doc-max-width: 1140px;
+  --doc-measure: 68ch;
 
   --ate-primary: #2563eb;
-  --ate-primary-hover: #1d4ed8;
-  --ate-border-color: #e2e8f0;
+  --ate-primary-hover: #153ca9;
+  --ate-border-color: #dce2ee;
+  --ate-text: #0e1a3a;
+  --ate-text-primary: #0e1a3a;
+  --ate-text-secondary: #4a5672;
+  --ate-border: #dce2ee;
+  --ate-surface-secondary: #f5f7fc;
+  --ate-surface-tertiary: #ebeff7;
+  --ate-highlight-bg: #ffe14d;
+  --ate-highlight-color: #0e1a3a;
+  --ate-selection-bg: rgba(255, 225, 77, 0.55);
+  --ate-tooltip-bg: #0e1a3a;
+  --ate-tooltip-color: #e8edf7;
 }
 
 :root.dark,
@@ -58,33 +80,49 @@ body.dark,
   --doc-border: #1e293b;
   --doc-border-strong: #334155;
 
-  --doc-text: #f8fafc;
-  --doc-text-secondary: #94a3b8;
-  --doc-text-muted: #64748b;
+  --doc-text: #e8edf7;
+  --doc-text-secondary: #a7b2cc;
+  --doc-text-muted: #7d89a6;
 
-  --doc-primary: #3b82f6;
-  --doc-primary-hover: #60a5fa;
-  --doc-primary-soft: rgba(59, 130, 246, 0.14);
+  --doc-primary: #5b93f7;
+  --doc-primary-hover: #8ab2fa;
+  --doc-primary-soft: rgba(91, 147, 247, 0.15);
+  --doc-key-shadow: #1e3a8a;
+
+  --doc-mark: #ffe14d;
+  --doc-mark-soft: rgba(255, 225, 77, 0.22);
 
   --doc-code-bg: #0b1120;
-  --doc-code-text: #e2e8f0;
+  --doc-code-text: #dfe6f5;
   --doc-code-border: #1e293b;
+  --doc-code-bar: #0f172a;
 
-  --doc-tip-bg: rgba(20, 83, 45, 0.3);
-  --doc-tip-border: rgba(34, 197, 94, 0.34);
-  --doc-tip-text: #86efac;
+  --doc-tip-bg: rgba(46, 125, 66, 0.16);
+  --doc-tip-border: rgba(99, 190, 120, 0.32);
+  --doc-tip-text: #9fdcaf;
 
-  --doc-info-bg: rgba(30, 58, 138, 0.3);
-  --doc-info-border: rgba(59, 130, 246, 0.36);
-  --doc-info-text: #93c5fd;
+  --doc-info-bg: rgba(59, 130, 246, 0.14);
+  --doc-info-border: rgba(91, 147, 247, 0.34);
+  --doc-info-text: #a9c6fb;
 
-  --doc-warn-bg: rgba(113, 63, 18, 0.3);
-  --doc-warn-border: rgba(234, 179, 8, 0.36);
-  --doc-warn-text: #fde047;
+  --doc-warn-bg: rgba(255, 225, 77, 0.1);
+  --doc-warn-border: rgba(255, 225, 77, 0.3);
+  --doc-warn-text: #ffe68a;
 
-  --ate-primary: #3b82f6;
-  --ate-primary-hover: #60a5fa;
+  --ate-primary: #5b93f7;
+  --ate-primary-hover: #8ab2fa;
   --ate-border-color: #1e293b;
+  --ate-highlight-bg: rgba(255, 225, 77, 0.32);
+  --ate-highlight-color: #fff6c7;
+  --ate-selection-bg: rgba(255, 225, 77, 0.3);
+}
+
+/* The editor sets its code colours on its own host: override them there (beats :host) */
+:root angular-tiptap-editor,
+:root ate-content-viewer {
+  --ate-code-block-background: var(--doc-code-bg);
+  --ate-code-block-color: var(--doc-code-text);
+  --ate-code-block-border-color: var(--doc-code-border);
 }
 
 *,
@@ -115,31 +153,252 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* Syntax highlighting tokens on dark code surfaces */
+::selection {
+  background: var(--doc-mark-soft);
+  color: inherit;
+}
+
+/* Every keyboard key on the site is drawn as a key from the logo */
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.7em;
+  height: 1.7em;
+  padding: 0 0.42em;
+  border-radius: 0.38em;
+  background: var(--doc-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--doc-border-strong),
+    0 2px 0 var(--doc-border-strong);
+  color: var(--doc-text);
+  font-family: var(--doc-font-sans);
+  font-size: 0.78em;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: 0.12em;
+}
+
+/* ===== KEYS =====
+   Buttons are drawn like the A, T and E keycaps of the logo: a face sitting on a darker
+   base that shows on both sides and more at the bottom (logo: 4px sides, 1px top, 9px
+   bottom on a 50x48 key). Pressing moves the face down onto the base. */
+.doc-key {
+  --doc-key-base: var(--doc-key-shadow);
+  --doc-key-top: var(--doc-primary);
+  --doc-key-ink: #fff;
+  --doc-key-travel: 5px;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  padding: 1px 4px 9px;
+  border: none;
+  border-radius: 13px;
+  background: var(--doc-key-base);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.doc-key-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 auto;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: var(--doc-key-top);
+  color: var(--doc-key-ink);
+  font-family: var(--doc-font-sans);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateY(0);
+  transition:
+    transform 80ms var(--ease-out),
+    background-color 150ms var(--ease-out);
+}
+
+.doc-key:active .doc-key-face {
+  transform: translateY(var(--doc-key-travel));
+}
+
+.doc-key:focus-visible {
+  outline: 2px solid var(--doc-primary);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .doc-key:hover .doc-key-face {
+    background: color-mix(in srgb, var(--doc-key-top) 92%, #fff);
+  }
+}
+
+.doc-key-plain {
+  --doc-key-base: var(--doc-border-strong);
+  --doc-key-top: var(--doc-surface);
+  --doc-key-ink: var(--doc-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .doc-key-plain:hover .doc-key-face {
+    background: var(--doc-surface-subtle);
+  }
+}
+
+.doc-key-square {
+  width: 62px;
+  height: 60px;
+  flex-shrink: 0;
+}
+
+.doc-key-square .doc-key-face {
+  height: auto;
+  padding: 0;
+}
+
+/* Small keys for toolbars (dock, playground). Same build as .doc-key at toolbar size:
+   2px sides, 1px top, 4px bottom. A key that is on stays pressed and turns blue, like a
+   lock key. Containers can recolor them through the --mk-* variables. */
+.doc-mkey {
+  --mk-base: var(--doc-border-strong);
+  --mk-top: var(--doc-surface);
+  --mk-ink: var(--doc-text-secondary);
+  --mk-ink-hover: var(--doc-text);
+  --mk-top-hover: var(--doc-surface-subtle);
+  --mk-on-base: var(--doc-key-shadow);
+  --mk-on-top: var(--doc-primary);
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  padding: 1px 2px 4px;
+  border: none;
+  border-radius: 8px;
+  background: var(--mk-base);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: background-color 150ms var(--ease-out);
+}
+
+.doc-mkey-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--mk-top);
+  color: var(--mk-ink);
+  font-family: var(--doc-font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateY(0);
+  transition:
+    transform 80ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+
+.doc-mkey:active .doc-mkey-face {
+  transform: translateY(3px);
+}
+
+.doc-mkey.is-on {
+  background: var(--mk-on-base);
+}
+
+.doc-mkey.is-on .doc-mkey-face {
+  background: var(--mk-on-top);
+  color: #fff;
+  transform: translateY(2px);
+}
+
+.doc-mkey:focus-visible {
+  outline: 2px solid var(--doc-primary);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .doc-mkey:not(.is-on):hover .doc-mkey-face {
+    background: var(--mk-top-hover);
+    color: var(--mk-ink-hover);
+  }
+}
+
+/* Keys that belong together sit close, like a row on a keyboard */
+.doc-mkey-row {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-mkey-face {
+    transition:
+      background-color 150ms linear,
+      color 150ms linear;
+  }
+}
+
+/* Syntax highlighting: light paper by default, night code in dark mode */
 .tok-cm {
-  color: #64748b;
+  color: #6b7690;
   font-style: italic;
 }
 .tok-kw {
-  color: #7dd3fc;
+  color: #153ca9;
+  font-weight: 500;
 }
 .tok-str {
-  color: #86efac;
+  color: #1d6b3a;
 }
 .tok-type {
-  color: #fde68a;
+  color: #8a3ffc;
 }
 .tok-fn {
-  color: #93c5fd;
+  color: #2563eb;
 }
 .tok-num {
-  color: #fcd34d;
+  color: #b5480b;
 }
 .tok-attr {
-  color: #bae6fd;
+  color: #0f6a8a;
 }
 .tok-tag {
-  color: #7dd3fc;
+  color: #153ca9;
+}
+
+:root.dark .tok-cm {
+  color: #7d89a6;
+}
+:root.dark .tok-kw,
+:root.dark .tok-tag {
+  color: #8ab2fa;
+}
+:root.dark .tok-str {
+  color: #9fdcaf;
+}
+:root.dark .tok-type {
+  color: #c4a5ff;
+}
+:root.dark .tok-fn {
+  color: #a9c6fb;
+}
+:root.dark .tok-num {
+  color: #ffc58a;
+}
+:root.dark .tok-attr {
+  color: #8fd6ee;
 }
 
 ::-webkit-scrollbar {
@@ -242,15 +501,78 @@ a:focus-visible {
   }
 }
 
-/* Pro Dev Docs code blocks + refined inline code */
+/* ===== DOCUMENT TYPOGRAPHY =====
+   Every page is a document: headings in the grotesque, reading text in the serif,
+   lines kept under 68 characters, figures (tables, demos, cards) at full width. */
+.living-shell,
+.docs-article {
+  --ate-prose-max-width: var(--doc-measure);
+  --ate-text-color: var(--doc-text);
+  --ate-link-color: var(--doc-primary);
+  --ate-link-hover-color: var(--doc-primary-hover);
+}
+
+:is(.living-shell, .docs-article) :is(.ProseMirror, .ate-content-viewer) :is(h1, h2, h3, h4) {
+  font-family: var(--doc-font-sans);
+  color: var(--doc-text);
+  text-wrap: balance;
+}
+
+:is(.living-shell, .docs-article) :is(.ProseMirror, .ate-content-viewer) :is(p, li, blockquote) {
+  font-family: var(--doc-font-serif);
+  font-optical-sizing: auto;
+  text-wrap: pretty;
+}
+
+/* Tables and UI inside the document stay in the grotesque */
+:is(.living-shell, .docs-article)
+  :is(.ProseMirror, .ate-content-viewer)
+  :is(table, th, td)
+  :is(p, li) {
+  font-family: var(--doc-font-sans);
+}
+
+:is(.living-shell, .docs-article) :is(.ProseMirror, .ate-content-viewer) a {
+  color: var(--doc-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, var(--doc-primary) 45%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.living-shell, .docs-article) :is(.ProseMirror, .ate-content-viewer) a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+:is(.living-shell, .docs-article) :is(.ProseMirror, .ate-content-viewer) mark {
+  padding: 0 0.12em;
+  border-radius: 2px;
+  background: var(--doc-mark);
+  color: #0e1a3a;
+}
+
+:is(.living-shell, .docs-article) :is(.ProseMirror, .ate-content-viewer) table {
+  font-family: var(--doc-font-sans);
+  font-size: 0.9rem;
+}
+
+:is(.living-shell, .docs-article) :is(.ProseMirror, .ate-content-viewer) th {
+  font-weight: 650;
+  color: var(--doc-text);
+  background: var(--doc-surface-subtle);
+}
+
+/* Code blocks + inline code */
 .docs-article :is(.ProseMirror, .ate-content-viewer) :not(pre) > code,
 .living-shell :is(.ProseMirror, .ate-content-viewer) :not(pre) > code {
   font-family: var(--doc-font-mono);
-  font-size: 0.855em;
-  padding: 0.14em 0.42em;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--doc-text) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--doc-border) 85%, transparent);
+  font-size: 0.82em;
+  padding: 0.12em 0.38em;
+  border-radius: 4px;
+  background: var(--doc-surface-subtle);
+  border: none;
   color: var(--doc-text);
 }
 
@@ -258,7 +580,7 @@ a:focus-visible {
   position: relative;
   margin: 1.5rem 0;
   padding: 0 1.25rem 1.1rem;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid var(--doc-code-border);
   background: var(--doc-code-bg);
   color: var(--doc-code-text);
@@ -287,26 +609,25 @@ a:focus-visible {
   margin: 0 -1.25rem 0.9rem;
   padding: 7px 12px 7px 14px;
   border-bottom: 1px solid var(--doc-code-border);
-  background: rgba(15, 23, 42, 0.72);
-  font-family: var(--doc-font-mono);
-  font-size: 11px;
+  background: var(--doc-code-bar);
+  font-family: var(--doc-font-sans);
+  font-size: 12px;
   user-select: none;
 }
 
 .docs-code-lang {
-  letter-spacing: 0.05em;
-  color: #94a3b8;
-  font-weight: 600;
+  color: var(--doc-text-muted);
+  font-weight: 500;
 }
 
 .docs-code-copy {
   padding: 2px 9px;
   border-radius: 6px;
-  border: 1px solid #334155;
-  background: transparent;
-  color: #e2e8f0;
+  border: 1px solid var(--doc-border-strong);
+  background: var(--doc-surface);
+  color: var(--doc-text-secondary);
   font-family: var(--doc-font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   transition:
@@ -318,8 +639,8 @@ a:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .docs-code-copy:hover {
-    border-color: #64748b;
-    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--doc-text-muted);
+    color: var(--doc-text);
   }
 }
 
@@ -328,8 +649,8 @@ a:focus-visible {
 }
 
 .docs-code-copy.copied {
-  border-color: #22c55e;
-  color: #86efac;
+  border-color: var(--doc-tip-border);
+  color: var(--doc-tip-text);
 }
 
 /* Checked task items remain clearly legible in both light & dark modes */
@@ -383,28 +704,32 @@ a:focus-visible {
 
 /* ===== HOME LIVING PAGE ===== */
 .home-shell {
-  --ate-h1-size: clamp(2.25rem, 5.4vw, 4.35rem);
-  --ate-h1-weight: 700;
-  --ate-h1-line-height: 1.05;
-  --ate-h1-letter-spacing: -0.045em;
+  --ate-h1-size: clamp(2.5rem, 6vw, 4.75rem);
+  --ate-h1-weight: 800;
+  --ate-h1-line-height: 1;
+  --ate-h1-letter-spacing: -0.04em;
   --ate-h1-margin: 1.15rem 0 1.35rem 0;
-  --ate-h2-size: clamp(1.8rem, 3vw, 2.4rem);
-  --ate-h2-weight: 700;
-  --ate-h2-line-height: 1.14;
-  --ate-h2-letter-spacing: -0.034em;
+  --ate-h2-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  --ate-h2-weight: 750;
+  --ate-h2-line-height: 1.08;
+  --ate-h2-letter-spacing: -0.032em;
   --ate-h2-margin: 12.5rem 0 0.9rem 0;
-  --ate-h3-size: 1.28rem;
-  --ate-h3-weight: 650;
+  --ate-h3-size: 1.3rem;
+  --ate-h3-weight: 700;
   --ate-h3-margin: 1.5rem 0 0.65rem 0;
-  --ate-p-size: 1.05rem;
+  --ate-p-size: 1.125rem;
   --ate-p-margin: 0.75em 0;
-  --ate-line-height: 1.68;
+  --ate-line-height: 1.62;
+}
+
+.home-shell :is(.ProseMirror, .ate-content-viewer) > h1 {
+  max-width: 14ch;
 }
 
 .home-shell :is(.ProseMirror, .ate-content-viewer) > h1 + p {
-  max-width: 56ch;
-  font-size: 1.18rem;
-  line-height: 1.65;
+  max-width: 52ch;
+  font-size: 1.3rem;
+  line-height: 1.55;
   color: var(--doc-text-secondary);
   margin: 0;
 }
@@ -438,8 +763,8 @@ a:focus-visible {
 
 .home-shell :is(.ProseMirror, .ate-content-viewer) > h2 + p {
   max-width: 58ch;
-  font-size: 1.08rem;
-  line-height: 1.68;
+  font-size: 1.16rem;
+  line-height: 1.6;
   color: var(--doc-text-secondary);
   margin: 0 0 2.75rem 0;
 }
@@ -500,9 +825,9 @@ a:focus-visible {
 
 /* ===== COMPARE LIVING PAGE ===== */
 .compare-shell {
-  --ate-h1-size: clamp(2.4rem, 4.4vw, 3.4rem);
-  --ate-h1-weight: 700;
-  --ate-h1-line-height: 1.08;
+  --ate-h1-size: clamp(2.5rem, 4.6vw, 3.6rem);
+  --ate-h1-weight: 800;
+  --ate-h1-line-height: 1.02;
   --ate-h1-letter-spacing: -0.04em;
   --ate-h1-margin: 1rem 0 1.25rem 0;
   --ate-h2-size: clamp(1.6rem, 2.6vw, 2.1rem);
@@ -513,9 +838,9 @@ a:focus-visible {
   --ate-h3-size: 1.15rem;
   --ate-h3-weight: 650;
   --ate-h3-margin: 0 0 0.5rem 0;
-  --ate-p-size: 1.02rem;
+  --ate-p-size: 1.08rem;
   --ate-p-margin: 0.6em 0;
-  --ate-line-height: 1.65;
+  --ate-line-height: 1.6;
 }
 
 .compare-shell :is(.ProseMirror, .ate-content-viewer) > h1 + p {
@@ -555,7 +880,7 @@ a:focus-visible {
 }
 
 .compare-shell :is(.ProseMirror, .ate-content-viewer) table {
-  font-size: 0.875rem;
+  font-size: 0.86rem;
   table-layout: fixed;
 }
 
@@ -621,23 +946,29 @@ a:focus-visible {
 }
 
 /* ===== DOCS ARTICLE ===== */
+.docs-article :is(.ProseMirror, .ate-content-viewer) > h1 + p {
+  font-size: 1.22rem;
+  line-height: 1.55;
+  color: var(--doc-text-secondary);
+}
+
 .docs-article {
-  --ate-h1-size: clamp(2rem, 3.4vw, 2.6rem);
-  --ate-h1-weight: 700;
-  --ate-h1-line-height: 1.14;
+  --ate-h1-size: clamp(2.2rem, 3.8vw, 2.9rem);
+  --ate-h1-weight: 800;
+  --ate-h1-line-height: 1.05;
   --ate-h1-letter-spacing: -0.035em;
   --ate-h1-margin: 0 0 1.25rem 0;
-  --ate-h2-size: 1.55rem;
-  --ate-h2-weight: 680;
+  --ate-h2-size: 1.6rem;
+  --ate-h2-weight: 720;
   --ate-h2-line-height: 1.24;
   --ate-h2-letter-spacing: -0.025em;
   --ate-h2-margin: 3.5rem 0 1rem 0;
-  --ate-h3-size: 1.18rem;
-  --ate-h3-weight: 650;
+  --ate-h3-size: 1.2rem;
+  --ate-h3-weight: 700;
   --ate-h3-margin: 2.25rem 0 0.65rem 0;
-  --ate-p-size: 1.02rem;
-  --ate-p-margin: 1rem 0;
-  --ate-line-height: 1.72;
+  --ate-p-size: 1.0625rem;
+  --ate-p-margin: 0.9rem 0;
+  --ate-line-height: 1.65;
 }
 
 .docs-article :is(.ProseMirror, .ate-content-viewer) > h2 {

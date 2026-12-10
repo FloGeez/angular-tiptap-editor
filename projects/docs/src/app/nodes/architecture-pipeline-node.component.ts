@@ -16,80 +16,31 @@ interface LaneInfo {
 const LANES: LaneInfo[] = [
   {
     id: "paste",
-    label: "Office Paste",
+    label: "Paste",
     detail:
-      "Detects Word, Excel, and Google Docs markup and prompts Keep | Merge | Clean up with single-step Ctrl+Z.",
+      "A paste from Word, Excel or Google Docs is recognized. You keep its formatting, keep part of it or clean it up, and one Ctrl+Z undoes the paste.",
     route: "/docs/paste",
   },
   {
     id: "nodes",
-    label: "Angular Nodes",
+    label: "Your components",
     detail:
-      "Mounts standalone Angular 18+ components with DI, Signals, and editable ProseMirror content slots.",
+      "Standalone Angular components become blocks of the document, with their signals and injected services. Part of their template can hold editable text.",
     route: "/docs/angular-nodes",
   },
   {
     id: "markdown",
-    label: "Lossless Markdown",
+    label: "Markdown",
     detail:
-      "Serializes documents via @tiptap/markdown with targeted HTML fallback only where Markdown has no syntax.",
+      "Markdown loads into the editor and comes back out. What Markdown cannot write, like colored text or a component, is kept as HTML.",
     route: "/docs/markdown",
   },
   {
     id: "ssr",
-    label: "Zero-JS SSR Viewer",
+    label: "Display",
     detail:
-      "Renders identical typography, task lists, tables, and CSS tokens on the server with <ate-content-viewer>.",
-    route: "/docs/forms",
-  },
-];
-
-interface CapabilityItem {
-  title: string;
-  detail: string;
-  route: string;
-}
-
-const CAPABILITIES: CapabilityItem[] = [
-  {
-    title: "Pro tables",
-    detail: "Row & column drag handles, typed sort (date, number, text), multi-column filters",
-    route: "/docs/tables",
-  },
-  {
-    title: "Office & Markdown paste",
-    detail: "Keep / Merge / Clean up prompt for Word, Excel & Google Docs + raw Markdown paste",
-    route: "/docs/paste",
-  },
-  {
-    title: "Angular Nodes",
-    detail: "Standalone components with Signals, DI, undo/redo & editable ProseMirror slots",
-    route: "/docs/angular-nodes",
-  },
-  {
-    title: "Lossless Markdown",
-    detail: "@tiptap/markdown round-trip with automatic HTML fallback for rich blocks",
-    route: "/docs/markdown",
-  },
-  {
-    title: "Slash commands & Turn Into",
-    detail: "Notion-style / menu, block drag-to-reorder, contextual text & block bubble menus",
-    route: "/docs/slash-commands",
-  },
-  {
-    title: "Multi-image & uploads",
-    detail: "Multi-select batch resize, drag-drop, presets & custom async upload handler",
-    route: "/docs/images",
-  },
-  {
-    title: "Reactive Forms & SSR viewer",
-    detail: "ControlValueAccessor + zero-JS <ate-content-viewer> for Angular SSR & SSG",
-    route: "/docs/forms",
-  },
-  {
-    title: "Theming, TOC & i18n",
-    detail: "Floating scroll-spy Table of Contents, dark mode, CSS tokens, 6 locales built-in",
-    route: "/docs/theming-i18n",
+      "Saved HTML is shown with <ate-content-viewer>: same styles as the editor, rendered on the server, without loading the editor.",
+    route: "/docs/ssr-viewer",
   },
 ];
 
@@ -121,7 +72,7 @@ const CAPABILITIES: CapabilityItem[] = [
             [routerLink]="currentLane().route"
             class="lane-link"
             (mousedown)="$event.stopPropagation()">
-            Read guide →
+            Read the guide
           </a>
         </div>
 
@@ -134,7 +85,7 @@ const CAPABILITIES: CapabilityItem[] = [
             rx="7"
             class="pipe-box"
             [class.is-active]="activeLane() === 'paste'" />
-          <text x="75" y="30" text-anchor="middle" class="pipe-text">Word / Excel</text>
+          <text x="75" y="30" text-anchor="middle" class="pipe-text">Paste from Word</text>
 
           <rect
             x="10"
@@ -144,7 +95,7 @@ const CAPABILITIES: CapabilityItem[] = [
             rx="7"
             class="pipe-box"
             [class.is-active]="activeLane() === 'nodes'" />
-          <text x="75" y="66" text-anchor="middle" class="pipe-text">Angular DI</text>
+          <text x="75" y="66" text-anchor="middle" class="pipe-text">Your components</text>
 
           <rect
             x="10"
@@ -154,7 +105,7 @@ const CAPABILITIES: CapabilityItem[] = [
             rx="7"
             class="pipe-box"
             [class.is-active]="activeLane() === 'markdown'" />
-          <text x="75" y="102" text-anchor="middle" class="pipe-text">Markdown</text>
+          <text x="75" y="102" text-anchor="middle" class="pipe-text">Markdown in</text>
 
           <path d="M140 26 H204 C228 26 228 62 258 62" class="pipe-track" />
           <path d="M140 62 H258" class="pipe-track" />
@@ -165,8 +116,8 @@ const CAPABILITIES: CapabilityItem[] = [
           <path d="M140 98 H204 C228 98 228 62 258 62" class="pipe-pulse delay-2" />
 
           <rect x="258" y="36" width="164" height="52" rx="10" class="pipe-hub" />
-          <text x="340" y="59" text-anchor="middle" class="pipe-hub-title">/ATE Core</text>
-          <text x="340" y="75" text-anchor="middle" class="pipe-hub-sub">Tiptap v3 + Signals</text>
+          <text x="340" y="59" text-anchor="middle" class="pipe-hub-title">/ATE</text>
+          <text x="340" y="76" text-anchor="middle" class="pipe-hub-sub">Tiptap 3 and signals</text>
 
           <path d="M422 62 C452 62 452 26 482 26 H540" class="pipe-track" />
           <path d="M422 62 H540" class="pipe-track" />
@@ -183,8 +134,8 @@ const CAPABILITIES: CapabilityItem[] = [
             height="28"
             rx="7"
             class="pipe-box"
-            [class.is-active]="activeLane() === 'nodes'" />
-          <text x="605" y="30" text-anchor="middle" class="pipe-text">ProseMirror AST</text>
+            [class.is-active]="activeLane() === 'paste' || activeLane() === 'nodes'" />
+          <text x="605" y="30" text-anchor="middle" class="pipe-text">HTML and JSON</text>
 
           <rect
             x="540"
@@ -194,7 +145,7 @@ const CAPABILITIES: CapabilityItem[] = [
             rx="7"
             class="pipe-box"
             [class.is-active]="activeLane() === 'ssr'" />
-          <text x="605" y="66" text-anchor="middle" class="pipe-text">SSR Viewer</text>
+          <text x="605" y="66" text-anchor="middle" class="pipe-text">Content viewer</text>
 
           <rect
             x="540"
@@ -204,51 +155,10 @@ const CAPABILITIES: CapabilityItem[] = [
             rx="7"
             class="pipe-box"
             [class.is-active]="activeLane() === 'markdown'" />
-          <text x="605" y="102" text-anchor="middle" class="pipe-text">Lossless MD</text>
+          <text x="605" y="102" text-anchor="middle" class="pipe-text">Markdown out</text>
         </svg>
 
         <p class="lane-detail">{{ currentLane().detail }}</p>
-      </div>
-
-      <!-- Clean 2-Column Module Index -->
-      <div class="index-list">
-        @for (item of capabilities; track item.title) {
-          <a
-            [routerLink]="item.route"
-            class="index-row"
-            (mousedown)="$event.stopPropagation()">
-            <div class="index-row-main">
-              <span class="index-title">{{ item.title }}</span>
-              <span class="index-detail">{{ item.detail }}</span>
-            </div>
-            <svg
-              viewBox="0 0 24 24"
-              width="15"
-              height="15"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="index-arrow"
-              aria-hidden="true">
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </a>
-        }
-      </div>
-
-      <div class="index-foot">
-        <a routerLink="/compare" class="inline-link" (mousedown)="$event.stopPropagation()">
-          Compare /ATE with CKEditor 5, TinyMCE &amp; ngx-tiptap
-        </a>
-        <a
-          routerLink="/docs/getting-started"
-          class="inline-link"
-          (mousedown)="$event.stopPropagation()">
-          Browse all documentation
-        </a>
       </div>
     </div>
   `,
@@ -261,12 +171,9 @@ const CAPABILITIES: CapabilityItem[] = [
 
       .pipeline-card {
         padding: 1.85rem 2rem;
-        border-radius: 16px;
+        border-radius: 14px;
         background: var(--doc-surface);
-        box-shadow:
-          0 0 0 1px var(--doc-border),
-          0 2px 8px rgba(15, 23, 42, 0.03);
-        margin-bottom: 3rem;
+        box-shadow: 0 0 0 1px var(--doc-border);
       }
 
       .pipeline-top {
@@ -291,8 +198,9 @@ const CAPABILITIES: CapabilityItem[] = [
         border: none;
         background: transparent;
         color: var(--doc-text-secondary);
-        font-size: 12px;
-        font-weight: 500;
+        font-family: var(--doc-font-sans);
+        font-size: 13px;
+        font-weight: 550;
         cursor: pointer;
         transition:
           background-color 140ms var(--ease-out),
@@ -316,14 +224,13 @@ const CAPABILITIES: CapabilityItem[] = [
       }
 
       .lane-tab.active {
-        background: var(--doc-primary-soft);
-        color: var(--doc-primary);
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--doc-primary) 30%, transparent);
+        background: var(--doc-text);
+        color: var(--doc-bg);
       }
 
       .lane-link {
-        font-size: 12.5px;
-        font-weight: 500;
+        font-size: 13.5px;
+        font-weight: 550;
         color: var(--doc-primary);
         text-decoration: none;
       }
@@ -338,10 +245,13 @@ const CAPABILITIES: CapabilityItem[] = [
         fill: var(--doc-bg);
         stroke: var(--doc-border-strong);
         stroke-width: 1;
-        transition: stroke 160ms var(--ease-out);
+        transition:
+          stroke 160ms var(--ease-out),
+          fill 160ms var(--ease-out);
       }
 
       .pipe-box.is-active {
+        fill: var(--doc-primary-soft);
         stroke: var(--doc-primary);
         stroke-width: 1.6;
       }
@@ -351,22 +261,23 @@ const CAPABILITIES: CapabilityItem[] = [
       }
 
       .pipe-text {
-        fill: var(--doc-text-secondary);
-        font-family: var(--doc-font-mono);
-        font-size: 10.5px;
-        font-weight: 500;
+        fill: var(--doc-text);
+        font-family: var(--doc-font-sans);
+        font-size: 11.5px;
+        font-weight: 550;
       }
 
       .pipe-hub-title {
         fill: var(--doc-bg);
-        font-size: 12px;
-        font-weight: 700;
+        font-family: var(--doc-font-sans);
+        font-size: 15px;
+        font-weight: 800;
       }
 
       .pipe-hub-sub {
         fill: color-mix(in srgb, var(--doc-bg) 72%, transparent);
-        font-family: var(--doc-font-mono);
-        font-size: 9px;
+        font-family: var(--doc-font-sans);
+        font-size: 10.5px;
       }
 
       .pipe-track {
@@ -410,88 +321,17 @@ const CAPABILITIES: CapabilityItem[] = [
         margin: 1.35rem 0 0 !important;
         padding-top: 1.1rem;
         border-top: 1px solid var(--doc-border);
-        font-size: 0.95rem !important;
+        max-width: 68ch;
+        min-height: 3.2em;
+        font-family: var(--doc-font-serif);
+        font-size: 1.02rem !important;
         line-height: 1.6 !important;
-        color: var(--doc-text-secondary) !important;
-      }
-
-      .index-list {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        border-top: 1px solid var(--doc-border);
-        column-gap: 3rem;
-      }
-
-      .index-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 1.2rem 0.65rem;
-        border-bottom: 1px solid var(--doc-border);
-        text-decoration: none;
-        transition: background-color 140ms var(--ease-out);
-      }
-
-      .index-row-main {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-
-      .index-title {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--doc-text);
-      }
-
-      .index-detail {
-        font-size: 12.5px;
-        line-height: 1.45;
-        color: var(--doc-text-secondary);
-      }
-
-      .index-arrow {
-        flex-shrink: 0;
-        color: var(--doc-text-muted);
-        transition:
-          transform 150ms var(--ease-out),
-          color 150ms var(--ease-out);
-      }
-
-      @media (hover: hover) and (pointer: fine) {
-        .index-row:hover {
-          background: var(--doc-hover);
-        }
-        .index-row:hover .index-arrow {
-          transform: translateX(3px);
-          color: var(--doc-text);
-        }
-      }
-
-      .index-foot {
-        display: flex;
-        align-items: center;
-        gap: 2rem;
-        margin-top: 1.75rem;
-        flex-wrap: wrap;
-      }
-
-      .inline-link {
-        font-size: 13.5px;
-        font-weight: 500;
-        color: var(--doc-primary);
-        text-decoration: underline;
-        text-underline-offset: 4px;
-        text-decoration-color: color-mix(in srgb, var(--doc-primary) 35%, transparent);
+        color: var(--doc-text) !important;
       }
 
       @media (max-width: 780px) {
         .pipeline-card {
           padding: 1.25rem;
-        }
-        .index-list {
-          grid-template-columns: 1fr;
         }
       }
     `,
@@ -499,16 +339,13 @@ const CAPABILITIES: CapabilityItem[] = [
 })
 export class ArchitecturePipelineNodeComponent extends AteAngularNodeView {
   readonly lanes = LANES;
-  readonly capabilities = CAPABILITIES;
 
   readonly activeLane = computed<LaneId>(() => {
     const raw = this.attributes()["activeLane"] as string;
     return raw === "paste" || raw === "markdown" || raw === "ssr" ? raw : "nodes";
   });
 
-  readonly currentLane = computed(
-    () => LANES.find(l => l.id === this.activeLane()) ?? LANES[1]
-  );
+  readonly currentLane = computed(() => LANES.find(l => l.id === this.activeLane()) ?? LANES[1]);
 
   selectLane(id: LaneId, event: MouseEvent) {
     event.preventDefault();

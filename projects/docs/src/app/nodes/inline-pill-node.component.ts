@@ -43,8 +43,8 @@ const TONE_CYCLE: PillTone[] = ["blue", "green", "slate", "amber"];
         background: color-mix(in srgb, var(--doc-primary) 10%, var(--doc-surface));
         box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--doc-primary) 26%, transparent);
         color: var(--doc-primary);
-        font-family: var(--doc-font-mono);
-        font-size: 11.5px;
+        font-family: var(--doc-font-sans);
+        font-size: 12.5px;
         font-weight: 500;
         line-height: 1;
         user-select: none;
@@ -78,13 +78,13 @@ const TONE_CYCLE: PillTone[] = ["blue", "green", "slate", "amber"];
       }
 
       .inline-pill[data-tone="green"] {
-        background: color-mix(in srgb, #16a34a 11%, var(--doc-surface));
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, #16a34a 28%, transparent);
-        color: #15803d;
+        background: color-mix(in srgb, #1d6b3a 11%, var(--doc-surface));
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, #1d6b3a 28%, transparent);
+        color: #1d5b2b;
       }
 
       :host-context(.dark) .inline-pill[data-tone="green"] {
-        color: #4ade80;
+        color: #9fdcaf;
       }
 
       .inline-pill[data-tone="slate"] {

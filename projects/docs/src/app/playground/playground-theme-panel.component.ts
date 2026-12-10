@@ -1,11 +1,7 @@
 import { Component, computed, inject, input, model, output, signal } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
-import {
-  getIconPreviewSvg,
-  PLAYGROUND_ICON_SETS,
-  PlaygroundIconSetKey,
-} from "./playground-icons";
+import { getIconPreviewSvg, PLAYGROUND_ICON_SETS, PlaygroundIconSetKey } from "./playground-icons";
 import {
   generateThemeCssSnippet,
   PlaygroundThemeTokens,
@@ -24,7 +20,10 @@ interface IconCardVm {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <aside class="studio-drawer left" aria-label="Theme customizer" data-testid="studio-theme-panel">
+    <aside
+      class="studio-drawer left"
+      aria-label="Theme customizer"
+      data-testid="studio-theme-panel">
       <div class="drawer-head">
         <div class="drawer-title">
           <svg
@@ -280,11 +279,8 @@ interface IconCardVm {
       }
 
       .sec-label {
-        font-family: var(--doc-font-mono);
-        font-size: 10.5px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
+        font-size: 12.5px;
+        font-weight: 650;
         color: var(--doc-text-muted);
         margin-bottom: 8px;
       }
@@ -529,19 +525,19 @@ export class PlaygroundThemePanelComponent {
   readonly copiedCss = signal(false);
   readonly presets = THEME_ACCENT_PRESETS;
 
-  readonly iconCards: IconCardVm[] = (Object.keys(PLAYGROUND_ICON_SETS) as PlaygroundIconSetKey[]).map(
-    key => {
-      const set = PLAYGROUND_ICON_SETS[key];
-      return {
-        key,
-        name: set.name,
-        description: set.description,
-        previews: set.preview.map(name =>
-          this.sanitizer.bypassSecurityTrustHtml(getIconPreviewSvg(key, name))
-        ),
-      };
-    }
-  );
+  readonly iconCards: IconCardVm[] = (
+    Object.keys(PLAYGROUND_ICON_SETS) as PlaygroundIconSetKey[]
+  ).map(key => {
+    const set = PLAYGROUND_ICON_SETS[key];
+    return {
+      key,
+      name: set.name,
+      description: set.description,
+      previews: set.preview.map(name =>
+        this.sanitizer.bypassSecurityTrustHtml(getIconPreviewSvg(key, name))
+      ),
+    };
+  });
 
   readonly resolvedPrimary = computed(
     () => this.tokens().primary || (this.darkMode() ? "#3b82f6" : "#2563eb")

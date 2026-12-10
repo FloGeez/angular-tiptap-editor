@@ -18,6 +18,7 @@ import {
 import { DocsThemeService } from "../services/docs-theme.service";
 import { SeoService } from "../services/seo.service";
 import { HOME_HERO_ACTIONS_NODE } from "../nodes/home-hero-actions-node.component";
+import { HOME_SLASH_KEY_NODE } from "../nodes/home-slash-key-node.component";
 import { INLINE_PILL_NODE } from "../nodes/inline-pill-node.component";
 import { DOC_CALLOUT_NODE } from "../nodes/doc-callout-node.component";
 import { HOME_METRIC_NODE } from "../nodes/home-metric-node.component";
@@ -31,118 +32,91 @@ import {
 import { serializeLivingDocumentToMarkdown } from "../utils/docs-markdown.utils";
 
 const HOME_LIVING_HTML = `
-<p><span data-component="inlinePill" data-label="Tiptap v3" data-tone="blue"></span> <span data-component="inlinePill" data-label="Angular 18+ Signals" data-tone="slate"></span> <span data-component="inlinePill" data-label="100% MIT" data-tone="green"></span></p>
-<h1>The rich-text editor<br />Angular deserves.</h1>
-<p>Signal-native rich text editing for Angular 18+ with clean <mark>Word &amp; Excel paste</mark>, editable Angular components inside the document tree, and pro tables — zero API keys.</p>
+<h1>A rich-text editor for Angular, in one component.</h1>
+<p>Tables you can sort and filter, clean paste from Word, Markdown in and out, and your own Angular components inside the text. Built on Tiptap 3 for Angular 18 and later, MIT licensed, no API key.</p>
 <div data-component="homeHeroActions"></div>
+<div data-component="homeSlashKey"></div>
 
-<div data-ate-columns>
-  <div data-ate-column>
-    <div data-component="homeMetric" data-status="shipped" data-votes="24"><strong>Inline-Editable Angular Node</strong> — cycle the status pill, increment the counter, or edit this text directly (<code>Ctrl+Z</code> undoable).</div>
-  </div>
-  <div data-ate-column>
-    <div data-component="homeMetric" data-status="review" data-votes="16"><strong>Custom Slash Commands</strong> — type <code>/card</code>, <code>/2col</code>, <code>/callout</code>, <code>/pill</code>, or <code>/paste</code> on any new line.</div>
-  </div>
-</div>
-
-<h2>Angular components inside the document</h2>
-<p>No static mockups below — every widget is a standalone Angular 18+ component persisted in ProseMirror with Signals, DI, and <code>Ctrl+Z</code> history.</p>
-
-<div data-component="editableCard" data-kicker="contentMode: block" data-tone="dark" data-route="/docs/angular-nodes" data-link-label="Angular Nodes guide">
-  <h3>Real Angular components as editable containers</h3>
-  <p>This dark card is an <code>AteAngularNodeView</code> with <code>contentMode: "block"</code>. Add paragraphs, toggle tasks, or switch its tone in the header above — all tracked by ProseMirror history.</p>
+<h2>Your components, inside the text</h2>
+<p>The card below is an Angular component. It keeps its signals and its injected services, and the text inside it is part of the document: edit it, add a task, switch its color in the corner. Undo works on all of it, and it is saved with the HTML.</p>
+<div data-component="editableCard" data-kicker="Angular component" data-tone="dark" data-route="/docs/angular-nodes" data-link-label="How to build one">
+  <h3>Launch checklist</h3>
+  <p>Everything in this card can be edited, like the rest of the page.</p>
   <ul data-type="taskList">
-    <li data-type="taskItem" data-checked="true"><p>Standalone Angular 18+ component with DI &amp; Signals</p></li>
-    <li data-type="taskItem" data-checked="true"><p>Click <strong>Dark / Cobalt / Surface</strong> above to change node attributes</p></li>
-    <li data-type="taskItem" data-checked="false"><p>Try typing <code>/</code> right here or toggling this task item</p></li>
+    <li data-type="taskItem" data-checked="true"><p>Write the release notes</p></li>
+    <li data-type="taskItem" data-checked="true"><p>Switch the card color from its corner</p></li>
+    <li data-type="taskItem" data-checked="false"><p>Type <code>/</code> here to add a block inside the card</p></li>
   </ul>
 </div>
 
-<h2>Pro tables — drag, sort &amp; filter</h2>
-<p>Hover any row or column edge for drag handles, click column headers to sort dates and budgets, or apply multi-column filters — shipped under MIT.</p>
+<h2>Tables that sort and filter</h2>
+<p>Open a column menu to sort by date, number or text, or to filter rows. Hover the edge of a row or a column to move it, insert next to it or delete it. Filters only hide rows on screen: the saved document does not change.</p>
 <table>
   <tr>
-    <th>Deliverable</th>
-    <th>Module</th>
-    <th>Target</th>
-    <th>Budget (€)</th>
+    <th>Event</th>
+    <th>City</th>
+    <th>Date</th>
+    <th>Seats</th>
     <th>Status</th>
   </tr>
-  <tr>
-    <td>Row &amp; column drag handles</td>
-    <td>Tables</td>
-    <td>2026-04-12</td>
-    <td>12 500</td>
-    <td>Shipped</td>
-  </tr>
-  <tr>
-    <td>Typed sort &amp; multi-column filters</td>
-    <td>Tables</td>
-    <td>2026-04-18</td>
-    <td>9 800</td>
-    <td>Shipped</td>
-  </tr>
-  <tr>
-    <td>Keep / Merge / Clean up paste prompt</td>
-    <td>Clipboard</td>
-    <td>2026-04-24</td>
-    <td>7 400</td>
-    <td>Shipped</td>
-  </tr>
-  <tr>
-    <td>SSR HTML viewer (&lt;ate-content-viewer&gt;)</td>
-    <td>Performance</td>
-    <td>2026-05-02</td>
-    <td>11 200</td>
-    <td>In review</td>
-  </tr>
-  <tr>
-    <td>Multi-image selection &amp; batch resize</td>
-    <td>Media</td>
-    <td>2026-05-09</td>
-    <td>6 900</td>
-    <td>Shipped</td>
-  </tr>
+  <tr><td>Angular Day</td><td>Lyon</td><td>2026-03-12</td><td>420</td><td>Confirmed</td></tr>
+  <tr><td>Frontend Summit</td><td>Berlin</td><td>2026-01-28</td><td>1 200</td><td>Confirmed</td></tr>
+  <tr><td>Web Craft</td><td>Lisbon</td><td>2026-05-07</td><td>650</td><td>Pending</td></tr>
+  <tr><td>Signals Meetup</td><td>Paris</td><td>2026-02-03</td><td>80</td><td>Confirmed</td></tr>
+  <tr><td>Editor Camp</td><td>Madrid</td><td>2026-04-19</td><td>300</td><td>Pending</td></tr>
 </table>
 
-<h2>Clean Word &amp; Excel paste</h2>
-<p>Strips Word XML bloat while keeping headings, lists, and highlights — with a non-blocking prompt to keep, merge, or clean styles.</p>
+<h2>Paste from Word without the mess</h2>
+<p>Word, Excel and Google Docs bring their own fonts, colors and spacing. The editor cleans up Office markup, then keeps what you choose. It can also ask after each paste, without taking the focus away from the writer.</p>
 <div data-component="pasteLab">
-  <p>Click <strong>Copy Word/Docs HTML</strong> in the bar above, click right here, and press <code>Ctrl+V</code> to trigger the real <strong>Keep | Merge | Clean up</strong> prompt.</p>
+  <p>Copy the sample from the bar above, click on this line and paste.</p>
 </div>
 
-<h2>Multi-image selection &amp; batch resize</h2>
-<p>Hold <strong>Ctrl</strong> (or <strong>Cmd</strong>) and click both editor previews to resize them together in one transaction, or click one image for the <code>33% / 50% / 100%</code> presets.</p>
-<div data-ate-columns>
-  <div data-ate-column>
-    <p><img src="assets/ate-preview-light.svg" alt="/ATE Classic mode editor preview in light theme" /></p>
-  </div>
-  <div data-ate-column>
-    <p><img src="assets/ate-preview-dark.svg" alt="/ATE Seamless Notion mode editor preview in dark theme" /></p>
-  </div>
-</div>
+<h2>How it works</h2>
+<p>Everything goes through one document. Content comes in from a paste, your components or Markdown, and leaves as HTML, JSON, Markdown, or a page rendered on the server. Pick a step to see what happens.</p>
+<div data-component="architecturePipeline" data-active-lane="paste"></div>
 
-<h2>One package, zero paywalls</h2>
-<p>Inspect how Word cleanup, Angular DI nodes, lossless Markdown, and zero-JS SSR fit together, or jump straight into any module guide.</p>
-<div data-component="architecturePipeline" data-active-lane="nodes"></div>
+<h2>Set up in three steps</h2>
+<ol>
+  <li><p>Install the package: <code>npm install @flogeez/angular-tiptap-editor</code></p></li>
+  <li><p>Add <code>styles/index.css</code> to <code>angular.json</code> and <code>provideAteEditor()</code> to your providers.</p></li>
+  <li><p>Drop <code>&lt;angular-tiptap-editor [content]="html" /&gt;</code> in a template.</p></li>
+</ol>
+<p>The <a href="/docs/getting-started">installation guide</a> has the full code, and the <a href="/playground">playground</a> writes the config for you.</p>
+
+<h2>Also in the box</h2>
+<ul>
+  <li><p><a href="/docs/columns">Columns</a>: 2 to 4 resizable columns that stack on phones.</p></li>
+  <li><p><a href="/docs/markdown">Markdown</a>: load and export without losing colors or image sizes.</p></li>
+  <li><p><a href="/docs/images">Images</a>: resize several at once, upload to your server, load images behind a token.</p></li>
+  <li><p><a href="/docs/forms">Reactive forms</a>: a form control with validators and the disabled state.</p></li>
+  <li><p><a href="/docs/ssr-viewer">Saved content</a>: display HTML on the server without loading the editor.</p></li>
+  <li><p><a href="/docs/theming-i18n">Theming and languages</a>: CSS variables, dark mode and 6 languages.</p></li>
+</ul>
+<p>Choosing between editors? See <a href="/compare">how /ATE compares</a> with ngx-tiptap, CKEditor 5 and TinyMCE.</p>
 `;
 
 const HOME_SSR_HTML = `
-<h1>The rich-text editor Angular deserves.</h1>
-<p>Signal-native rich text editing for Angular 18+ with clean Word &amp; Excel paste, editable Angular components inside the document tree, and pro tables — zero API keys.</p>
+<h1>A rich-text editor for Angular, in one component.</h1>
+<p>Tables you can sort and filter, clean paste from Word, Markdown in and out, and your own Angular components inside the text. Built on Tiptap 3 for Angular 18 and later, MIT licensed, no API key.</p>
 <p><code>npm install @flogeez/angular-tiptap-editor</code></p>
-<h2>Angular components inside the document</h2>
-<p>Standalone Angular 18+ components persisted in ProseMirror with Signals, DI, and Ctrl+Z history.</p>
-<h2>Pro tables — drag, sort &amp; filter</h2>
-<p>Row and column drag handles, typed sorting, and multi-column filters shipped under MIT.</p>
-<h2>Clean Word &amp; Excel paste</h2>
-<p>Keep, Merge, or Clean up pasted Word, Excel, and Google Docs HTML without layout breakage.</p>
-<h2>Multi-image selection &amp; batch resize</h2>
-<p>Multi-select images with Ctrl/Cmd + click and resize them together in one transaction.</p>
-<h2>One package, zero paywalls</h2>
+<h2>Your components, inside the text</h2>
+<p>Angular components keep their signals and injected services inside the document. Undo works on them, and they are saved with the HTML.</p>
+<h2>Tables that sort and filter</h2>
+<p>Sort by date, number or text, filter rows, and move rows and columns from handles.</p>
+<h2>Paste from Word without the mess</h2>
+<p>Office markup is cleaned up, and you choose what formatting is kept.</p>
+<h2>How it works</h2>
+<p>Content comes in from a paste, your components or Markdown, and leaves as HTML, JSON, Markdown, or a page rendered on the server.</p>
+<h2>Set up in three steps</h2>
+<ol>
+  <li>Install the package.</li>
+  <li>Add the stylesheet and <code>provideAteEditor()</code>.</li>
+  <li>Drop <code>&lt;angular-tiptap-editor&gt;</code> in a template.</li>
+</ol>
+<h2>Also in the box</h2>
 <ul>
-  <li>Pro tables, Office &amp; Markdown paste, Angular Nodes, Lossless Markdown</li>
-  <li>Slash commands &amp; Turn Into, Multi-image resize, Reactive Forms &amp; SSR, Theming, TOC &amp; i18n</li>
+  <li>Columns, Markdown, images, reactive forms, server-side display, theming and 6 languages.</li>
 </ul>
 `;
 
@@ -161,7 +135,7 @@ const HOME_SSR_HTML = `
       <div class="hero-atmosphere" aria-hidden="true"></div>
 
       <app-doc-control-bar
-        hint="Live /ATE document · Edit any text, drag blocks, or type /"
+        hint="This page is a live editor"
         [wordCount]="wordCount()"
         [isDirty]="isDirty()"
         [(mode)]="editorMode"
@@ -178,6 +152,7 @@ const HOME_SSR_HTML = `
           <angular-tiptap-editor
             #liveEditor
             id="home-living-doc"
+            editorId="home-living-doc"
             [content]="livingDocHtml"
             [config]="editorConfig()"
             (editorCreated)="onEditorCreated()"
@@ -190,7 +165,7 @@ const HOME_SSR_HTML = `
       </div>
 
       <ate-table-of-contents
-        editorId="home-living-doc"
+        editor="home-living-doc"
         [floating]="true"
         positionMode="fixed"
         position="right"
@@ -207,7 +182,7 @@ const HOME_SSR_HTML = `
         padding-bottom: 1rem;
       }
 
-      /* Subtle cobalt atmospheric glow + fading dot grid (zero violet) */
+      /* Soft blue glow and a dot grid behind the title, fading out downwards */
       .hero-atmosphere {
         position: absolute;
         inset: 0 0 auto 0;
@@ -304,6 +279,7 @@ export class HomePageComponent implements OnInit {
       paste: { office: "prompt", external: "prompt", markdown: true },
       angularNodes: [
         HOME_HERO_ACTIONS_NODE,
+        HOME_SLASH_KEY_NODE,
         INLINE_PILL_NODE,
         DOC_CALLOUT_NODE,
         HOME_METRIC_NODE,
@@ -328,7 +304,7 @@ export class HomePageComponent implements OnInit {
   ngOnInit() {
     this.seo.update(
       "/ATE — Angular Tiptap Editor",
-      "Signal-based rich-text editor for Angular 18+ built on Tiptap v3. Clean Word/Excel paste, Angular Nodes, and pro tables under MIT."
+      "A rich-text editor for Angular 18+, built on Tiptap 3: sortable tables, clean paste from Word, Markdown and your own Angular components in the text. MIT licensed."
     );
   }
 

@@ -19,9 +19,21 @@ import { DocsThemeService } from "../services/docs-theme.service";
     <div class="inline-counter" contenteditable="false">
       <span class="counter-label">Angular Signal Node</span>
       <div class="counter-controls">
-        <button type="button" class="counter-btn" (mousedown)="$event.stopPropagation()" (click)="step(-1, $event)">−</button>
+        <button
+          type="button"
+          class="counter-btn"
+          (mousedown)="$event.stopPropagation()"
+          (click)="step(-1, $event)">
+          −
+        </button>
         <strong class="counter-val">{{ count() }}</strong>
-        <button type="button" class="counter-btn" (mousedown)="$event.stopPropagation()" (click)="step(1, $event)">+</button>
+        <button
+          type="button"
+          class="counter-btn"
+          (mousedown)="$event.stopPropagation()"
+          (click)="step(1, $event)">
+          +
+        </button>
       </div>
     </div>
   `,
@@ -103,27 +115,31 @@ const INLINE_COUNTER_CONF: AteAngularNode = {
 };
 
 const DEMO_LABELS: Record<string, string> = {
-  notion: "Interactive Demo · Notion Mode",
-  tables: "Interactive Demo · Pro Tables",
-  paste: "Interactive Demo · Office Paste",
-  "angular-nodes": "Interactive Demo · Angular Nodes",
-  markdown: "Interactive Demo · Lossless Markdown",
-  images: "Interactive Demo · Multi-Image Resize",
-  slash: "Interactive Demo · Slash Commands & Turn Into",
-  forms: "Interactive Demo · Forms & Registry",
-  theming: "Interactive Demo · Per-Instance i18n",
+  notion: "Try it: drag a block, or type /",
+  tables: "Try it: sort, filter and move rows",
+  paste: "Try it: paste formatted text",
+  "angular-nodes": "Try it: an Angular component in the text",
+  markdown: "Try it: edit and watch the Markdown",
+  images: "Try it: resize both images at once",
+  slash: "Try it: Turn into and a custom command",
+  forms: "Try it: a field limited to 180 characters",
+  theming: "Try it: one editor, its own language",
+  columns: "Try it: resize or add columns",
+  fonts: "Try it: change the font and size",
 };
 
 const DEMO_CONTENTS: Record<string, string> = {
-  notion: `<h3>Quick Sandbox</h3><p>Hover any block to drag it or click its handle for <strong>Turn Into</strong>. Type <code>/</code> to insert headings, tables, or task lists.</p><ul data-type="taskList"><li data-type="taskItem" data-checked="true"><p>Signals + ChangeDetectionStrategy.OnPush</p></li><li data-type="taskItem" data-checked="false"><p>Try dragging this block or toggling this task</p></li></ul>`,
-  tables: `<table><tr><th>Feature</th><th>Owner</th><th>Status</th><th>Budget (€)</th></tr><tr><td>Row &amp; Col Drag</td><td>Claire</td><td>Shipped</td><td>12 500</td></tr><tr><td>Multi-Column Filters</td><td>Lucas</td><td>Shipped</td><td>9 800</td></tr><tr><td>Office Paste Prompt</td><td>Max</td><td>Shipped</td><td>7 400</td></tr><tr><td>Docs SSG Site</td><td>Sofia</td><td>In Progress</td><td>11 200</td></tr></table>`,
-  paste: `<p>Click <strong>Copy styled Word/Docs HTML</strong> above, then paste (<code>Ctrl+V</code>) below to trigger the non-intrusive <strong>Keep | Merge | Clean up</strong> prompt:</p><p></p>`,
-  "angular-nodes": `<p>The widget below is a live standalone Angular component persisted inside ProseMirror:</p><div data-component="inlineCounter" data-count="4"></div><p>Click <code>+</code> or <code>−</code> and press <code>Ctrl+Z</code> — undo/redo works automatically.</p>`,
-  markdown: `<h3>Lossless Round-Trip</h3><p>Edit this text, add a <strong>bold</strong> word or ==highlight==, and watch the Markdown output below stay in sync.</p><ul><li>Tables, task lists &amp; code blocks</li><li>HTML fallback only where Markdown has no syntax</li></ul>`,
-  images: `<p>Hold <strong>Ctrl</strong> (or <strong>Cmd</strong>) and click both images to resize them together, or click one image for the 33% / 66% / 100% presets:</p><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=460&fit=crop" alt="Alpine sunrise" width="320" /><img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=460&fit=crop" alt="Misty valley" width="320" />`,
-  slash: `<p>Click the handle on the left of this paragraph to open <strong>Turn Into</strong>, or type <code>/meeting</code> on a new line to insert a custom template:</p><p></p>`,
-  forms: `<p>Constrained summary field (<code>maxCharacters: 180</code>) tracked live in <code>AteEditorRegistry</code>. Try typing past the limit or checking the footer counter.</p>`,
-  theming: `<p>Switch the locale selector above (<code>EN</code> / <code>FR</code> / <code>DE</code> / <code>ES</code>) to translate this editor instance independently without affecting the rest of the page.</p>`,
+  notion: `<h3>Release notes</h3><p>Hover a block to see its handle on the left: drag it to move the block, or click it to turn the block into a heading, a list or a quote. Type <code>/</code> on an empty line to insert something new.</p><ul data-type="taskList"><li data-type="taskItem" data-checked="true"><p>Write the summary</p></li><li data-type="taskItem" data-checked="false"><p>Move this task above the summary</p></li></ul>`,
+  tables: `<table><tr><th>Event</th><th>City</th><th>Date</th><th>Seats</th><th>Status</th></tr><tr><td>Angular Day</td><td>Lyon</td><td>2026-03-12</td><td>420</td><td>Confirmed</td></tr><tr><td>Frontend Summit</td><td>Berlin</td><td>2026-01-28</td><td>1 200</td><td>Confirmed</td></tr><tr><td>Web Craft</td><td>Lisbon</td><td>2026-05-07</td><td>650</td><td>Pending</td></tr><tr><td>Signals Meetup</td><td>Paris</td><td>2026-02-03</td><td>80</td><td>Confirmed</td></tr><tr><td>Editor Camp</td><td>Madrid</td><td>2026-04-19</td><td>300</td><td>Pending</td></tr></table>`,
+  paste: `<p>Click <strong>Copy formatted text</strong> above, click in the empty line below and paste. A small bar offers to keep the formatting, merge it with the editor's style or clean it up.</p><p></p>`,
+  "angular-nodes": `<p>The counter below is an Angular component living inside the text:</p><div data-component="inlineCounter" data-count="4"></div><p>Click <code>+</code> or <code>−</code>, then press <code>Ctrl+Z</code>: the change is undone like any other edit.</p>`,
+  markdown: `<h3>Weekly update</h3><p>Edit this text, make a word <strong>bold</strong> or ==highlight== it, and the Markdown below follows.</p><ul><li>Tables, task lists and code blocks stay Markdown</li><li>Colors and alignment become inline HTML</li></ul>`,
+  images: `<p>Hold <strong>Ctrl</strong> (<strong>Cmd</strong> on macOS) and click both images, then drag a side handle: both take the same width. Click a single image for the 33%, 66% and 100% buttons.</p><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=460&fit=crop" alt="Mountains at sunrise" width="320" /><img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=460&fit=crop" alt="A misty valley" width="320" />`,
+  slash: `<p>Click the handle on the left of this paragraph to turn it into a heading or a list. On the empty line below, type <code>/meeting</code> to insert a meeting template added by the page.</p><p></p>`,
+  forms: `<p>This field stops at 180 characters. Keep typing and watch the counter in the footer.</p>`,
+  theming: `<p>Pick another language above, then select some text or type <code>/</code>: the menus of this editor change language, the rest of the page does not.</p>`,
+  columns: `<p>Drag the line between two columns to resize them, double-click it to make them equal again. Type <code>/3col</code> on an empty line to add a row of three columns.</p><div data-ate-columns=""><div data-ate-column=""><h3>Before</h3><p>Pasted text kept its fonts and colors.</p></div><div data-ate-column=""><h3>After</h3><p>Clean up gave it the editor's style.</p></div></div>`,
+  fonts: `<p>Select a few words, then use the <strong>Aa</strong> button to change the font and the <strong>− 16 +</strong> control to change the size.</p>`,
 };
 
 @Component({
@@ -137,7 +153,7 @@ const DEMO_CONTENTS: Record<string, string> = {
 
         @if (feature() === "paste") {
           <button type="button" class="demo-action-btn" (click)="copyStyledSample()">
-            {{ copiedSample() ? "Copied — now Ctrl+V below" : "Copy styled Word/Docs HTML" }}
+            {{ copiedSample() ? "Copied, now paste below" : "Copy formatted text" }}
           </button>
         }
 
@@ -159,8 +175,10 @@ const DEMO_CONTENTS: Record<string, string> = {
       <div class="demo-editor-wrap">
         <angular-tiptap-editor
           [id]="demoEditorId()"
+          [editorId]="demoEditorId()"
           [content]="initialContent()"
           [config]="demoConfig()"
+          (editorCreated)="onDemoEditorCreated()"
           (contentChange)="onDemoContentChange()" />
       </div>
 
@@ -212,7 +230,7 @@ const DEMO_CONTENTS: Record<string, string> = {
       }
 
       .demo-tag {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-family: var(--doc-font-mono);
         font-size: 11.5px;
         color: var(--doc-text-secondary);
       }
@@ -288,16 +306,15 @@ const DEMO_CONTENTS: Record<string, string> = {
       }
 
       .demo-md-label {
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--doc-text-muted);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--doc-text-secondary);
         margin-bottom: 6px;
       }
 
       .demo-md-output pre {
         margin: 0;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-family: var(--doc-font-mono);
         font-size: 12px;
         line-height: 1.5;
         white-space: pre-wrap;
@@ -310,9 +327,7 @@ export class DocDemoNodeComponent extends AteAngularNodeView {
   private registry = inject(AteEditorRegistry);
 
   readonly feature = computed(() => (this.attributes()["feature"] as string) || "notion");
-  readonly demoTitle = computed(
-    () => DEMO_LABELS[this.feature()] ?? `Interactive Demo · ${this.feature()}`
-  );
+  readonly demoTitle = computed(() => DEMO_LABELS[this.feature()] ?? "Try it");
   readonly demoEditorId = computed(() => `doc-demo-${this.feature()}`);
   readonly initialContent = computed(
     () => DEMO_CONTENTS[this.feature()] ?? DEMO_CONTENTS["notion"]
@@ -338,12 +353,16 @@ export class DocDemoNodeComponent extends AteAngularNodeView {
         taskList: true,
         table: true,
         image: feat === "images",
+        fontFamily: feat === "fonts",
+        fontSize: feat === "fonts",
       },
       showBubbleMenu: true,
       bubbleMenu: {
         ...ATE_DEFAULT_BUBBLE_MENU_CONFIG,
         blockType: true,
         highlight: true,
+        fontFamily: feat === "fonts",
+        fontSize: feat === "fonts",
       },
       enableSlashCommands: true,
       slashCommands: {
@@ -369,11 +388,13 @@ export class DocDemoNodeComponent extends AteAngularNodeView {
               ]
             : undefined,
       },
-      blockControls: feat === "notion" || feat === "slash" ? "inside" : "none",
+      blockControls:
+        feat === "notion" || feat === "slash" || feat === "columns" ? "inside" : "none",
       enableTableHandles: feat === "tables",
       enableTableSort: feat === "tables",
       enableTableFilter: feat === "tables",
       enableImageMultiSelect: feat === "images",
+      enableColumns: feat === "columns",
       imageSizes: feat === "images" ? { small: "33%", medium: "66%", large: "100%" } : undefined,
       paste: feat === "paste" ? { office: "prompt", external: "prompt" } : undefined,
       angularNodes: feat === "angular-nodes" ? [INLINE_COUNTER_CONF] : [],
@@ -384,6 +405,11 @@ export class DocDemoNodeComponent extends AteAngularNodeView {
       minHeight: "140px",
     };
   });
+
+  onDemoEditorCreated() {
+    // The registry entry is added right after editorCreated fires.
+    queueMicrotask(() => this.onDemoContentChange());
+  }
 
   onDemoContentChange() {
     if (this.feature() !== "markdown") {

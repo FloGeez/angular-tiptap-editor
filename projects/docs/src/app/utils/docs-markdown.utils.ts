@@ -64,6 +64,7 @@ export function serializeEditorToDirectiveMarkdown(editor: Editor, baseMarkdown:
 function inlineMarkdownToHtml(text: string): string {
   return text
     .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\*([^*]+)\*/g, "<em>$1</em>");
 }
@@ -244,6 +245,9 @@ function serializeBlockNode(node: SimpleJsonNode): string {
     case "homeHeroActions": {
       return "> Install: `npm install @flogeez/angular-tiptap-editor` · [Playground](/playground) · [Docs](/docs/getting-started)";
     }
+    case "homeSlashKey": {
+      return "";
+    }
     case "docCallout": {
       const type = String(node.attrs?.["type"] ?? "tip");
       const inline = extractInlineMarkdown(node.content ?? []).trim();
@@ -267,8 +271,8 @@ function serializeBlockNode(node: SimpleJsonNode): string {
       return `:::paste-lab\n${inner}\n:::`;
     }
     case "architecturePipeline": {
-      const lane = String(node.attrs?.["activeLane"] ?? "signals");
-      return `:::pipeline{lane="${lane}"}\nSignal Inputs -> ProseMirror + Plugins -> AteAngularNodeView -> HTML / Markdown / JSON\n:::`;
+      const lane = String(node.attrs?.["activeLane"] ?? "paste");
+      return `:::pipeline{lane="${lane}"}\nPaste, your components or Markdown -> /ATE -> HTML and JSON, content viewer, Markdown\n:::`;
     }
     default: {
       if (node.content?.length) {

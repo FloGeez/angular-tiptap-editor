@@ -8,7 +8,7 @@ export function createDocsSlashCommands(): AteSlashCommandItem[] {
   return [
     {
       title: "Callout",
-      description: "Editable tip, info, or warning Angular Node (click icon to cycle)",
+      description: "A tip, note or warning box",
       icon: "callout",
       keywords: ["callout", "tip", "info", "warning", "note"],
       command: editor => {
@@ -18,14 +18,16 @@ export function createDocsSlashCommands(): AteSlashCommandItem[] {
           .insertContent({
             type: "docCallout",
             attrs: { type: "tip" },
-            content: [{ type: "text", text: "Click the icon on the left to switch callout style." }],
+            content: [
+              { type: "text", text: "Click the icon on the left to switch callout style." },
+            ],
           })
           .run();
       },
     },
     {
-      title: "Status Row",
-      description: "Interactive Angular Node with status pill, upvote counter & inline text",
+      title: "Status row",
+      description: "A line of text with a status and a counter",
       icon: "status",
       keywords: ["status", "metric", "vote", "node", "roadmap"],
       command: editor => {
@@ -41,8 +43,8 @@ export function createDocsSlashCommands(): AteSlashCommandItem[] {
       },
     },
     {
-      title: "Editable Card",
-      description: "Full block-editable Angular container (supports headings, lists & tasks)",
+      title: "Card",
+      description: "A colored card that holds headings, lists and tasks",
       icon: "card",
       keywords: ["card", "container", "block", "box", "section"],
       command: editor => {
@@ -73,8 +75,8 @@ export function createDocsSlashCommands(): AteSlashCommandItem[] {
       },
     },
     {
-      title: "Inline Pill",
-      description: "Insert a clickable inline Angular badge inside any paragraph",
+      title: "Pill",
+      description: "A small colored label inside a line of text",
       icon: "inlinePill",
       keywords: ["pill", "badge", "tag", "inline", "chip"],
       command: editor => {
@@ -89,8 +91,8 @@ export function createDocsSlashCommands(): AteSlashCommandItem[] {
       },
     },
     {
-      title: "Office Paste Lab",
-      description: "Interactive zone to test Word & Google Docs paste prompt",
+      title: "Paste sample",
+      description: "A box with Word text to try pasting",
       icon: "pasteLab",
       keywords: ["paste", "word", "excel", "office", "clipboard"],
       command: editor => {

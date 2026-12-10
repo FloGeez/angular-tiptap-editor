@@ -12,12 +12,15 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
       <div class="cta-row">
         <a
           routerLink="/docs/getting-started"
-          class="btn-primary"
+          class="doc-key doc-key-primary"
           (mousedown)="$event.stopPropagation()">
-          Read the docs
+          <span class="doc-key-face">Read the docs</span>
         </a>
-        <a routerLink="/playground" class="btn-secondary" (mousedown)="$event.stopPropagation()">
-          Open playground
+        <a
+          routerLink="/playground"
+          class="doc-key doc-key-plain"
+          (mousedown)="$event.stopPropagation()">
+          <span class="doc-key-face">Open playground</span>
         </a>
 
         <button
@@ -60,14 +63,6 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
           </span>
         </button>
       </div>
-
-      <p class="hero-live-whisper">
-        <span class="whisper-dot" aria-hidden="true"></span>
-        <span>
-          Every word below is live inside <strong>/ATE</strong> — click to edit, select text, or
-          type <code>/</code>.
-        </span>
-      </p>
     </div>
   `,
   styles: [
@@ -77,39 +72,6 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
         user-select: none;
       }
 
-      .hero-live-whisper {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        margin: 1.25rem 0 0;
-        font-size: 13px;
-        line-height: 1.5;
-        color: var(--doc-text-muted);
-      }
-
-      .hero-live-whisper strong {
-        color: var(--doc-text-secondary);
-        font-weight: 600;
-      }
-
-      .hero-live-whisper code {
-        font-family: var(--doc-font-mono);
-        font-size: 11px;
-        padding: 1px 5px;
-        border-radius: 4px;
-        background: var(--doc-surface-subtle);
-        box-shadow: inset 0 0 0 1px var(--doc-border);
-        color: var(--doc-text-secondary);
-      }
-
-      .whisper-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: #16a34a;
-        flex-shrink: 0;
-      }
-
       .cta-row {
         display: flex;
         align-items: center;
@@ -117,53 +79,8 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
         flex-wrap: wrap;
       }
 
-      .btn-primary,
-      .btn-secondary {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        height: 44px;
-        padding: 0 20px;
-        border-radius: 8px;
-        font-size: 13.5px;
-        font-weight: 600;
-        text-decoration: none;
-        transition:
-          opacity 150ms var(--ease-out),
-          box-shadow 150ms var(--ease-out),
-          transform 150ms var(--ease-out);
-      }
-
-      .btn-primary {
-        background: var(--doc-text);
-        color: var(--doc-bg);
-      }
-
-      .btn-secondary {
-        background: var(--doc-surface);
-        color: var(--doc-text);
-        box-shadow:
-          0 0 0 1px var(--doc-border),
-          0 1px 2px rgba(15, 23, 42, 0.04);
-      }
-
-      @media (hover: hover) and (pointer: fine) {
-        .btn-primary:hover {
-          opacity: 0.9;
-          transform: translateY(-1px);
-        }
-        .btn-secondary:hover {
-          box-shadow:
-            0 0 0 1px var(--doc-border-strong),
-            0 3px 10px rgba(15, 23, 42, 0.06);
-          transform: translateY(-1px);
-        }
-      }
-
-      .btn-primary:active,
-      .btn-secondary:active,
       .install-pill:active {
-        transform: scale(0.97);
+        transform: scale(0.98);
       }
 
       .install-pill {
@@ -172,13 +89,13 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
         gap: 9px;
         height: 44px;
         padding: 0 14px;
-        border-radius: 8px;
+        border-radius: 10px;
         border: none;
-        background: var(--doc-surface);
-        box-shadow: 0 0 0 1px var(--doc-border);
+        background: transparent;
+        box-shadow: inset 0 0 0 1px var(--doc-border-strong);
         color: var(--doc-text-secondary);
         font-family: var(--doc-font-mono);
-        font-size: 12px;
+        font-size: 12.5px;
         cursor: pointer;
         transition:
           box-shadow 150ms var(--ease-out),
@@ -209,7 +126,7 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
       }
 
       .copy-state.is-copied {
-        color: #16a34a;
+        color: var(--doc-tip-text);
       }
 
       .copy-icon {

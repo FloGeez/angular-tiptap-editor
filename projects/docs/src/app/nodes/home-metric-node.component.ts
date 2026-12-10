@@ -129,7 +129,7 @@ const STATUS_LABELS: Record<StatusKind, string> = {
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background: #16a34a;
+        background: #2e7d42;
       }
 
       .status-pill[data-status="review"] .status-dot {
@@ -153,8 +153,7 @@ const STATUS_LABELS: Record<StatusKind, string> = {
 
       .metric-tag {
         flex-shrink: 0;
-        font-family: var(--doc-font-mono);
-        font-size: 10.5px;
+        font-size: 12.5px;
         font-weight: 500;
         color: var(--doc-text-muted);
       }

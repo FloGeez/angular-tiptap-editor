@@ -27,12 +27,8 @@ import { DocsSearchService } from "../services/docs-search.service";
             <a routerLink="/docs/getting-started" routerLinkActive="active" class="nav-link">
               Docs
             </a>
-            <a routerLink="/compare" routerLinkActive="active" class="nav-link">
-              Compare
-            </a>
-            <a routerLink="/playground" routerLinkActive="active" class="nav-link">
-              Playground
-            </a>
+            <a routerLink="/compare" routerLinkActive="active" class="nav-link"> Compare </a>
+            <a routerLink="/playground" routerLinkActive="active" class="nav-link"> Playground </a>
           </nav>
         </div>
 
@@ -67,7 +63,16 @@ import { DocsSearchService } from "../services/docs-search.service";
             [title]="theme.darkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
             aria-label="Toggle theme">
             @if (theme.darkMode()) {
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
                 <circle cx="12" cy="12" r="4" />
                 <path d="M12 2v2" />
                 <path d="M12 20v2" />
@@ -79,7 +84,16 @@ import { DocsSearchService } from "../services/docs-search.service";
                 <path d="m19.07 4.93-1.41 1.41" />
               </svg>
             } @else {
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
                 <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
               </svg>
             }
@@ -220,12 +234,7 @@ import { DocsSearchService } from "../services/docs-search.service";
       }
 
       .search-kbd {
-        font-family: var(--doc-font-mono);
-        font-size: 10.5px;
-        padding: 1px 5px;
-        border-radius: 4px;
-        background: var(--doc-surface-subtle);
-        color: var(--doc-text-muted);
+        font-size: 11px;
       }
 
       @media (hover: hover) and (pointer: fine) {

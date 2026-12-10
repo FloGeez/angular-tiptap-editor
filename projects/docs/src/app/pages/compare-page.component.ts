@@ -28,11 +28,10 @@ import {
 import { serializeLivingDocumentToMarkdown } from "../utils/docs-markdown.utils";
 
 const COMPARE_LIVING_HTML = `
-<p><span data-component="inlinePill" data-label="Factual Matrix" data-tone="blue"></span> <span data-component="inlinePill" data-label="Live Pro Table" data-tone="green"></span></p>
 <h1>Compare editors</h1>
-<p>A factual comparison of rich-text editors for Angular. The matrix below is a live <strong>/ATE Pro Table</strong> — hover row or column handles to reorder criteria, click any header to sort or filter, or edit cells directly.</p>
+<p>How /ATE compares with the rich-text editors most used in Angular apps: ngx-tiptap, CKEditor 5 and TinyMCE. The table is an /ATE table: filter it by group from the column menu, or reorder rows by their handle to put your criteria first.</p>
 
-<h2>Feature matrix</h2>
+<h2>Feature by feature</h2>
 <table>
   <tr>
     <th>Group</th>
@@ -148,24 +147,24 @@ const COMPARE_LIVING_HTML = `
   </tr>
 </table>
 
-<h2>Choosing the right fit</h2>
+<h2>Which one to pick</h2>
 <div data-ate-columns>
   <div data-ate-column>
-    <div data-component="editableCard" data-kicker="Minimal wrapper" data-tone="surface">
+    <div data-component="editableCard" data-kicker="Thin wrapper" data-tone="surface">
       <h3>ngx-tiptap</h3>
-      <p>Best if you want a thin directive over raw Tiptap and plan to design and maintain every toolbar, bubble menu, slash command, paste handler, and table interaction yourself.</p>
+      <p>Pick it if you want plain Tiptap in Angular and plan to build the toolbar, menus, paste handling and table tools yourself.</p>
     </div>
   </div>
   <div data-ate-column>
-    <div data-component="editableCard" data-kicker="Enterprise SLA" data-tone="surface">
-      <h3>CKEditor 5 &amp; TinyMCE</h3>
-      <p>Best if you need an enterprise SLA, dedicated support contracts, or turnkey compliance add-ons like Track Changes and Word/PDF export, with the licensing budget to match.</p>
+    <div data-component="editableCard" data-kicker="Commercial support" data-tone="surface">
+      <h3>CKEditor 5 and TinyMCE</h3>
+      <p>Pick them if you need a support contract, track changes or Word and PDF export, and have the budget for their commercial plans.</p>
     </div>
   </div>
   <div data-ate-column>
-    <div data-component="editableCard" data-kicker="Recommended · MIT" data-tone="accent" data-route="/docs/getting-started" data-link-label="Get started">
-      <h3>/ATE (@flogeez/angular-tiptap-editor)</h3>
-      <p>Best if you want a polished, Signal-native Angular 18+ editor on Tiptap v3 with pro tables, clean Office paste, floating TOC, and editable Angular Nodes under MIT.</p>
+    <div data-component="editableCard" data-kicker="MIT licensed" data-tone="accent" data-route="/docs/getting-started" data-link-label="Install /ATE">
+      <h3>/ATE</h3>
+      <p>Pick it if you want a finished editor for Angular 18 and later, with sortable tables, clean paste from Word and your own components in the text, free.</p>
     </div>
   </div>
 </div>
@@ -173,8 +172,8 @@ const COMPARE_LIVING_HTML = `
 
 const COMPARE_SSR_HTML = `
 <h1>Compare editors</h1>
-<p>A factual comparison of rich-text editors for Angular: @flogeez/angular-tiptap-editor vs ngx-tiptap, CKEditor 5, and TinyMCE.</p>
-<h2>Feature matrix</h2>
+<p>How /ATE compares with ngx-tiptap, CKEditor 5 and TinyMCE.</p>
+<h2>Feature by feature</h2>
 <table>
   <tr>
     <th>Group</th>
@@ -217,13 +216,13 @@ const COMPARE_SSR_HTML = `
     <td>GPLv2+ or commercial</td>
   </tr>
 </table>
-<h2>Choosing the right fit</h2>
+<h2>Which one to pick</h2>
 <h3>ngx-tiptap</h3>
-<p>Best if you want a thin directive over raw Tiptap and plan to design every UI piece yourself.</p>
-<h3>CKEditor 5 &amp; TinyMCE</h3>
-<p>Best if you need enterprise SLA contracts or paid compliance add-ons.</p>
+<p>Pick it if you want plain Tiptap in Angular and plan to build the interface yourself.</p>
+<h3>CKEditor 5 and TinyMCE</h3>
+<p>Pick them if you need a support contract or their commercial add-ons.</p>
 <h3>/ATE</h3>
-<p>Best if you want a Signal-native Angular 18+ editor on Tiptap v3 with pro UX under MIT.</p>
+<p>Pick it if you want a finished editor for Angular 18 and later, free under the MIT license.</p>
 `;
 
 @Component({
@@ -239,7 +238,7 @@ const COMPARE_SSR_HTML = `
   template: `
     <main class="living-page">
       <app-doc-control-bar
-        hint="Live /ATE document · Click table headers to sort or filter the comparison"
+        hint="This page is a live editor"
         [isDirty]="isDirty()"
         [(mode)]="editorMode"
         [(locale)]="editorLocale"
@@ -255,6 +254,7 @@ const COMPARE_SSR_HTML = `
           <angular-tiptap-editor
             #compareEditor
             id="compare-living-doc"
+            editorId="compare-living-doc"
             [content]="compareDocHtml"
             [config]="editorConfig()"
             (editorCreated)="onEditorCreated()"
@@ -267,7 +267,7 @@ const COMPARE_SSR_HTML = `
       </div>
 
       <ate-table-of-contents
-        editorId="compare-living-doc"
+        editor="compare-living-doc"
         [floating]="true"
         positionMode="fixed"
         position="right"
@@ -359,7 +359,7 @@ export class ComparePageComponent implements OnInit {
   ngOnInit() {
     this.seo.update(
       "Compare",
-      "Factual comparison of @flogeez/angular-tiptap-editor vs ngx-tiptap, CKEditor 5, and TinyMCE for Angular."
+      "How /ATE compares with ngx-tiptap, CKEditor 5 and TinyMCE for Angular rich-text editing."
     );
   }
 

@@ -139,7 +139,9 @@ export function generatePlaygroundAngularCode(
   }
   lines.push(`import {\n  ${libImports.join(",\n  ")},\n} from "@flogeez/angular-tiptap-editor";`);
   if (state.iconSet === "lucide") {
-    lines.push('import { Bold, Italic, Underline, Heading1, List, Link, Undo2 } from "lucide-static";');
+    lines.push(
+      'import { Bold, Italic, Underline, Heading1, List, Link, Undo2 } from "lucide-static";'
+    );
   }
 
   if (state.iconSet === "ate") {
@@ -147,7 +149,9 @@ export function generatePlaygroundAngularCode(
     lines.push("// provideAteIcons(ATE_STROKE_ICONS)");
   } else if (state.iconSet === "lucide") {
     lines.push("", "// Register custom SVG icons in app.config.ts:");
-    lines.push("// provideAteIcons({ bold: Bold, italic: Italic, underline: Underline, heading1: Heading1, bulletList: List, link: Link, undo: Undo2 })");
+    lines.push(
+      "// provideAteIcons({ bold: Bold, italic: Italic, underline: Underline, heading1: Heading1, bulletList: List, link: Link, undo: Undo2 })"
+    );
   }
 
   const componentImports = ["AngularTiptapEditorComponent"];
@@ -159,11 +163,11 @@ export function generatePlaygroundAngularCode(
   }
 
   const editorTag = state.reactiveForm
-    ? `    <angular-tiptap-editor\n      id="my-editor"\n      [formControl]="contentControl"\n      [config]="editorConfig" />`
-    : `    <angular-tiptap-editor\n      id="my-editor"\n      [content]="initialHtml"\n      [config]="editorConfig"\n      (contentChange)="onContentChange($event)" />`;
+    ? `    <angular-tiptap-editor\n      editorId="my-editor"\n      [formControl]="contentControl"\n      [config]="editorConfig" />`
+    : `    <angular-tiptap-editor\n      editorId="my-editor"\n      [content]="initialHtml"\n      [config]="editorConfig"\n      (contentChange)="onContentChange($event)" />`;
 
   const tocTag = state.tocEnabled
-    ? `\n\n    <ate-table-of-contents\n      editorId="my-editor"\n      [floating]="${state.tocFloating}"\n      variant="${state.tocVariant}" />`
+    ? `\n\n    <ate-table-of-contents\n      editor="my-editor"\n      [floating]="${state.tocFloating}"\n      variant="${state.tocVariant}" />`
     : "";
 
   const sanitizedPreview = contentHtml.replace(/`/g, "\\`").slice(0, 240);
@@ -224,7 +228,9 @@ export function generatePlaygroundAngularCode(
     "})",
     "export class EditorDemoComponent {",
     ...(state.reactiveForm
-      ? [`  readonly contentControl = new FormControl(\`${sanitizedPreview}${ellipsis}\`, Validators.required);`]
+      ? [
+          `  readonly contentControl = new FormControl(\`${sanitizedPreview}${ellipsis}\`, Validators.required);`,
+        ]
       : [
           `  readonly initialHtml = \`${sanitizedPreview}${ellipsis}\`;`,
           "  readonly savedHtml = signal(this.initialHtml);",

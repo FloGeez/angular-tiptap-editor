@@ -12,8 +12,10 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
     <div class="paste-lab">
       <div class="paste-bar" contenteditable="false">
         <div class="paste-bar-left">
-          <span class="paste-kicker">Office Paste Lab</span>
-          <code class="paste-snippet">&lt;p class="MsoNormal" style="mso-margin-top-alt:auto"&gt;Q2 Revenue…&lt;/p&gt;</code>
+          <span class="paste-kicker">Word sample</span>
+          <code class="paste-snippet"
+            >&lt;p class="MsoNormal" style="mso-margin-top-alt:auto"&gt;Q2 Revenue…&lt;/p&gt;</code
+          >
         </div>
 
         <div class="paste-bar-right">
@@ -23,10 +25,13 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
             [class.copied]="copied()"
             (mousedown)="$event.stopPropagation()"
             (click)="copyWordHtml($event)">
-            {{ copied() ? "Copied — click below & Ctrl+V" : "Copy Word/Docs HTML" }}
+            {{ copied() ? "Copied, now paste below" : "Copy sample" }}
           </button>
-          <a routerLink="/docs/paste" class="paste-docs-link" (mousedown)="$event.stopPropagation()">
-            Paste docs →
+          <a
+            routerLink="/docs/paste"
+            class="paste-docs-link"
+            (mousedown)="$event.stopPropagation()">
+            Paste guide
           </a>
         </div>
       </div>
@@ -52,9 +57,9 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
         justify-content: space-between;
         gap: 0.75rem 1rem;
         padding: 0.95rem 1.35rem;
-        background: #0b1120;
-        color: #e2e8f0;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        background: var(--doc-surface-subtle);
+        color: var(--doc-text);
+        border-bottom: 1px solid var(--doc-border);
         flex-wrap: wrap;
         user-select: none;
       }
@@ -68,19 +73,19 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
       }
 
       .paste-kicker {
-        font-family: var(--doc-font-mono);
-        font-size: 11px;
-        font-weight: 600;
-        color: #60a5fa;
+        font-family: var(--doc-font-sans);
+        font-size: 13px;
+        font-weight: 650;
+        color: var(--doc-text);
         flex-shrink: 0;
       }
 
       .paste-snippet {
         font-family: var(--doc-font-mono);
         font-size: 11px;
-        color: #cbd5e1 !important;
-        background: rgba(30, 41, 59, 0.85) !important;
-        border: 1px solid rgba(148, 163, 184, 0.24) !important;
+        color: var(--doc-text-secondary) !important;
+        background: var(--doc-surface) !important;
+        border: 1px solid var(--doc-border) !important;
         padding: 2px 7px !important;
         border-radius: 5px;
         white-space: nowrap;
@@ -100,7 +105,7 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
         padding: 0 11px;
         border-radius: 6px;
         border: none;
-        background: #2563eb;
+        background: var(--doc-primary);
         color: #ffffff;
         font-size: 12px;
         font-weight: 600;
@@ -112,7 +117,7 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
 
       @media (hover: hover) and (pointer: fine) {
         .copy-word-btn:hover {
-          background: #1d4ed8;
+          background: var(--doc-primary-hover);
         }
         .paste-docs-link:hover {
           text-decoration: underline;
@@ -121,7 +126,7 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
       }
 
       .copy-word-btn.copied {
-        background: #16a34a;
+        background: #1d6b3a;
       }
 
       .copy-word-btn:active {
@@ -131,7 +136,7 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
       .paste-docs-link {
         font-size: 12px;
         font-weight: 500;
-        color: #93c5fd;
+        color: var(--doc-primary);
         text-decoration: none;
       }
 

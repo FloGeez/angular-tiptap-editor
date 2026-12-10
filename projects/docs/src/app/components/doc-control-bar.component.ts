@@ -1,5 +1,5 @@
 import { Component, input, model, output, signal } from "@angular/core";
-import { CommonModule } from "@angular/common";
+import { CommonModule, NgTemplateOutlet } from "@angular/common";
 
 export type DocEditorMode = "notion" | "classic";
 export type DocLocale = "en" | "fr" | "de" | "es";
@@ -8,7 +8,7 @@ export type DocOutputView = "none" | "markdown" | "json";
 @Component({
   selector: "app-doc-control-bar",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, NgTemplateOutlet],
   template: `
     <div class="dock-root" role="region" aria-label="Live editor controls">
       @if (outputView() !== "none") {
@@ -17,12 +17,11 @@ export type DocOutputView = "none" | "markdown" | "json";
             <span>
               {{
                 outputView() === "markdown"
-                  ? "Live Markdown (AST-synced)"
-                  : "Live ProseMirror JSON AST"
+                  ? "Markdown, updated as you type"
+                  : "JSON, updated as you type"
               }}
             </span>
             <div class="output-head-right">
-              <span class="output-live">Synced</span>
               <button type="button" class="output-copy-btn" (click)="copyOutput()">
                 {{ copied() ? "Copied" : "Copy" }}
               </button>
@@ -40,135 +39,100 @@ export type DocOutputView = "none" | "markdown" | "json";
       }
 
       @if (mobileMenuOpen()) {
-        <div class="dock-mobile-tray">
-          <div class="locale-group" role="group" aria-label="Editor language">
-            @for (loc of locales; track loc) {
-              <button
-                type="button"
-                class="locale-btn"
-                [class.active]="locale() === loc"
-                (click)="locale.set(loc)">
-                {{ loc.toUpperCase() }}
-              </button>
-            }
-          </div>
-
-          <button
-            type="button"
-            class="bar-btn"
-            [class.active]="outputView() === 'markdown'"
-            [attr.aria-expanded]="outputView() === 'markdown'"
-            (click)="toggleOutput('markdown')">
-            Markdown
-          </button>
-
-          <button
-            type="button"
-            class="bar-btn"
-            [class.active]="outputView() === 'json'"
-            [attr.aria-expanded]="outputView() === 'json'"
-            (click)="toggleOutput('json')">
-            JSON
-          </button>
-
-          @if (isDirty()) {
-            <button type="button" class="bar-btn reset-btn" (click)="resetDoc.emit()">Reset</button>
-          }
+        <div class="deck dock-mobile-tray">
+          <ng-container *ngTemplateOutlet="toolKeys" />
         </div>
       }
 
-      <div class="dock-bar" [title]="hint()">
-        <div class="dock-status">
+      <div class="deck dock-bar" [title]="hint()">
+        <span class="dock-status">
           <span class="live-dot" aria-hidden="true"></span>
-          <span class="dock-brand">/ATE</span>
           @if (wordCount() !== null) {
-            <span class="bar-words">{{ wordCount() }}w</span>
+            <span class="bar-words">{{ wordCount() }} words</span>
+          } @else {
+            <span class="bar-words">Live</span>
           }
-        </div>
+        </span>
 
         <span class="dock-sep" aria-hidden="true"></span>
 
-        <div class="clip-tabs" role="tablist" aria-label="Editor mode">
+        <div class="doc-mkey-row" role="group" aria-label="Editor mode">
           <button
             type="button"
-            role="tab"
-            class="clip-tab"
-            [attr.aria-selected]="mode() === 'notion'"
+            class="doc-mkey"
+            [class.is-on]="mode() === 'notion'"
+            [attr.aria-pressed]="mode() === 'notion'"
             (click)="mode.set('notion')">
-            Notion
+            <span class="doc-mkey-face">Notion</span>
           </button>
           <button
             type="button"
-            role="tab"
-            class="clip-tab"
-            [attr.aria-selected]="mode() === 'classic'"
+            class="doc-mkey"
+            [class.is-on]="mode() === 'classic'"
+            [attr.aria-pressed]="mode() === 'classic'"
             (click)="mode.set('classic')">
-            Classic
+            <span class="doc-mkey-face">Classic</span>
           </button>
-
-          <div
-            class="clip-tabs-overlay"
-            aria-hidden="true"
-            [style.clip-path]="
-              mode() === 'notion'
-                ? 'inset(0 50% 0 0 round 6px)'
-                : 'inset(0 0 0 50% round 6px)'
-            ">
-            <span class="clip-tab overlay-item">Notion</span>
-            <span class="clip-tab overlay-item">Classic</span>
-          </div>
         </div>
 
         <div class="dock-desktop-controls">
           <span class="dock-sep" aria-hidden="true"></span>
-
-          <div class="locale-group" role="group" aria-label="Editor language">
-            @for (loc of locales; track loc) {
-              <button
-                type="button"
-                class="locale-btn"
-                [class.active]="locale() === loc"
-                (click)="locale.set(loc)">
-                {{ loc.toUpperCase() }}
-              </button>
-            }
-          </div>
-
-          <span class="dock-sep" aria-hidden="true"></span>
-
-          <button
-            type="button"
-            class="bar-btn"
-            [class.active]="outputView() === 'markdown'"
-            [attr.aria-expanded]="outputView() === 'markdown'"
-            (click)="toggleOutput('markdown')">
-            Markdown
-          </button>
-
-          <button
-            type="button"
-            class="bar-btn"
-            [class.active]="outputView() === 'json'"
-            [attr.aria-expanded]="outputView() === 'json'"
-            (click)="toggleOutput('json')">
-            JSON
-          </button>
-
-          @if (isDirty()) {
-            <button type="button" class="bar-btn reset-btn" (click)="resetDoc.emit()">Reset</button>
-          }
+          <ng-container *ngTemplateOutlet="toolKeys" />
         </div>
 
         <button
           type="button"
-          class="bar-btn dock-more-btn"
-          [class.active]="mobileMenuOpen()"
+          class="doc-mkey dock-more-btn"
+          [class.is-on]="mobileMenuOpen()"
           [attr.aria-expanded]="mobileMenuOpen()"
           (click)="mobileMenuOpen.set(!mobileMenuOpen())">
-          Tools
+          <span class="doc-mkey-face">More</span>
         </button>
       </div>
     </div>
+
+    <ng-template #toolKeys>
+      <div class="doc-mkey-row" role="group" aria-label="Editor language">
+        @for (loc of locales; track loc) {
+          <button
+            type="button"
+            class="doc-mkey"
+            [class.is-on]="locale() === loc"
+            [attr.aria-pressed]="locale() === loc"
+            (click)="locale.set(loc)">
+            <span class="doc-mkey-face">{{ loc.toUpperCase() }}</span>
+          </button>
+        }
+      </div>
+
+      <span class="dock-sep" aria-hidden="true"></span>
+
+      <div class="doc-mkey-row" role="group" aria-label="Show the document as">
+        <button
+          type="button"
+          class="doc-mkey"
+          [class.is-on]="outputView() === 'markdown'"
+          [attr.aria-expanded]="outputView() === 'markdown'"
+          (click)="toggleOutput('markdown')">
+          <span class="doc-mkey-face">Markdown</span>
+        </button>
+        <button
+          type="button"
+          class="doc-mkey"
+          [class.is-on]="outputView() === 'json'"
+          [attr.aria-expanded]="outputView() === 'json'"
+          (click)="toggleOutput('json')">
+          <span class="doc-mkey-face">JSON</span>
+        </button>
+      </div>
+
+      @if (isDirty()) {
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button type="button" class="doc-mkey reset-key" (click)="resetDoc.emit()">
+          <span class="doc-mkey-face">Reset</span>
+        </button>
+      }
+    </ng-template>
   `,
   styles: [
     `
@@ -189,198 +153,91 @@ export type DocOutputView = "none" | "markdown" | "json";
         pointer-events: none;
       }
 
-      .dock-bar {
+      /* The dock is a small keyboard deck: dark in both themes, with toolbar keys */
+      .deck .doc-mkey {
+        --mk-base: #050b1f;
+        --mk-top: #1d2b55;
+        --mk-ink: #b9c5e0;
+        --mk-ink-hover: #fff;
+        --mk-top-hover: #26376b;
+        --mk-on-base: #153ca9;
+        --mk-on-top: #2563eb;
+      }
+
+      :host-context(.dark) .deck .doc-mkey {
+        --mk-base: #020617;
+        --mk-top: #1e293b;
+        --mk-top-hover: #273449;
+      }
+
+      .deck {
         pointer-events: auto;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
         max-width: 100%;
-        padding: 6px 8px 6px 12px;
-        border-radius: 14px;
-        background: color-mix(in srgb, var(--doc-surface) 90%, transparent);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        padding: 8px 9px 8px 14px;
+        border-radius: 15px;
+        background: #0e1a3a;
         box-shadow:
-          0 0 0 1px var(--doc-border-strong),
-          0 14px 36px -12px rgba(15, 23, 42, 0.24);
+          inset 0 1px 0 rgba(255, 255, 255, 0.06),
+          0 18px 40px -14px rgba(14, 26, 58, 0.5);
+      }
+
+      :host-context(.dark) .deck {
+        background: #0b1224;
+        box-shadow:
+          0 0 0 1px #1e293b,
+          inset 0 1px 0 rgba(255, 255, 255, 0.04),
+          0 18px 40px -14px rgba(0, 0, 0, 0.7);
       }
 
       .dock-status {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        gap: 8px;
         flex-shrink: 0;
       }
 
       .live-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #16a34a;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        background: var(--doc-mark);
         flex-shrink: 0;
       }
 
-      .dock-brand {
-        font-family: var(--doc-font-mono);
-        font-size: 11.5px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: var(--doc-text);
-      }
-
       .bar-words {
-        font-family: var(--doc-font-mono);
-        font-size: 11px;
-        color: var(--doc-text-muted);
+        font-size: 12.5px;
+        font-weight: 550;
+        color: #9aa8c7;
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
       }
 
       .dock-sep {
         width: 1px;
-        height: 18px;
-        background: var(--doc-border);
+        height: 20px;
+        background: rgba(255, 255, 255, 0.1);
         flex-shrink: 0;
       }
 
       .dock-desktop-controls {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
       }
 
-      .dock-more-btn {
-        display: none;
+      .reset-key .doc-mkey-face {
+        color: var(--doc-mark);
       }
 
       .dock-mobile-tray {
-        pointer-events: auto;
         display: none;
       }
 
-      /* Clip-Path Segmented Tabs */
-      .clip-tabs {
-        position: relative;
-        display: inline-grid;
-        grid-template-columns: 1fr 1fr;
-        padding: 3px;
-        border-radius: 8px;
-        background: var(--doc-surface-subtle);
-        box-shadow: inset 0 0 0 1px var(--doc-border);
-      }
-
-      .clip-tab {
-        height: 24px;
-        padding: 0 12px;
-        border: none;
-        background: transparent;
-        color: var(--doc-text-secondary);
-        font-size: 12px;
-        font-weight: 500;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        user-select: none;
-        transition:
-          color 140ms var(--ease-out),
-          transform 140ms var(--ease-out);
-      }
-
-      .clip-tabs-overlay {
-        position: absolute;
-        inset: 3px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        background: var(--doc-surface);
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-        pointer-events: none;
-        transition: clip-path 220ms var(--ease-out);
-      }
-
-      .overlay-item {
-        color: var(--doc-text);
-        font-weight: 600;
-      }
-
-      .locale-group {
-        display: inline-flex;
-        padding: 2px;
-        border-radius: 7px;
-        background: var(--doc-surface-subtle);
-        box-shadow: inset 0 0 0 1px var(--doc-border);
-        gap: 2px;
-      }
-
-      .locale-btn {
-        height: 24px;
-        padding: 0 7px;
-        border: none;
-        border-radius: 5px;
-        background: transparent;
-        color: var(--doc-text-muted);
-        font-family: var(--doc-font-mono);
-        font-size: 11px;
-        font-weight: 600;
-        cursor: pointer;
-        transition:
-          background-color 140ms var(--ease-out),
-          color 140ms var(--ease-out),
-          transform 140ms var(--ease-out);
-      }
-
-      @media (hover: hover) and (pointer: fine) {
-        .locale-btn:hover {
-          color: var(--doc-text);
-        }
-      }
-
-      .locale-btn.active {
-        background: var(--doc-surface);
-        color: var(--doc-text);
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-      }
-
-      .locale-btn:active,
-      .clip-tab:active {
-        transform: scale(0.97);
-      }
-
-      .bar-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        height: 30px;
-        padding: 0 10px;
-        border-radius: 7px;
-        border: none;
-        background: var(--doc-surface);
-        box-shadow: 0 0 0 1px var(--doc-border);
-        color: var(--doc-text-secondary);
-        font-size: 12px;
-        font-weight: 500;
-        cursor: pointer;
-        transition:
-          color 140ms var(--ease-out),
-          box-shadow 140ms var(--ease-out),
-          transform 140ms var(--ease-out);
-      }
-
-      @media (hover: hover) and (pointer: fine) {
-        .bar-btn:hover {
-          color: var(--doc-text);
-          box-shadow: 0 0 0 1px var(--doc-border-strong);
-        }
-      }
-
-      .bar-btn.active {
-        color: var(--doc-primary);
-        box-shadow: 0 0 0 1px var(--doc-primary);
-      }
-
-      .bar-btn:active,
-      .output-copy-btn:active,
-      .output-close-btn:active {
-        transform: scale(0.97);
+      .dock-bar .dock-more-btn {
+        display: none;
       }
 
       .output-drawer {
@@ -390,7 +247,7 @@ export type DocOutputView = "none" | "markdown" | "json";
         background: var(--doc-code-bg);
         box-shadow:
           0 0 0 1px var(--doc-code-border),
-          0 20px 44px -14px rgba(15, 23, 42, 0.42);
+          0 20px 44px -14px rgba(14, 26, 58, 0.28);
         overflow: hidden;
         transform-origin: bottom center;
         opacity: 1;
@@ -425,8 +282,8 @@ export type DocOutputView = "none" | "markdown" | "json";
         justify-content: space-between;
         padding: 8px 14px;
         border-bottom: 1px solid var(--doc-code-border);
-        font-family: var(--doc-font-mono);
-        font-size: 11.5px;
+        background: var(--doc-code-bar);
+        font-size: 12.5px;
         color: var(--doc-text-secondary);
       }
 
@@ -436,22 +293,23 @@ export type DocOutputView = "none" | "markdown" | "json";
         gap: 8px;
       }
 
-      .output-live {
-        color: #16a34a;
-      }
-
       .output-copy-btn,
       .output-close-btn {
         padding: 3px 9px;
         border-radius: 6px;
-        border: 1px solid #334155;
-        background: transparent;
-        color: #e2e8f0;
+        border: 1px solid var(--doc-border-strong);
+        background: var(--doc-surface);
+        color: var(--doc-text-secondary);
         font-family: var(--doc-font-sans);
         font-size: 11.5px;
         font-weight: 500;
         cursor: pointer;
         transition: transform 140ms var(--ease-out);
+      }
+
+      .output-copy-btn:active,
+      .output-close-btn:active {
+        transform: scale(0.97);
       }
 
       .output-close-btn {
@@ -473,36 +331,24 @@ export type DocOutputView = "none" | "markdown" | "json";
         color: var(--doc-code-text);
       }
 
-      .dock-bar .dock-more-btn {
-        display: none;
-      }
-
       @media (max-width: 720px) {
         .dock-root {
           bottom: 12px;
         }
-        .dock-desktop-controls,
-        .bar-words {
+        .dock-desktop-controls {
           display: none;
         }
         .dock-bar .dock-more-btn {
           display: inline-flex;
         }
+        .dock-mobile-tray .dock-sep {
+          display: none;
+        }
         .dock-mobile-tray {
           display: flex;
-          align-items: center;
           justify-content: center;
-          gap: 6px;
           flex-wrap: wrap;
-          max-width: 100%;
-          padding: 8px 10px;
-          border-radius: 12px;
-          background: color-mix(in srgb, var(--doc-surface) 94%, transparent);
-          backdrop-filter: blur(16px);
-          -webkit-backdrop-filter: blur(16px);
-          box-shadow:
-            0 0 0 1px var(--doc-border-strong),
-            0 12px 28px -10px rgba(15, 23, 42, 0.24);
+          padding: 9px 10px;
         }
       }
     `,

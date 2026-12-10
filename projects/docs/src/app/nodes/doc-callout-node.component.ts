@@ -17,29 +17,55 @@ const CALLOUT_CYCLE: CalloutKind[] = ["tip", "info", "warning"];
         class="callout-icon"
         contenteditable="false"
         [class.is-editable]="isEditable()"
-        [title]="
-          isEditable() ? 'Click icon to switch callout type (Ctrl+Z undoable)' : 'Callout'
-        "
+        [title]="isEditable() ? 'Click icon to switch callout type (Ctrl+Z undoable)' : 'Callout'"
         aria-label="Cycle callout type"
         (mousedown)="$event.stopPropagation()"
         (click)="cycleType($event)">
         @switch (calloutType()) {
           @case ("tip") {
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+              <path
+                d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
               <path d="M9 18h6" />
               <path d="M10 22h4" />
             </svg>
           }
           @case ("warning") {
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
               <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
               <path d="M12 9v4" />
               <path d="M12 17h.01" />
             </svg>
           }
           @default {
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
               <path d="M12 16v-4" />
               <path d="M12 8h.01" />
@@ -52,34 +78,36 @@ const CALLOUT_CYCLE: CalloutKind[] = ["tip", "info", "warning"];
   `,
   styles: [
     `
+      /* A note in the margin of the page: a rule and a tint, the text keeps the ink colour */
       .doc-callout {
+        --callout-accent: var(--doc-info-text);
         display: flex;
         align-items: flex-start;
         gap: 12px;
+        max-width: var(--doc-measure);
         margin: 1.75rem 0;
-        padding: 1.15rem 1.35rem;
-        border-radius: 12px;
-        border: 1px solid var(--doc-info-border);
+        padding: 0.95rem 1.2rem 0.95rem 1rem;
+        border-radius: 0 10px 10px 0;
+        border-left: 3px solid var(--doc-info-border);
         background: var(--doc-info-bg);
-        color: var(--doc-info-text);
-        font-size: 0.95rem;
+        color: var(--doc-text);
+        font-size: 0.97rem;
         line-height: 1.6;
         transition:
           background-color 160ms var(--ease-out),
-          border-color 160ms var(--ease-out),
-          color 160ms var(--ease-out);
+          border-color 160ms var(--ease-out);
       }
 
       .doc-callout[data-callout-type="tip"] {
-        border-color: var(--doc-tip-border);
+        --callout-accent: var(--doc-tip-text);
+        border-left-color: var(--doc-tip-border);
         background: var(--doc-tip-bg);
-        color: var(--doc-tip-text);
       }
 
       .doc-callout[data-callout-type="warning"] {
-        border-color: var(--doc-warn-border);
+        --callout-accent: var(--doc-warn-text);
+        border-left-color: var(--doc-warn-border);
         background: var(--doc-warn-bg);
-        color: var(--doc-warn-text);
       }
 
       .callout-icon {
@@ -94,7 +122,7 @@ const CALLOUT_CYCLE: CalloutKind[] = ["tip", "info", "warning"];
         border: none;
         border-radius: 6px;
         background: transparent;
-        color: inherit;
+        color: var(--callout-accent);
         cursor: default;
         transition:
           background-color 140ms var(--ease-out),

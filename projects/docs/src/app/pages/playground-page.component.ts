@@ -45,24 +45,23 @@ import { PlaygroundConfigPanelComponent } from "../playground/playground-config-
 import { PlaygroundCodeViewComponent } from "../playground/playground-code-view.component";
 
 const PLAYGROUND_RICH_SPEC = `
-<p><span data-component="inlinePill" data-label="Studio Sandbox" data-tone="blue"></span> <span data-component="inlinePill" data-label="Runtime DI + Signals" data-tone="green"></span></p>
-<h1>Editor Configurator &amp; Studio</h1>
-<p>Open <strong>Theme &amp; Icons</strong> on the left or <strong>Configuration</strong> on the right to customize icon sets (<code>/ATE Stroke</code>, <code>Material</code>, <code>Lucide</code>), CSS variables, paste rules, tables, and live Angular code generation.</p>
+<h1>Playground</h1>
+<p>Change any setting and this editor follows. <strong>Theme &amp; Icons</strong>, on the left, sets colors, radius and icon set. <strong>Configuration</strong>, on the right, turns features on and off. <strong>Code &amp; Export</strong> gives you the matching Angular code to copy.</p>
 
-<div data-component="editableCard" data-kicker="Custom Slash Commands" data-tone="surface">
-  <h3>Try inserting nodes with <code>/</code></h3>
-  <p>Press Enter below and type <code>/2col</code>, <code>/3col</code>, <code>/callout</code>, <code>/card</code>, <code>/status</code>, or <code>/pill</code> — or select any sentence to test <strong>Wrap in Callout</strong> in the Bubble Menu.</p>
+<div data-component="editableCard" data-kicker="Things to try" data-tone="surface">
+  <h3>Insert blocks with <code>/</code></h3>
+  <p>On an empty line, type <code>/2col</code>, <code>/callout</code>, <code>/card</code>, <code>/status</code> or <code>/pill</code>. Select a sentence to wrap it in a callout from the menu.</p>
   <ul data-type="taskList">
-    <li data-type="taskItem" data-checked="true"><p>Switch language in the top bar (EN / FR / DE / ES) to translate menus in real time</p></li>
-    <li data-type="taskItem" data-checked="false"><p>Inspect live generated code in the <strong>Code &amp; Export</strong> view above</p></li>
+    <li data-type="taskItem" data-checked="false"><p>Switch the language in the top bar and open a menu</p></li>
+    <li data-type="taskItem" data-checked="false"><p>Open <strong>Code &amp; Export</strong> to see your settings as code</p></li>
   </ul>
 </div>
 
 <div data-component="pasteLab">
-  <p>Test <strong>Keep | Merge | Clean up</strong> paste handling here, or switch to the <strong>Blank</strong> starter above.</p>
+  <p>Paste the sample here to see what your paste settings keep.</p>
 </div>
 
-<h2>Project Sprint Table</h2>
+<h2>A table to try sorting and filtering</h2>
 <table>
   <tr>
     <th>Task</th>
@@ -93,18 +92,19 @@ const PLAYGROUND_RICH_SPEC = `
 
 const SAMPLE_MARKDOWN = `# Loaded from Markdown
 
-This document was imported via \`setContent(md, { contentType: 'markdown' })\`.
+This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
 
 ## Quick checklist
 
-- [x] Parsed GitHub-flavored task lists
-- [x] Preserved **bold**, *italic*, and \`inline code\`
-- [ ] Switch to **Code & Export** above to inspect serialized Markdown & Angular code
+- [x] Task lists
+- [x] **Bold**, *italic* and \`inline code\`
+- [ ] Open **Code & Export** to see the Markdown this document saves to
 
-| Format | Round-trip | Notes |
+| Format | Read with | Notes |
 | --- | --- | --- |
-| Markdown | Lossless | \`@tiptap/markdown\` |
-| ProseMirror JSON | Exact | Full AST fidelity |
+| HTML | \`getHTML()\` | The default value of the editor |
+| Markdown | \`getContent("markdown")\` | HTML where Markdown has no syntax |
+| JSON | \`getJSON()\` | The Tiptap document tree |
 `;
 
 @Component({
@@ -122,179 +122,178 @@ This document was imported via \`setContent(md, { contentType: 'markdown' })\`.
   ],
   template: `
     <main class="studio-page">
-      <!-- Single Studio Action Bar -->
       <div class="studio-bar-wrap">
-        <div class="studio-bar">
-          <div class="bar-group left">
+        <header class="studio-head">
+          <div class="studio-main">
             <button
               type="button"
-              class="studio-btn"
+              class="doc-mkey panel-key panel-key-left"
               data-testid="toggle-theme-panel"
-              [class.active]="themeOpen()"
+              [class.is-on]="themeOpen()"
               [attr.aria-expanded]="themeOpen()"
               (click)="toggleThemePanel()">
-              <svg
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.9"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true">
-                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
-                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
-                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
-                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
-                <path
-                  d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
-              </svg>
-              <span>Theme &amp; Icons</span>
-              @if (hasCustomTheme()) {
-                <span class="custom-dot" aria-hidden="true"></span>
-              }
+              <span class="doc-mkey-face">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="14"
+                  height="14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true">
+                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                  <path
+                    d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+                </svg>
+                <span>Theme &amp; Icons</span>
+                @if (hasCustomTheme()) {
+                  <span class="custom-dot" aria-hidden="true" title="Theme changed"></span>
+                }
+              </span>
             </button>
 
-            <div class="preset-group" role="group" aria-label="Starter presets">
-              <button type="button" class="preset-btn" (click)="loadRichSpec()">Rich Spec</button>
-              <button type="button" class="preset-btn" (click)="loadBlank()">Blank</button>
-              <button type="button" class="preset-btn" (click)="loadMarkdownSample()">
-                Markdown
-              </button>
-            </div>
-          </div>
-
-          <!-- Editor / Code & Export clip-path switch -->
-          <div class="clip-tabs" role="tablist" aria-label="Studio workspace view">
-            <button
-              type="button"
-              role="tab"
-              class="clip-tab"
-              data-testid="studio-tab-editor"
-              [attr.aria-selected]="!showCodeView()"
-              (click)="showCodeView.set(false)">
-              Editor
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="clip-tab"
-              data-testid="studio-tab-code"
-              [attr.aria-selected]="showCodeView()"
-              (click)="openCodeView()">
-              Code &amp; Export
-            </button>
-
-            <div
-              class="clip-tabs-overlay"
-              aria-hidden="true"
-              [style.clip-path]="
-                !showCodeView()
-                  ? 'inset(0 50% 0 0 round 6px)'
-                  : 'inset(0 0 0 50% round 6px)'
-              ">
-              <span class="clip-tab overlay-item">Editor</span>
-              <span class="clip-tab overlay-item">Code &amp; Export</span>
-            </div>
-          </div>
-
-          <div class="bar-group right">
-            <div class="mode-switch" role="group" aria-label="Editor canvas mode">
+            <div class="view-tabs" role="tablist" aria-label="Studio workspace view">
               <button
                 type="button"
-                class="mode-btn"
-                [class.active]="state().mode === 'notion'"
-                (click)="patchState('mode', 'notion')">
-                Notion
+                role="tab"
+                class="view-tab"
+                data-testid="studio-tab-editor"
+                [attr.aria-selected]="!showCodeView()"
+                (click)="showCodeView.set(false)">
+                Editor
               </button>
               <button
                 type="button"
-                class="mode-btn"
-                [class.active]="state().mode === 'classic'"
-                (click)="patchState('mode', 'classic')">
-                Classic
+                role="tab"
+                class="view-tab"
+                data-testid="studio-tab-code"
+                [attr.aria-selected]="showCodeView()"
+                (click)="openCodeView()">
+                Code &amp; Export
               </button>
-            </div>
-
-            <div class="locale-group" role="group" aria-label="Editor language">
-              @for (loc of locales; track loc) {
-                <button
-                  type="button"
-                  class="locale-btn"
-                  [class.active]="state().locale === loc"
-                  (click)="patchState('locale', loc)">
-                  {{ loc.toUpperCase() }}
-                </button>
-              }
             </div>
 
             <button
               type="button"
-              class="studio-btn"
+              class="doc-mkey panel-key panel-key-right"
               data-testid="toggle-config-panel"
-              [class.active]="configOpen()"
+              [class.is-on]="configOpen()"
               [attr.aria-expanded]="configOpen()"
               (click)="toggleConfigPanel()">
-              <svg
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.9"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true">
-                <line x1="4" x2="4" y1="21" y2="14" />
-                <line x1="4" x2="4" y1="10" y2="3" />
-                <line x1="12" x2="12" y1="21" y2="12" />
-                <line x1="12" x2="12" y1="8" y2="3" />
-                <line x1="20" x2="20" y1="21" y2="16" />
-                <line x1="20" x2="20" y1="12" y2="3" />
-                <line x1="2" x2="6" y1="14" y2="14" />
-                <line x1="10" x2="14" y1="8" y2="8" />
-                <line x1="18" x2="22" y1="16" y2="16" />
-              </svg>
-              <span>Config</span>
+              <span class="doc-mkey-face">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="14"
+                  height="14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true">
+                  <line x1="4" x2="4" y1="21" y2="14" />
+                  <line x1="4" x2="4" y1="10" y2="3" />
+                  <line x1="12" x2="12" y1="21" y2="12" />
+                  <line x1="12" x2="12" y1="8" y2="3" />
+                  <line x1="20" x2="20" y1="21" y2="16" />
+                  <line x1="20" x2="20" y1="12" y2="3" />
+                  <line x1="2" x2="6" y1="14" y2="14" />
+                  <line x1="10" x2="14" y1="8" y2="8" />
+                  <line x1="18" x2="22" y1="16" y2="16" />
+                </svg>
+                <span>Configuration</span>
+              </span>
             </button>
           </div>
-        </div>
 
-        @if (showTelemetryRibbon()) {
-          <div class="telemetry-ribbon" data-testid="studio-telemetry">
-            <span>
-              <strong>Status:</strong>
-              {{ state().disabled ? "Disabled" : state().editable ? "Editable" : "Read-only" }}
-            </span>
-            @if (state().maxCharacters > 0) {
-              <span>
-                <strong>Characters:</strong>
-                {{ charCount() }} / {{ state().maxCharacters }}
-              </span>
-            } @else {
-              <span><strong>Words:</strong> {{ wordCount() }}</span>
-            }
-            @if (state().reactiveForm) {
-              <span>
-                <strong>FormControl:</strong>
-                {{ reactiveFormControl.status }}
-                · {{ reactiveFormControl.dirty ? "dirty" : "pristine" }}
-                · {{ reactiveFormControl.value?.length ?? 0 }}B HTML
-              </span>
-            }
-            @if (isDirty()) {
-              <button type="button" class="ribbon-reset" (click)="resetContent()">Reset doc</button>
+          <div class="studio-sub">
+            <div class="ctl">
+              <span class="ctl-label" id="pg-start-label">Start from</span>
+              <div class="doc-mkey-row" role="group" aria-labelledby="pg-start-label">
+                <button type="button" class="doc-mkey" (click)="loadRichSpec()">
+                  <span class="doc-mkey-face">Sample</span>
+                </button>
+                <button type="button" class="doc-mkey" (click)="loadBlank()">
+                  <span class="doc-mkey-face">Blank</span>
+                </button>
+                <button type="button" class="doc-mkey" (click)="loadMarkdownSample()">
+                  <span class="doc-mkey-face">Markdown</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="ctl">
+              <span class="ctl-label" id="pg-mode-label">Mode</span>
+              <div class="doc-mkey-row" role="group" aria-labelledby="pg-mode-label">
+                <button
+                  type="button"
+                  class="doc-mkey"
+                  [class.is-on]="state().mode === 'notion'"
+                  [attr.aria-pressed]="state().mode === 'notion'"
+                  (click)="patchState('mode', 'notion')">
+                  <span class="doc-mkey-face">Notion</span>
+                </button>
+                <button
+                  type="button"
+                  class="doc-mkey"
+                  [class.is-on]="state().mode === 'classic'"
+                  [attr.aria-pressed]="state().mode === 'classic'"
+                  (click)="patchState('mode', 'classic')">
+                  <span class="doc-mkey-face">Classic</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="ctl">
+              <span class="ctl-label" id="pg-locale-label">Language</span>
+              <div class="doc-mkey-row" role="group" aria-labelledby="pg-locale-label">
+                @for (loc of locales; track loc) {
+                  <button
+                    type="button"
+                    class="doc-mkey"
+                    [class.is-on]="state().locale === loc"
+                    [attr.aria-pressed]="state().locale === loc"
+                    (click)="patchState('locale', loc)">
+                    <span class="doc-mkey-face">{{ loc.toUpperCase() }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+
+            @if (showTelemetryRibbon()) {
+              <div class="studio-status" data-testid="studio-telemetry">
+                <span>
+                  {{ state().disabled ? "Disabled" : state().editable ? "Editable" : "Read-only" }}
+                </span>
+                @if (state().maxCharacters > 0) {
+                  <span>{{ charCount() }} of {{ state().maxCharacters }} characters</span>
+                } @else {
+                  <span>{{ wordCount() }} words</span>
+                }
+                @if (state().reactiveForm) {
+                  <span>
+                    Form control {{ reactiveFormControl.status | lowercase }},
+                    {{ reactiveFormControl.dirty ? "changed" : "unchanged" }}
+                  </span>
+                }
+                @if (isDirty()) {
+                  <button type="button" class="status-reset" (click)="resetContent()">
+                    Reset document
+                  </button>
+                }
+              </div>
             }
           </div>
-        }
+        </header>
       </div>
 
       <!-- Main Studio Grid -->
-      <div
-        class="studio-workspace"
-        [class.has-left]="themeOpen()"
-        [class.has-right]="configOpen()">
+      <div class="studio-workspace" [class.has-left]="themeOpen()" [class.has-right]="configOpen()">
         @if (themeOpen()) {
           <app-playground-theme-panel
             [darkMode]="theme.darkMode()"
@@ -324,7 +323,7 @@ This document was imported via \`setContent(md, { contentType: 'markdown' })\`.
               @if (state().tocEnabled && !state().tocFloating) {
                 <div class="inline-toc-slot">
                   <ate-table-of-contents
-                    editorId="docs-playground-editor"
+                    editor="docs-playground-editor"
                     [floating]="false"
                     [variant]="state().tocVariant"
                     [showTitle]="true" />
@@ -332,10 +331,14 @@ This document was imported via \`setContent(md, { contentType: 'markdown' })\`.
               }
 
               @defer (on immediate) {
-                <div class="living-shell pg-shell" [class.mode-notion]="state().mode === 'notion'" [class.mode-classic]="state().mode === 'classic'">
+                <div
+                  class="living-shell pg-shell"
+                  [class.mode-notion]="state().mode === 'notion'"
+                  [class.mode-classic]="state().mode === 'classic'">
                   <angular-tiptap-editor
                     #pgEditor
                     id="docs-playground-editor"
+                    editorId="docs-playground-editor"
                     [content]="initialContent"
                     [config]="editorConfig()"
                     (editorCreated)="onEditorCreated()"
@@ -369,7 +372,7 @@ This document was imported via \`setContent(md, { contentType: 'markdown' })\`.
 
       @if (state().tocEnabled && state().tocFloating && !showCodeView() && !configOpen()) {
         <ate-table-of-contents
-          editorId="docs-playground-editor"
+          editor="docs-playground-editor"
           [floating]="true"
           positionMode="fixed"
           position="right"
@@ -392,204 +395,173 @@ This document was imported via \`setContent(md, { contentType: 'markdown' })\`.
         padding: 0 1.5rem;
       }
 
-      .studio-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem 1rem;
-        padding: 0.6rem 0.85rem;
-        border-radius: 12px;
-        background: var(--doc-surface);
-        box-shadow:
-          0 0 0 1px var(--doc-border),
-          0 2px 8px rgba(15, 23, 42, 0.03);
-        flex-wrap: wrap;
+      /* Top row: the two panel keys sit on the side where their panel opens, the view
+         tabs sit in the middle on the rule. Second row: what the document starts from,
+         and how the editor looks. */
+      .studio-main {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: end;
+        gap: 1rem;
+        border-bottom: 1px solid var(--doc-border);
       }
 
-      .bar-group {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
+      .panel-key {
+        margin-bottom: 10px;
       }
 
-      .studio-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
+      .panel-key-left {
+        justify-self: start;
+      }
+
+      .panel-key-right {
+        justify-self: end;
+      }
+
+      .panel-key .doc-mkey-face {
         height: 30px;
-        padding: 0 10px;
-        border-radius: 7px;
-        border: none;
-        background: var(--doc-surface-subtle);
-        box-shadow: inset 0 0 0 1px var(--doc-border);
-        color: var(--doc-text-secondary);
-        font-size: 12px;
-        font-weight: 550;
-        cursor: pointer;
-        transition:
-          color 140ms var(--ease-out),
-          background-color 140ms var(--ease-out),
-          box-shadow 140ms var(--ease-out),
-          transform 120ms var(--ease-out);
-      }
-
-      @media (hover: hover) and (pointer: fine) {
-        .studio-btn:hover {
-          color: var(--doc-text);
-          box-shadow: inset 0 0 0 1px var(--doc-border-strong);
-        }
-      }
-
-      .studio-btn.active {
-        background: var(--doc-primary-soft);
-        color: var(--doc-primary);
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--doc-primary) 45%, transparent);
-      }
-
-      .studio-btn:active,
-      .preset-btn:active,
-      .clip-tab:active {
-        transform: scale(0.97);
+        padding: 0 12px;
       }
 
       .custom-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--doc-primary);
+        width: 7px;
+        height: 7px;
+        border-radius: 2px;
+        background: var(--doc-mark);
+        box-shadow: inset 0 0 0 1px rgba(14, 26, 58, 0.25);
       }
 
-      .preset-group {
+      .view-tabs {
         display: inline-flex;
-        align-items: center;
-        gap: 4px;
+        gap: 1.75rem;
       }
 
-      .preset-btn {
-        height: 28px;
-        padding: 0 9px;
+      .view-tab {
+        position: relative;
+        padding: 0.55rem 0 0.85rem;
         border: none;
-        border-radius: 6px;
         background: transparent;
         color: var(--doc-text-muted);
-        font-size: 11.5px;
-        font-weight: 500;
+        font-family: var(--doc-font-sans);
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
         cursor: pointer;
+        transition: color 150ms var(--ease-out);
+      }
+
+      .view-tab::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 3px;
+        border-radius: 2px 2px 0 0;
+        background: var(--doc-text);
+        transform: scaleY(0);
+        transform-origin: bottom;
+        transition: transform 180ms var(--ease-out);
+      }
+
+      .view-tab[aria-selected="true"] {
+        color: var(--doc-text);
+      }
+
+      .view-tab[aria-selected="true"]::after {
+        transform: scaleY(1);
       }
 
       @media (hover: hover) and (pointer: fine) {
-        .preset-btn:hover {
-          background: var(--doc-surface-subtle);
+        .view-tab:hover {
           color: var(--doc-text);
         }
       }
 
-      /* Clip-Path Segmented Switch */
-      .clip-tabs {
-        position: relative;
-        display: inline-grid;
-        grid-template-columns: 1fr 1fr;
-        padding: 3px;
-        border-radius: 8px;
-        background: var(--doc-surface-subtle);
-        box-shadow: inset 0 0 0 1px var(--doc-border);
+      .view-tab:focus-visible {
+        outline: 2px solid var(--doc-primary);
+        outline-offset: 2px;
+        border-radius: 4px;
       }
 
-      .clip-tab {
-        height: 24px;
-        padding: 0 14px;
-        border: none;
-        background: transparent;
-        color: var(--doc-text-secondary);
-        font-size: 12px;
-        font-weight: 500;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        white-space: nowrap;
-        user-select: none;
-      }
-
-      .clip-tabs-overlay {
-        position: absolute;
-        inset: 3px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        background: var(--doc-surface);
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-        pointer-events: none;
-        transition: clip-path 220ms var(--ease-out);
-      }
-
-      .overlay-item {
-        color: var(--doc-text);
-        font-weight: 600;
-      }
-
-      .mode-switch,
-      .locale-group {
-        display: inline-flex;
-        padding: 2px;
-        border-radius: 7px;
-        background: var(--doc-surface-subtle);
-        box-shadow: inset 0 0 0 1px var(--doc-border);
-        gap: 2px;
-      }
-
-      .mode-btn,
-      .locale-btn {
-        height: 24px;
-        padding: 0 8px;
-        border: none;
-        border-radius: 5px;
-        background: transparent;
-        color: var(--doc-text-muted);
-        font-size: 11px;
-        font-weight: 600;
-        cursor: pointer;
-      }
-
-      .locale-btn {
-        font-family: var(--doc-font-mono);
-      }
-
-      .mode-btn.active,
-      .locale-btn.active {
-        background: var(--doc-surface);
-        color: var(--doc-text);
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-      }
-
-      .telemetry-ribbon {
+      .studio-sub {
         display: flex;
         align-items: center;
-        gap: 1.25rem;
         flex-wrap: wrap;
-        margin-top: 0.65rem;
-        padding: 0.5rem 0.9rem;
-        border-radius: 8px;
-        background: var(--doc-surface-subtle);
-        box-shadow: inset 0 0 0 1px var(--doc-border);
-        font-family: var(--doc-font-mono);
-        font-size: 11.5px;
-        color: var(--doc-text-secondary);
+        gap: 0.75rem 1.75rem;
+        padding: 0.85rem 0 0;
       }
 
-      .telemetry-ribbon strong {
-        color: var(--doc-text);
-        font-weight: 600;
+      .ctl {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
       }
 
-      .ribbon-reset {
+      .ctl-label {
+        font-size: 13px;
+        font-weight: 550;
+        color: var(--doc-text-muted);
+        white-space: nowrap;
+      }
+
+      .studio-status {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.35rem 1rem;
         margin-left: auto;
+        font-size: 13px;
+        color: var(--doc-text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .studio-status span + span::before {
+        content: "";
+        display: inline-block;
+        width: 4px;
+        height: 4px;
+        margin-right: 1rem;
+        border-radius: 1px;
+        background: var(--doc-border-strong);
+        vertical-align: middle;
+      }
+
+      .status-reset {
+        padding: 0;
         border: none;
         background: transparent;
         color: var(--doc-primary);
-        font-size: 11.5px;
+        font: inherit;
         font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
         cursor: pointer;
+      }
+
+      @media (max-width: 720px) {
+        .studio-main {
+          grid-template-columns: 1fr 1fr;
+          row-gap: 0.75rem;
+        }
+        .view-tabs {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          justify-self: start;
+        }
+        .panel-key {
+          margin-bottom: 0;
+        }
+        .studio-status {
+          margin-left: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .view-tab::after {
+          transition: none;
+        }
       }
 
       .studio-workspace {
@@ -715,7 +687,12 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
   readonly hasCustomTheme = computed(() => {
     const t = this.themeTokens();
     return Boolean(
-      t.primary || t.border || t.surface || t.text || t.borderRadius !== undefined || t.contentPadding !== undefined
+      t.primary ||
+      t.border ||
+      t.surface ||
+      t.text ||
+      t.borderRadius !== undefined ||
+      t.contentPadding !== undefined
     );
   });
 
@@ -807,8 +784,8 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.seo.update(
-      "Playground Studio",
-      "Full interactive studio for @flogeez/angular-tiptap-editor: Theme customizer, Icon sets, Configuration & Angular code generation."
+      "Playground",
+      "Try every setting of the /ATE Angular editor live, then copy the matching Angular code."
     );
   }
 

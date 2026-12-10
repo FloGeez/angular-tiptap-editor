@@ -1,6 +1,6 @@
 import { Component, inject, signal, computed, viewChild, effect } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { ActivatedRoute, RouterLink, RouterLinkActive } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from "@angular/router";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { map } from "rxjs";
 import {
@@ -27,6 +27,7 @@ import {
 @Component({
   selector: "app-docs-page",
   standalone: true,
+  host: { "(click)": "onArticleClick($event)" },
   imports: [
     CommonModule,
     RouterLink,
@@ -39,10 +40,7 @@ import {
     <div class="docs-layout">
       <!-- Left Docs Navigation -->
       <aside class="docs-sidebar" aria-label="Documentation navigation">
-        <button
-          type="button"
-          class="sidebar-search-btn"
-          (click)="search.open()">
+        <button type="button" class="sidebar-search-btn" (click)="search.open()">
           <span>Search docs…</span>
           <kbd>⌘K</kbd>
         </button>
@@ -67,15 +65,15 @@ import {
       <!-- Main Doc Article rendered by ATE itself -->
       <main class="docs-main">
         <div class="doc-toolbar">
-          <span class="doc-source-badge">content/{{ currentSlug() }}.md</span>
+          <span class="doc-source-badge">{{ currentSection() }}</span>
 
           <div class="doc-toolbar-actions">
             <button
               type="button"
               class="doc-action-btn"
-              [class.active]="isEditing()"
+              [class.is-editing]="isEditing()"
               (click)="toggleEditing()">
-              {{ isEditing() ? "Finish editing" : "Edit page in /ATE" }}
+              {{ isEditing() ? "Done" : "Edit page" }}
             </button>
             <button
               type="button"
@@ -99,12 +97,13 @@ import {
           </div>
         }
 
-        <article class="docs-article">
+        <article class="docs-article" [class.is-editing]="isEditing()">
           @defer (on immediate) {
             <div class="docs-seamless-editor" [class.with-gutter]="isEditing()">
               <angular-tiptap-editor
                 #docReader
                 id="docs-article-editor"
+                editorId="docs-article-editor"
                 [config]="readerConfig()"
                 (editorCreated)="onEditorReady()"
                 (contentChange)="refreshRoundTripMarkdown()" />
@@ -136,7 +135,7 @@ import {
 
       <!-- Native ATE Floating TOC -->
       <ate-table-of-contents
-        editorId="docs-article-editor"
+        editor="docs-article-editor"
         [floating]="true"
         positionMode="fixed"
         position="right"
@@ -181,15 +180,6 @@ import {
         transition:
           color 140ms var(--ease-out),
           border-color 140ms var(--ease-out);
-      }
-
-      .sidebar-search-btn kbd {
-        font-family: var(--doc-font-mono);
-        font-size: 10.5px;
-        padding: 1px 5px;
-        border-radius: 4px;
-        background: var(--doc-surface-subtle);
-        color: var(--doc-text-muted);
       }
 
       @media (hover: hover) and (pointer: fine) {
@@ -261,9 +251,9 @@ import {
       }
 
       .doc-source-badge {
-        font-family: var(--doc-font-mono);
-        font-size: 12px;
-        color: var(--doc-text-muted);
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--doc-text-secondary);
       }
 
       .doc-toolbar-actions {
@@ -302,9 +292,20 @@ import {
       }
 
       .doc-action-btn.active {
-        border-color: var(--doc-primary);
-        background: var(--doc-primary-soft);
-        color: var(--doc-primary);
+        border-color: var(--doc-border-strong);
+        background: var(--doc-surface-subtle);
+        color: var(--doc-text);
+      }
+
+      /* Yellow marks what you can edit: the button while editing, and a rule beside the page */
+      .doc-action-btn.is-editing {
+        border-color: #e6c62e;
+        background: var(--doc-mark);
+        color: #0e1a3a;
+      }
+
+      .docs-article.is-editing {
+        box-shadow: -14px 0 0 -11px var(--doc-mark);
       }
 
       .md-drawer {
@@ -461,6 +462,7 @@ import {
 })
 export class DocsPageComponent {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private catalog = inject(DocsCatalogService);
   readonly search = inject(DocsSearchService);
   private theme = inject(DocsThemeService);
@@ -489,6 +491,8 @@ export class DocsPageComponent {
     }
     return Array.from(groups.entries()).map(([section, items]) => ({ section, items }));
   });
+
+  readonly currentSection = computed(() => this.catalog.getMeta(this.currentSlug()).section);
 
   readonly staticHtml = computed(() => this.catalog.getDoc(this.currentSlug()).staticHtml);
 
@@ -538,6 +542,23 @@ export class DocsPageComponent {
 
   onEditorReady() {
     this.editorReady.set(true);
+  }
+
+  /** Internal links inside the read-only article navigate with the router instead of reloading. */
+  onArticleClick(event: MouseEvent) {
+    if (this.isEditing() || event.defaultPrevented || event.button !== 0) {
+      return;
+    }
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    const anchor = (event.target as HTMLElement | null)?.closest(".docs-article a");
+    const href = anchor?.getAttribute("href");
+    if (!href || !href.startsWith("/") || href.startsWith("//")) {
+      return;
+    }
+    event.preventDefault();
+    this.router.navigateByUrl(href);
   }
 
   toggleEditing() {

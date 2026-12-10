@@ -35,10 +35,7 @@ const TONE_LABELS: Record<CardTone, string> = {
           }
 
           @if (route() && linkLabel()) {
-            <a
-              [routerLink]="route()"
-              class="card-doc-link"
-              (mousedown)="$event.stopPropagation()">
+            <a [routerLink]="route()" class="card-doc-link" (mousedown)="$event.stopPropagation()">
               <span>{{ linkLabel() }}</span>
               <span aria-hidden="true">→</span>
             </a>
@@ -54,11 +51,9 @@ const TONE_LABELS: Record<CardTone, string> = {
       .editable-card {
         margin: 2rem 0;
         padding: 2.25rem 2.5rem;
-        border-radius: 16px;
+        border-radius: 14px;
         background: var(--doc-surface);
-        box-shadow:
-          0 0 0 1px var(--doc-border),
-          0 2px 10px rgba(15, 23, 42, 0.035);
+        box-shadow: 0 0 0 1px var(--doc-border);
         color: var(--doc-text);
         transition:
           background-color 180ms var(--ease-out),
@@ -73,8 +68,8 @@ const TONE_LABELS: Record<CardTone, string> = {
       }
 
       .editable-card[data-tone="dark"] {
-        background: #0b1120;
-        color: #f8fafc;
+        background: #0e1a3a;
+        color: #e8edf7;
         box-shadow:
           0 0 0 1px rgba(148, 163, 184, 0.2),
           0 16px 36px -16px rgba(15, 23, 42, 0.35);
@@ -106,14 +101,14 @@ const TONE_LABELS: Record<CardTone, string> = {
       }
 
       .card-kicker {
-        font-family: var(--doc-font-mono);
-        font-size: 11.5px;
-        font-weight: 500;
-        color: var(--doc-primary);
+        font-family: var(--doc-font-sans);
+        font-size: 13px;
+        font-weight: 650;
+        color: var(--doc-text-secondary);
       }
 
       .editable-card[data-tone="dark"] .card-kicker {
-        color: #60a5fa;
+        color: #a9c6fb;
       }
 
       .card-head-actions {

@@ -149,17 +149,11 @@ import { PlaygroundStudioState } from "./playground-code-gen";
             </label>
             <label class="toggle-row">
               <span>Tables</span>
-              <input
-                type="checkbox"
-                [checked]="state().table"
-                (change)="toggleBool('table')" />
+              <input type="checkbox" [checked]="state().table" (change)="toggleBool('table')" />
             </label>
             <label class="toggle-row">
               <span>Images &amp; Multi-select</span>
-              <input
-                type="checkbox"
-                [checked]="state().image"
-                (change)="toggleBool('image')" />
+              <input type="checkbox" [checked]="state().image" (change)="toggleBool('image')" />
             </label>
             <label class="toggle-row">
               <span>Code Blocks</span>
@@ -414,11 +408,8 @@ import { PlaygroundStudioState } from "./playground-code-gen";
       }
 
       .sec-label {
-        font-family: var(--doc-font-mono);
-        font-size: 10.5px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
+        font-size: 12.5px;
+        font-weight: 650;
         color: var(--doc-text-muted);
         margin-bottom: 8px;
       }

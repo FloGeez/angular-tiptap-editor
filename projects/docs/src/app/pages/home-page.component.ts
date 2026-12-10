@@ -41,6 +41,7 @@ import {
 } from "../utils/docs-editor-extensions";
 import { serializeLivingDocumentToMarkdown } from "../utils/docs-markdown.utils";
 import { openSlashMenuBelowIntro } from "../utils/docs-slash.utils";
+import { DocsCodeHighlightExtension } from "../utils/docs-code-highlight.extension";
 import { DocSourceSwapComponent } from "../components/doc-source-swap.component";
 
 const HOME_LIVING_HTML = `
@@ -90,11 +91,34 @@ const HOME_LIVING_HTML = `
 
 <h2>Set up in three steps</h2>
 <ol>
-  <li><p>Install the package: <code>npm install @flogeez/angular-tiptap-editor</code></p></li>
-  <li><p>Add <code>styles/index.css</code> to <code>angular.json</code> and <code>provideAteEditor()</code> to your providers.</p></li>
-  <li><p>Drop <code>&lt;angular-tiptap-editor [content]="html" /&gt;</code> in a template.</p></li>
+  <li>
+    <p>Install the package.</p>
+    <pre><code class="language-bash">npm install @flogeez/angular-tiptap-editor</code></pre>
+  </li>
+  <li>
+    <p>Add the stylesheet to <code>angular.json</code>, and the provider to <code>app.config.ts</code>.</p>
+    <pre><code class="language-json">"styles": ["node_modules/@flogeez/angular-tiptap-editor/styles/index.css"]</code></pre>
+    <pre><code class="language-typescript">export const appConfig: ApplicationConfig = {
+  providers: [provideAteEditor()],
+};</code></pre>
+  </li>
+  <li>
+    <p>Put the editor in a component.</p>
+    <pre><code class="language-typescript">import { Component, signal } from "@angular/core";
+import { AngularTiptapEditorComponent } from "@flogeez/angular-tiptap-editor";
+
+@Component({
+  selector: "app-note",
+  standalone: true,
+  imports: [AngularTiptapEditorComponent],
+  template: \`&lt;angular-tiptap-editor [content]="html()" (contentChange)="html.set($event)" /&gt;\`,
+})
+export class NoteComponent {
+  readonly html = signal("&lt;p&gt;Hello&lt;/p&gt;");
+}</code></pre>
+  </li>
 </ol>
-<p>The <a href="/docs/getting-started">installation guide</a> has the full code, and the <a href="/playground">playground</a> writes the config for you.</p>
+<p>The <a href="/docs/getting-started">installation guide</a> covers icons and options, and the <a href="/playground">playground</a> writes the config for you.</p>
 
 <h2>Also in the box</h2>
 <ul>
@@ -122,9 +146,9 @@ const HOME_SSR_HTML = `
 <p>Content comes in from a paste, your components or Markdown, and leaves as HTML, JSON, Markdown, or a page rendered on the server.</p>
 <h2>Set up in three steps</h2>
 <ol>
-  <li>Install the package.</li>
-  <li>Add the stylesheet and <code>provideAteEditor()</code>.</li>
-  <li>Drop <code>&lt;angular-tiptap-editor&gt;</code> in a template.</li>
+  <li>Install the package: <code>npm install @flogeez/angular-tiptap-editor</code></li>
+  <li>Add the stylesheet to <code>angular.json</code> and <code>provideAteEditor()</code> to <code>app.config.ts</code>.</li>
+  <li>Put <code>&lt;angular-tiptap-editor [content]="html()" /&gt;</code> in a component.</li>
 </ol>
 <h2>Also in the box</h2>
 <ul>
@@ -282,6 +306,7 @@ export class HomePageComponent implements OnInit {
         textColor: true,
         custom: this.customBubble,
       },
+      tiptapExtensions: [DocsCodeHighlightExtension],
       enableSlashCommands: true,
       slashCommands: {
         ...ATE_DEFAULT_SLASH_COMMANDS_CONFIG,

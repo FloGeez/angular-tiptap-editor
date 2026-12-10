@@ -289,7 +289,9 @@ function serializeListItem(item: SimpleJsonNode, prefix: string): string {
     return "";
   }
   const [first, ...rest] = inner;
-  const tail = rest.map(block => `  ${block.replace(/\n/g, "\n  ")}`).join("\n");
+  // Following blocks line up with the item text: 2 spaces after "- ", 3 after "1. "
+  const pad = " ".repeat(prefix.startsWith("-") ? 2 : prefix.length);
+  const tail = rest.map(block => `${pad}${block.replace(/\n/g, `\n${pad}`)}`).join("\n");
   return tail ? `${prefix}${first}\n${tail}` : `${prefix}${first}`;
 }
 

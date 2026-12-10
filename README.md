@@ -7,15 +7,9 @@
 
 # Angular Tiptap Editor
 
-> [!IMPORTANT]
-> **^v3.0.0 uses Tiptap v3**. If you need to stay on Tiptap v2, please use version `^2.4.1`.
+A modern, customizable Angular rich-text editor built on **Tiptap v3** — native Signals, `OnPush`, zoneless, with a polished Notion-like UX out of the box.
 
-A modern, customizable Angular rich-text editor, built with **Tiptap**.
-
-[![NPM Version](https://img.shields.io/npm/v/@flogeez/angular-tiptap-editor?style=for-the-badge&logo=npm)](https://www.npmjs.com/package/@flogeez/angular-tiptap-editor) [![Demo](https://img.shields.io/badge/Demo-Live-brightgreen?style=for-the-badge&logo=google-chrome)](https://flogeez.github.io/angular-tiptap-editor/) [![Try it on StackBlitz](https://img.shields.io/badge/Try%20it-StackBlitz-blue?style=for-the-badge&logo=stackblitz)](https://stackblitz.com/edit/angular-tiptap-editor)
-
-High-performance Angular WYSIWYG editor. Built on top of **Tiptap** and powered by a native **Signals** architecture, it features a polished, professional design that feels, I think, clean and modern out of the box.
-Yet, I've worked to keep it fully customizable: you can easily configure the editor, tweak the UI, or even embed your own Angular components as interactive nodes.
+[![NPM Version](https://img.shields.io/npm/v/@flogeez/angular-tiptap-editor?style=for-the-badge&logo=npm)](https://www.npmjs.com/package/@flogeez/angular-tiptap-editor) [![NPM Downloads](https://img.shields.io/npm/dm/@flogeez/angular-tiptap-editor?style=for-the-badge&logo=npm)](https://www.npmjs.com/package/@flogeez/angular-tiptap-editor) [![Demo](https://img.shields.io/badge/Demo-Live-brightgreen?style=for-the-badge&logo=google-chrome)](https://flogeez.github.io/angular-tiptap-editor/) [![Try it on StackBlitz](https://img.shields.io/badge/Try%20it-StackBlitz-blue?style=for-the-badge&logo=stackblitz)](https://stackblitz.com/edit/angular-tiptap-editor)
 
 <p align="center">
   <img src="assets/demo/demo.gif" alt="Angular Tiptap Editor demo: slash commands, Markdown shortcuts, Notion mode, dark mode, block controls, bubble menu and table of contents" width="800">
@@ -23,21 +17,23 @@ Yet, I've worked to keep it fully customizable: you can easily configure the edi
 
 ---
 
+## Why ATE?
+
+- 📎 **Office-ready**: Paste from Word and Excel and keep clean HTML, with fine-grained control over what is preserved (colors, highlights, `transformHTML` hook).
+- 🧩 **Angular components inside your content**: Embed any Angular component as an interactive editor node.
+- ✨ **Notion-grade UX, no assembly required**: Slash commands (`/`), context-aware bubble menus, drag handle, "Turn into" menu, and table of contents.
+
 ## ✨ Features
 
-- ⚡ **Signal-Based**: Native performance with `ChangeDetectionStrategy.OnPush`.
+- ⚡ **Modern Angular**: Native Signals, `ChangeDetectionStrategy.OnPush`, zoneless, standalone. Angular 18+.
+- 📊 **Table Power**: Cell selection and merging, sorting and filtering by column, and opt-in row/column handles.
 - 📋 **Table of Contents**: Notion-style floating or inline TOC component with level-adapted dash collapse.
+- ✅ **Task Lists**: GFM-style checklists with nested sub-tasks, `/` slash command, optional toolbar button, and themable checkbox CSS tokens.
+- 🖼️ **Media**: Image resizing, auto-compression, custom uploaders, and authenticated URL resolution.
 - 🗂️ **Global Editor Registry**: Centralized `AteEditorRegistry` service to track, control, and switch between multi-editor instances.
-- 🧩 **Angular Nodes**: Embed any Angular component as an interactive editor node.
-- ⌨️ **UX First**: Slash commands (`/`) and context-aware bubble menus (Notion-like).
-- ✅ **Task Lists**: GFM-style checklists with nested sub-tasks, a `/` slash command, an optional toolbar button and themable checkbox CSS tokens.
-- 📊 **Table Power**: Advanced management with cell selection, merging, sorting and filtering by column, and opt-in row and column handles.
-- 🖼️ **Pro Media**: Image resizing, auto-compression, and custom uploaders.
-- 🌍 **Built-in i18n**: Support for English, French, German, Italian, Brazilian Portuguese, and Spanish out of the box.
-- 📎 **Office-Ready**: Clean pasting from Word and Excel, with control over what is kept from other apps (`paste`: colors, highlights, `transformHTML` hook).
-- 🎨 **Highly Customizable**: Easily configure toolbars, bubble menus, and slash command items.
-- 🛠️ **Extensible**: Easily add custom Tiptap extensions and reactive state calculators.
-- 🧩 **Angular 18+ Support**: Uses Angular 18's signals and esbuild for optimal performance.
+- 🌍 **Built-in i18n**: English, French, German, Italian, Brazilian Portuguese, and Spanish out of the box.
+- 🎨 **Highly Customizable**: Configure toolbars, bubble menus, slash commands, and icons; theme with CSS variables; dark mode built in.
+- 🛠️ **Extensible**: Add any custom Tiptap extension and reactive state calculators.
 
 ## 📦 Installation
 
@@ -45,42 +41,18 @@ Yet, I've worked to keep it fully customizable: you can easily configure the edi
 npm install @flogeez/angular-tiptap-editor
 ```
 
+> [!NOTE]
+> `v3` uses Tiptap v3. To stay on Tiptap v2, install `^2.4.1`.
+
 Add the styles to your `angular.json`:
 
 ```json
 {
-  "styles": [
-    ...
-    "node_modules/@flogeez/angular-tiptap-editor/styles/index.css",
-    ...
-  ]
+  "styles": ["node_modules/@flogeez/angular-tiptap-editor/styles/index.css"]
 }
 ```
 
-### Icons
-
-The library ships every icon it uses as inline SVG ([Material Symbols](https://fonts.google.com/icons), Apache 2.0): no icon font is required.
-
-To use **any** Material Symbols name in your own toolbar items, bubble menus or slash commands, also load the font. Unregistered names fall back to it:
-
-```json
-"node_modules/@fontsource/material-symbols-outlined/index.css",
-```
-
-Library icons are keyed by what they do, not by what they draw: `bold`, `heading1`, `bulletList`, `link`, `unsetLink`, `addRowBefore`, `mergeCells`, `deleteTable`, `undo`… (see the `AteIconName` type for the full list). Override any of them, use the built-in `/ATE` stroke set (`ATE_STROKE_ICONS`), or register your own icons with `provideAteIcons` at application bootstrap (`app.config.ts` / `main.ts`), or at runtime with `inject(AteIconRegistry).register(...)`:
-
-```typescript
-providers: [
-  provideAteEditor(),
-  provideAteIcons(ATE_STROKE_ICONS), // or pass a custom AteIcons map:
-  provideAteIcons({
-    bold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="…"/></svg>', // full <svg>: any viewBox, keeps its own fill/stroke
-    rocket: '<path d="…"/>', // or inner markup: Material Symbols viewBox (0 -960 960 960), filled with currentColor
-  }),
-];
-```
-
-Custom toolbar items, bubble menu items and slash commands can then use `icon: "rocket"`. Icons are sized with `1em`. Use `currentColor` in a full `<svg>` (`fill` or `stroke`) so it follows the text color, like the library icons do. Use `<ate-icon name="…" />` to render them in your own components.
+> Icons are bundled as inline SVGs — no icon font is required. See [Customizing Icons](#icons) below if you want to override or add icons.
 
 ## 🚀 Quick Start
 
@@ -123,7 +95,7 @@ import { FormControl, ReactiveFormsModule } from "@angular/forms";
 @Component({
   standalone: true,
   imports: [AngularTiptapEditorComponent, ReactiveFormsModule],
-  template: ` <angular-tiptap-editor [formControl]="contentControl" /> `,
+  template: `<angular-tiptap-editor [formControl]="contentControl" />`,
 })
 export class FormComponent {
   contentControl = new FormControl("<p>Initial content</p>");
@@ -156,9 +128,7 @@ _See the [API reference](./API.md) for the full list of inputs and configuration
 
 ### Image Upload Handler
 
-Avoid base64 by providing a custom uploader (S3, Cloudinary, etc.):
-
-The same handler is used for all file-based image insertions: toolbar picker, drag-and-drop, and clipboard paste.
+Avoid base64 by providing a custom uploader (S3, Cloudinary, etc.). The same handler is used for all file-based image insertions: toolbar picker, drag-and-drop, and clipboard paste.
 
 ```typescript
 uploadHandler: AteImageUploadHandler = ctx => {
@@ -168,28 +138,52 @@ uploadHandler: AteImageUploadHandler = ctx => {
 
 ### Image URL Resolver
 
-Images behind authentication? Use `[imageSrcResolver]` (or `imageSrcResolver` in `[config]`) to show a different URL (e.g. a `blob:` fetched with a token) while the document keeps the original `src`. See [Images Behind Authentication](./ADVANCED.md#images-behind-authentication-imagesrcresolver).
+Images behind authentication? Use `[imageSrcResolver]` (or `imageSrcResolver` in `[config]`) to display a resolved URL (e.g. a `blob:` fetched with a token) while keeping the original `src` in the document. See [Images Behind Authentication](./ADVANCED.md#images-behind-authentication-imagesrcresolver).
 
 ---
 
 ### 🚀 More Advanced Capabilities
 
-Looking for deeper integration patterns? Explore our **[Advanced Usage Guide](./ADVANCED.md)**:
+Looking for deeper integration patterns? Explore the **[Advanced Usage Guide](./ADVANCED.md)**:
 
-- 🧩 **[Custom Angular Nodes](./ADVANCED.md#-embedding-angular-components-angular-nodes)**: Embed any Angular component as interactive editor nodes.
+- 🧩 **[Custom Angular Nodes](./ADVANCED.md#-embedding-angular-components-angular-nodes)**: Embed any Angular component as an interactive editor node.
 - 📋 **[Table of Contents](./ADVANCED.md#-table-of-contents-component-atetableofcontentscomponent)**: Responsive, Notion-style floating or inline TOC.
 - 🗂️ **[Global Editor Registry](./ADVANCED.md#-global-editor-registry-ateeditorregistry)**: Track and control multi-editor instances via DI.
 - ⚡ **[Programmatic Control](./ADVANCED.md#-programmatic-control-with-ateeditorcommandsservice)**: Execute commands remotely via `AteEditorCommandsService`.
-- 🔁 **[Turn Into](./ADVANCED.md#-turn-into)**: Notion-style menu to turn blocks into text, a heading, a list, a quote or a code block, from the bubble menu or the drag handle.
-- ⌨️ **[Custom Slash Commands](./ADVANCED.md#️-custom-slash-commands)**: Add custom actions and templates to the `/` menu.
-- 🛠️ **[Tiptap Extensions & State Calculators](./ADVANCED.md#️-custom-tiptap-extensions)**: Extend schema and custom reactive state.
+- 🔁 **[Turn Into](./ADVANCED.md#-turn-into)**: Notion-style menu to turn blocks into text, a heading, a list, a quote, or a code block from the bubble menu or drag handle.
+- ⌨️ **[Custom Slash Commands](./ADVANCED.md#%EF%B8%8F-custom-slash-commands)**: Add custom actions and templates to the `/` menu.
+- 🛠️ **[Tiptap Extensions & State Calculators](./ADVANCED.md#%EF%B8%8F-custom-tiptap-extensions)**: Extend the schema and add custom reactive state.
 
-## 🌍 i18n & 🎨 Styling
+## 🌍 i18n, 🎨 Styling & Icons
 
-- **Languages**: English (`en`), French (`fr`), German (`de`), Italian (`it`), Portuguese (`pt`, Brazilian wording) and Spanish (`es`) built-in. Detects browser language automatically (regional tags like `pt-BR` or `es-MX` resolve to their language). Set `locale` on one editor (input or config) to translate that instance only, with no effect on other editors or the global locale. Extend with `AteI18nService.addTranslations()`.
-- **Styling**: Customize via CSS variables (e.g., `--ate-primary`, `--ate-border-radius`, and much more).
-  - Links follow `--ate-primary` and `--ate-primary-hover` by default. Set `--ate-link-color` and `--ate-link-hover-color` to give links their own colors without changing the primary color.
+- **Languages**: English (`en`), French (`fr`), German (`de`), Italian (`it`), Portuguese (`pt`, Brazilian wording), and Spanish (`es`) built in. Detects browser language automatically (regional tags like `pt-BR` or `es-MX` resolve to their language). Set `locale` on a single editor (input or config) to translate that instance only, or extend with `AteI18nService.addTranslations()`.
+- **Styling**: Customize via CSS variables (e.g., `--ate-primary`, `--ate-border-radius`, etc.). Links follow `--ate-primary` and `--ate-primary-hover` by default, or can be overridden independently with `--ate-link-color` and `--ate-link-hover-color`.
 - **Dark Mode**: Works natively by adding `.dark` or `[data-theme="dark"]`.
+
+### Icons
+
+The library ships every icon it uses as inline SVG ([Material Symbols](https://fonts.google.com/icons), Apache 2.0) — no icon font is required.
+
+To use **any** Material Symbols name in your own toolbar items, bubble menus, or slash commands, load the font so unregistered names fall back to it:
+
+```json
+"node_modules/@fontsource/material-symbols-outlined/index.css"
+```
+
+Library icons are keyed by what they do (`bold`, `heading1`, `bulletList`, `link`, `unsetLink`, `addRowBefore`, `mergeCells`, `deleteTable`, `undo`… — see `AteIconName`). Override any of them, switch to the built-in `/ATE` stroke set (`ATE_STROKE_ICONS`), or register your own icons via `provideAteIcons` at bootstrap (or `inject(AteIconRegistry).register(...)` at runtime):
+
+```typescript
+providers: [
+  provideAteEditor(),
+  provideAteIcons(ATE_STROKE_ICONS), // or pass a custom AteIcons map:
+  provideAteIcons({
+    bold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="…"/></svg>', // full <svg>: any viewBox, keeps its own fill/stroke
+    rocket: '<path d="…"/>', // inner markup: Material Symbols viewBox (0 -960 960 960), filled with currentColor
+  }),
+];
+```
+
+Custom toolbar items, bubble menu items, and slash commands can then use `icon: "rocket"`. Icons are sized to `1em` — use `currentColor` in custom `<svg>` elements so they inherit text color, and use `<ate-icon name="…" />` to render them in your own components.
 
 ## 🔧 Development
 
@@ -201,17 +195,17 @@ npm start          # Run demo
 
 ## 📝 License
 
-MIT License - see [LICENSE](LICENSE) file for details.
+MIT License — see [LICENSE](LICENSE) for details.
 
 ## 🤝 Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md) for the setup, checks and conventions.
+Contributions are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup, checks, and conventions.
 
 ## 🔗 Links
 
 - 📖 [Tiptap Documentation](https://tiptap.dev/)
 - 📦 [NPM Package](https://www.npmjs.com/package/@flogeez/angular-tiptap-editor)
-- 📖 [Live Demo](https://flogeez.github.io/angular-tiptap-editor/)
+- 🚀 [Live Demo](https://flogeez.github.io/angular-tiptap-editor/)
 - 🐛 [Report Issues / Feature Requests](https://github.com/FloGeez/angular-tiptap-editor/issues)
 
 Made with ❤️ by [FloGeez](https://github.com/FloGeez)

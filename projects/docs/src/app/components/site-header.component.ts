@@ -1,5 +1,5 @@
-import { Component, inject } from "@angular/core";
-import { CommonModule } from "@angular/common";
+import { Component, inject, signal } from "@angular/core";
+import { CommonModule, DOCUMENT } from "@angular/common";
 import { RouterLink, RouterLinkActive } from "@angular/router";
 import { DocsThemeService } from "../services/docs-theme.service";
 import { DocsSearchService } from "../services/docs-search.service";
@@ -8,8 +8,9 @@ import { DocsSearchService } from "../services/docs-search.service";
   selector: "app-site-header",
   standalone: true,
   imports: [CommonModule, RouterLink, RouterLinkActive],
+  host: { "(window:scroll)": "onScroll()" },
   template: `
-    <header class="site-header">
+    <header class="site-header" [class.is-away]="away()">
       <div class="header-inner">
         <div class="header-left">
           <a routerLink="/" class="brand-link" title="Angular Tiptap Editor">
@@ -117,6 +118,12 @@ import { DocsSearchService } from "../services/docs-search.service";
   `,
   styles: [
     `
+      /* No box of its own, so the sticky header is held by the whole page, not by a
+         64px host */
+      :host {
+        display: contents;
+      }
+
       .site-header {
         position: sticky;
         top: 0;
@@ -126,6 +133,19 @@ import { DocsSearchService } from "../services/docs-search.service";
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--doc-border);
+        transition: transform 240ms var(--ease-out);
+      }
+
+      /* Slides up out of view while reading down the page, comes back on the way up.
+         Stays put while a control inside it has keyboard focus. */
+      .site-header.is-away:not(:focus-within) {
+        transform: translateY(-100%);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .site-header {
+          transition: none;
+        }
       }
 
       .header-inner {
@@ -306,4 +326,40 @@ import { DocsSearchService } from "../services/docs-search.service";
 export class SiteHeaderComponent {
   readonly theme = inject(DocsThemeService);
   readonly search = inject(DocsSearchService);
+  private readonly document = inject(DOCUMENT);
+
+  /** True while the header is slid out of view. */
+  readonly away = signal(false);
+
+  private lastY = 0;
+
+  onScroll() {
+    const view = this.document.defaultView;
+    if (!view) {
+      return;
+    }
+    const y = Math.max(0, view.scrollY);
+    const delta = y - this.lastY;
+
+    if (y < 80) {
+      this.setAway(false);
+    } else if (delta > 8) {
+      this.setAway(true);
+    } else if (delta < -8) {
+      this.setAway(false);
+    } else {
+      // Small moves (trackpad jitter) change nothing and keep the reference point
+      return;
+    }
+    this.lastY = y;
+  }
+
+  private setAway(away: boolean) {
+    if (this.away() === away) {
+      return;
+    }
+    this.away.set(away);
+    // Sticky elements below the header follow it through --doc-header-offset
+    this.document.documentElement.classList.toggle("header-away", away);
+  }
 }

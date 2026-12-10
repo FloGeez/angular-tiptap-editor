@@ -1,58 +1,33 @@
-import { Component, input, model, output, signal } from "@angular/core";
-import { CommonModule, NgTemplateOutlet } from "@angular/common";
+import { Component, ElementRef, inject, input, model, output, signal } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
 
 export type DocEditorMode = "notion" | "classic";
 export type DocLocale = "en" | "fr" | "de" | "es";
 export type DocOutputView = "none" | "markdown" | "json";
 
+interface DocLanguage {
+  code: DocLocale;
+  name: string;
+}
+
 @Component({
   selector: "app-doc-control-bar",
   standalone: true,
-  imports: [CommonModule, NgTemplateOutlet],
+  imports: [NgTemplateOutlet],
+  host: {
+    "(document:click)": "onDocumentClick($event)",
+    "(document:keydown.escape)": "langOpen.set(false)",
+  },
   template: `
     <div class="dock-root" role="region" aria-label="Live editor controls">
-      @if (outputView() !== "none") {
-        <div class="output-drawer">
-          <div class="output-head">
-            <span>
-              {{
-                outputView() === "markdown"
-                  ? "Markdown, updated as you type"
-                  : "JSON, updated as you type"
-              }}
-            </span>
-            <div class="output-head-right">
-              <button type="button" class="output-copy-btn" (click)="copyOutput()">
-                {{ copied() ? "Copied" : "Copy" }}
-              </button>
-              <button
-                type="button"
-                class="output-close-btn"
-                aria-label="Close drawer"
-                (click)="outputView.set('none')">
-                ×
-              </button>
-            </div>
-          </div>
-          <pre class="output-pre"><code>{{ outputContent() }}</code></pre>
-        </div>
-      }
-
       @if (mobileMenuOpen()) {
         <div class="deck dock-mobile-tray">
-          <ng-container *ngTemplateOutlet="toolKeys" />
+          <ng-container *ngTemplateOutlet="viewKeys" />
         </div>
       }
 
       <div class="deck dock-bar" [title]="hint()">
-        <span class="dock-status">
-          <span class="live-dot" aria-hidden="true"></span>
-          @if (wordCount() !== null) {
-            <span class="bar-words">{{ wordCount() }} words</span>
-          } @else {
-            <span class="bar-words">Live</span>
-          }
-        </span>
+        <span class="live-dot" aria-hidden="true"></span>
 
         <span class="dock-sep" aria-hidden="true"></span>
 
@@ -75,9 +50,55 @@ export type DocOutputView = "none" | "markdown" | "json";
           </button>
         </div>
 
+        <div class="lang-wrap">
+          <button
+            type="button"
+            class="doc-mkey lang-key"
+            [class.is-on]="langOpen()"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="langOpen()"
+            [attr.aria-label]="'Language of the editor menus: ' + currentLanguage().name"
+            (click)="langOpen.set(!langOpen())">
+            <span class="doc-mkey-face">
+              {{ locale().toUpperCase() }}
+              <svg
+                viewBox="0 0 12 12"
+                width="10"
+                height="10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M3 7.5 6 4.5l3 3" />
+              </svg>
+            </span>
+          </button>
+
+          @if (langOpen()) {
+            <div class="deck lang-menu" role="menu" aria-label="Language of the editor menus">
+              <span class="lang-caption">Editor menus in</span>
+              @for (lang of languages; track lang.code) {
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  class="lang-item"
+                  [attr.aria-checked]="locale() === lang.code"
+                  (click)="pickLocale(lang.code)">
+                  <span class="doc-mkey" [class.is-on]="locale() === lang.code" aria-hidden="true">
+                    <span class="doc-mkey-face">{{ lang.code.toUpperCase() }}</span>
+                  </span>
+                  {{ lang.name }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+
         <div class="dock-desktop-controls">
           <span class="dock-sep" aria-hidden="true"></span>
-          <ng-container *ngTemplateOutlet="toolKeys" />
+          <ng-container *ngTemplateOutlet="viewKeys" />
         </div>
 
         <button
@@ -91,37 +112,30 @@ export type DocOutputView = "none" | "markdown" | "json";
       </div>
     </div>
 
-    <ng-template #toolKeys>
-      <div class="doc-mkey-row" role="group" aria-label="Editor language">
-        @for (loc of locales; track loc) {
-          <button
-            type="button"
-            class="doc-mkey"
-            [class.is-on]="locale() === loc"
-            [attr.aria-pressed]="locale() === loc"
-            (click)="locale.set(loc)">
-            <span class="doc-mkey-face">{{ loc.toUpperCase() }}</span>
-          </button>
-        }
-      </div>
-
-      <span class="dock-sep" aria-hidden="true"></span>
-
-      <div class="doc-mkey-row" role="group" aria-label="Show the document as">
+    <ng-template #viewKeys>
+      <div class="doc-mkey-row" role="group" aria-label="Show this page as">
+        <button
+          type="button"
+          class="doc-mkey"
+          [class.is-on]="outputView() === 'none'"
+          [attr.aria-pressed]="outputView() === 'none'"
+          (click)="outputView.set('none')">
+          <span class="doc-mkey-face">Page</span>
+        </button>
         <button
           type="button"
           class="doc-mkey"
           [class.is-on]="outputView() === 'markdown'"
-          [attr.aria-expanded]="outputView() === 'markdown'"
-          (click)="toggleOutput('markdown')">
+          [attr.aria-pressed]="outputView() === 'markdown'"
+          (click)="outputView.set('markdown')">
           <span class="doc-mkey-face">Markdown</span>
         </button>
         <button
           type="button"
           class="doc-mkey"
           [class.is-on]="outputView() === 'json'"
-          [attr.aria-expanded]="outputView() === 'json'"
-          (click)="toggleOutput('json')">
+          [attr.aria-pressed]="outputView() === 'json'"
+          (click)="outputView.set('json')">
           <span class="doc-mkey-face">JSON</span>
         </button>
       </div>
@@ -192,27 +206,12 @@ export type DocOutputView = "none" | "markdown" | "json";
           0 18px 40px -14px rgba(0, 0, 0, 0.7);
       }
 
-      .dock-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        flex-shrink: 0;
-      }
-
       .live-dot {
         width: 8px;
         height: 8px;
         border-radius: 2px;
         background: var(--doc-mark);
         flex-shrink: 0;
-      }
-
-      .bar-words {
-        font-size: 12.5px;
-        font-weight: 550;
-        color: #9aa8c7;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
       }
 
       .dock-sep {
@@ -232,6 +231,91 @@ export type DocOutputView = "none" | "markdown" | "json";
         color: var(--doc-mark);
       }
 
+      /* Language: one key that opens the list above it */
+      .lang-wrap {
+        position: relative;
+        display: inline-flex;
+      }
+
+      .lang-key .doc-mkey-face {
+        gap: 5px;
+        padding: 0 8px 0 10px;
+      }
+
+      .lang-key svg {
+        transition: transform 150ms var(--ease-out);
+      }
+
+      .lang-key.is-on svg {
+        transform: rotate(180deg);
+      }
+
+      .lang-menu {
+        position: absolute;
+        bottom: calc(100% + 14px);
+        left: 50%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        min-width: 172px;
+        padding: 10px 8px 8px;
+        transform: translateX(-50%);
+        transform-origin: bottom center;
+        transition:
+          opacity 150ms var(--ease-out),
+          transform 150ms var(--ease-out);
+      }
+
+      @starting-style {
+        .lang-menu {
+          opacity: 0;
+          transform: translateX(-50%) translateY(4px) scale(0.97);
+        }
+      }
+
+      .lang-caption {
+        padding: 0 8px 6px;
+        font-size: 12px;
+        font-weight: 550;
+        color: #8794b4;
+      }
+
+      .lang-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 8px 4px 4px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #dbe4f5;
+        font-family: var(--doc-font-sans);
+        font-size: 13.5px;
+        font-weight: 550;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .lang-item .doc-mkey {
+        pointer-events: none;
+      }
+
+      .lang-item .doc-mkey-face {
+        min-width: 32px;
+        padding: 0 6px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .lang-item:hover {
+          background: rgba(255, 255, 255, 0.06);
+        }
+      }
+
+      .lang-item:focus-visible {
+        outline: 2px solid var(--doc-primary);
+        outline-offset: 1px;
+      }
+
       .dock-mobile-tray {
         display: none;
       }
@@ -240,95 +324,11 @@ export type DocOutputView = "none" | "markdown" | "json";
         display: none;
       }
 
-      .output-drawer {
-        pointer-events: auto;
-        width: min(820px, 100%);
-        border-radius: 12px;
-        background: var(--doc-code-bg);
-        box-shadow:
-          0 0 0 1px var(--doc-code-border),
-          0 20px 44px -14px rgba(14, 26, 58, 0.28);
-        overflow: hidden;
-        transform-origin: bottom center;
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        transition:
-          opacity 180ms var(--ease-out),
-          transform 180ms var(--ease-out);
-      }
-
-      @starting-style {
-        .output-drawer {
-          opacity: 0;
-          transform: translateY(6px) scale(0.99);
-        }
-      }
-
       @media (prefers-reduced-motion: reduce) {
-        .output-drawer {
-          transition: opacity 160ms ease;
+        .lang-menu,
+        .lang-key svg {
+          transition: none;
         }
-        @starting-style {
-          .output-drawer {
-            opacity: 0;
-            transform: none;
-          }
-        }
-      }
-
-      .output-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 8px 14px;
-        border-bottom: 1px solid var(--doc-code-border);
-        background: var(--doc-code-bar);
-        font-size: 12.5px;
-        color: var(--doc-text-secondary);
-      }
-
-      .output-head-right {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .output-copy-btn,
-      .output-close-btn {
-        padding: 3px 9px;
-        border-radius: 6px;
-        border: 1px solid var(--doc-border-strong);
-        background: var(--doc-surface);
-        color: var(--doc-text-secondary);
-        font-family: var(--doc-font-sans);
-        font-size: 11.5px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: transform 140ms var(--ease-out);
-      }
-
-      .output-copy-btn:active,
-      .output-close-btn:active {
-        transform: scale(0.97);
-      }
-
-      .output-close-btn {
-        padding: 2px 8px;
-        font-size: 14px;
-        line-height: 1;
-      }
-
-      .output-pre {
-        margin: 0;
-        padding: 0.9rem 1.1rem;
-        max-height: min(280px, 42vh);
-        overflow: auto;
-        white-space: pre-wrap;
-        overflow-wrap: break-word;
-        font-family: var(--doc-font-mono);
-        font-size: 11.5px;
-        line-height: 1.55;
-        color: var(--doc-code-text);
       }
 
       @media (max-width: 720px) {
@@ -355,33 +355,49 @@ export type DocOutputView = "none" | "markdown" | "json";
   ],
 })
 export class DocControlBarComponent {
-  readonly locales: DocLocale[] = ["en", "fr", "de", "es"];
+  private readonly host = inject(ElementRef<HTMLElement>);
 
-  readonly hint = input<string>("Live /ATE document · Type / to insert blocks");
-  readonly wordCount = input<number | null>(null);
+  readonly languages: DocLanguage[] = [
+    { code: "en", name: "English" },
+    { code: "fr", name: "Français" },
+    { code: "de", name: "Deutsch" },
+    { code: "es", name: "Español" },
+  ];
+
+  readonly hint = input<string>("This page is a live editor");
   readonly isDirty = input<boolean>(false);
-  readonly outputContent = input<string>("");
 
   readonly mode = model<DocEditorMode>("notion");
   readonly locale = model<DocLocale>("en");
   readonly outputView = model<DocOutputView>("none");
 
   readonly resetDoc = output<void>();
+  /** A language was picked from the list (not emitted when the same one is picked again). */
+  readonly localePicked = output<DocLocale>();
 
-  readonly copied = signal(false);
+  readonly langOpen = signal(false);
   readonly mobileMenuOpen = signal(false);
 
-  toggleOutput(view: "markdown" | "json") {
-    this.outputView.update(current => (current === view ? "none" : view));
+  currentLanguage(): DocLanguage {
+    return this.languages.find(l => l.code === this.locale()) ?? this.languages[0];
   }
 
-  copyOutput() {
-    if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+  pickLocale(code: DocLocale) {
+    this.langOpen.set(false);
+    if (code === this.locale()) {
       return;
     }
-    navigator.clipboard.writeText(this.outputContent()).then(() => {
-      this.copied.set(true);
-      setTimeout(() => this.copied.set(false), 1800);
-    });
+    this.locale.set(code);
+    this.localePicked.emit(code);
+  }
+
+  onDocumentClick(event: MouseEvent) {
+    if (!this.langOpen()) {
+      return;
+    }
+    const wrap = this.host.nativeElement.querySelector(".lang-wrap");
+    if (wrap && !wrap.contains(event.target as Node)) {
+      this.langOpen.set(false);
+    }
   }
 }

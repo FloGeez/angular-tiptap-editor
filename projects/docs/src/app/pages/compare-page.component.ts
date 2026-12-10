@@ -1,4 +1,14 @@
-import { Component, computed, effect, inject, OnInit, signal, viewChild } from "@angular/core";
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  inject,
+  Injector,
+  OnInit,
+  signal,
+  viewChild,
+} from "@angular/core";
 import { CommonModule } from "@angular/common";
 import {
   AngularTiptapEditorComponent,
@@ -26,6 +36,8 @@ import {
   createDocsSlashCommands,
 } from "../utils/docs-editor-extensions";
 import { serializeLivingDocumentToMarkdown } from "../utils/docs-markdown.utils";
+import { openSlashMenuBelowIntro } from "../utils/docs-slash.utils";
+import { DocSourceSwapComponent } from "../components/doc-source-swap.component";
 
 const COMPARE_LIVING_HTML = `
 <h1>Compare editors</h1>
@@ -234,6 +246,7 @@ const COMPARE_SSR_HTML = `
     AteContentViewerComponent,
     AteTableOfContentsComponent,
     DocControlBarComponent,
+    DocSourceSwapComponent,
   ],
   template: `
     <main class="living-page">
@@ -243,30 +256,33 @@ const COMPARE_SSR_HTML = `
         [(mode)]="editorMode"
         [(locale)]="editorLocale"
         [(outputView)]="outputView"
-        [outputContent]="liveOutput()"
+        (localePicked)="showTranslatedMenu()"
         (resetDoc)="resetDocument()" />
 
-      <div
-        class="living-shell compare-shell"
-        [class.mode-notion]="editorMode() === 'notion'"
-        [class.mode-classic]="editorMode() === 'classic'">
-        @defer (on immediate) {
-          <angular-tiptap-editor
-            #compareEditor
-            id="compare-living-doc"
-            editorId="compare-living-doc"
-            [content]="compareDocHtml"
-            [config]="editorConfig()"
-            (editorCreated)="onEditorCreated()"
-            (contentChange)="onContentChange()" />
-        } @placeholder {
-          <div class="ssr-fallback">
-            <ate-content-viewer [html]="staticSsrHtml" [trusted]="true" />
-          </div>
-        }
-      </div>
+      <app-doc-source-swap [view]="outputView()" [source]="liveOutput()">
+        <div
+          class="living-shell compare-shell"
+          [class.mode-notion]="editorMode() === 'notion'"
+          [class.mode-classic]="editorMode() === 'classic'">
+          @defer (on immediate) {
+            <angular-tiptap-editor
+              #compareEditor
+              id="compare-living-doc"
+              editorId="compare-living-doc"
+              [content]="compareDocHtml"
+              [config]="editorConfig()"
+              (editorCreated)="onEditorCreated()"
+              (contentChange)="onContentChange()" />
+          } @placeholder {
+            <div class="ssr-fallback">
+              <ate-content-viewer [html]="staticSsrHtml" [trusted]="true" />
+            </div>
+          }
+        </div>
+      </app-doc-source-swap>
 
       <ate-table-of-contents
+        [class.toc-away]="outputView() !== 'none'"
         editor="compare-living-doc"
         [floating]="true"
         positionMode="fixed"
@@ -284,6 +300,10 @@ const COMPARE_SSR_HTML = `
         padding-bottom: 1rem;
       }
 
+      ate-table-of-contents.toc-away {
+        display: none !important;
+      }
+
       @media (max-width: 1360px) {
         ate-table-of-contents {
           display: none !important;
@@ -295,6 +315,7 @@ const COMPARE_SSR_HTML = `
 export class ComparePageComponent implements OnInit {
   private theme = inject(DocsThemeService);
   private seo = inject(SeoService);
+  private injector = inject(Injector);
 
   readonly compareEditor = viewChild<AngularTiptapEditorComponent>("compareEditor");
 
@@ -382,6 +403,20 @@ export class ComparePageComponent implements OnInit {
       this.isDirty.set(JSON.stringify(editor.getJSON()) !== this.initialJsonSnapshot);
     }
     this.syncOutput();
+  }
+
+  /** After a language change, open the block menu so the translated labels show at once. */
+  showTranslatedMenu() {
+    this.outputView.set("none");
+    afterNextRender(
+      () => {
+        const editor = this.compareEditor()?.editor();
+        if (editor) {
+          openSlashMenuBelowIntro(editor);
+        }
+      },
+      { injector: this.injector }
+    );
   }
 
   resetDocument() {

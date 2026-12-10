@@ -158,7 +158,8 @@ import {
 
       .docs-sidebar {
         position: sticky;
-        top: calc(var(--doc-header-height) + 2.5rem);
+        top: calc(var(--doc-header-offset) + 2.5rem);
+        transition: top 240ms var(--ease-out);
         display: flex;
         flex-direction: column;
         gap: 1.5rem;

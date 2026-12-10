@@ -50,6 +50,8 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --doc-header-height: 64px;
+  /* Space the header takes at the top of the screen: 0 while it is slid away */
+  --doc-header-offset: var(--doc-header-height);
   --doc-max-width: 1140px;
   --doc-measure: 68ch;
 
@@ -177,6 +179,10 @@ kbd {
   font-weight: 600;
   line-height: 1;
   vertical-align: 0.12em;
+}
+
+:root.header-away {
+  --doc-header-offset: 0px;
 }
 
 /* ===== KEYS =====

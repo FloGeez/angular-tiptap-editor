@@ -1,4 +1,14 @@
-import { Component, computed, effect, inject, OnInit, signal, viewChild } from "@angular/core";
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  inject,
+  Injector,
+  OnInit,
+  signal,
+  viewChild,
+} from "@angular/core";
 import { CommonModule } from "@angular/common";
 import {
   AngularTiptapEditorComponent,
@@ -30,6 +40,8 @@ import {
   createDocsSlashCommands,
 } from "../utils/docs-editor-extensions";
 import { serializeLivingDocumentToMarkdown } from "../utils/docs-markdown.utils";
+import { openSlashMenuBelowIntro } from "../utils/docs-slash.utils";
+import { DocSourceSwapComponent } from "../components/doc-source-swap.component";
 
 const HOME_LIVING_HTML = `
 <h1>A rich-text editor for Angular, in one component.</h1>
@@ -129,6 +141,7 @@ const HOME_SSR_HTML = `
     AteContentViewerComponent,
     AteTableOfContentsComponent,
     DocControlBarComponent,
+    DocSourceSwapComponent,
   ],
   template: `
     <main class="living-page">
@@ -136,35 +149,37 @@ const HOME_SSR_HTML = `
 
       <app-doc-control-bar
         hint="This page is a live editor"
-        [wordCount]="wordCount()"
         [isDirty]="isDirty()"
         [(mode)]="editorMode"
         [(locale)]="editorLocale"
         [(outputView)]="outputView"
-        [outputContent]="liveOutput()"
+        (localePicked)="showTranslatedMenu()"
         (resetDoc)="resetDocument()" />
 
-      <div
-        class="living-shell home-shell"
-        [class.mode-notion]="editorMode() === 'notion'"
-        [class.mode-classic]="editorMode() === 'classic'">
-        @defer (on immediate) {
-          <angular-tiptap-editor
-            #liveEditor
-            id="home-living-doc"
-            editorId="home-living-doc"
-            [content]="livingDocHtml"
-            [config]="editorConfig()"
-            (editorCreated)="onEditorCreated()"
-            (contentChange)="onContentChange()" />
-        } @placeholder {
-          <div class="ssr-fallback">
-            <ate-content-viewer [html]="staticSsrHtml" [trusted]="true" />
-          </div>
-        }
-      </div>
+      <app-doc-source-swap [view]="outputView()" [source]="liveOutput()">
+        <div
+          class="living-shell home-shell"
+          [class.mode-notion]="editorMode() === 'notion'"
+          [class.mode-classic]="editorMode() === 'classic'">
+          @defer (on immediate) {
+            <angular-tiptap-editor
+              #liveEditor
+              id="home-living-doc"
+              editorId="home-living-doc"
+              [content]="livingDocHtml"
+              [config]="editorConfig()"
+              (editorCreated)="onEditorCreated()"
+              (contentChange)="onContentChange()" />
+          } @placeholder {
+            <div class="ssr-fallback">
+              <ate-content-viewer [html]="staticSsrHtml" [trusted]="true" />
+            </div>
+          }
+        </div>
+      </app-doc-source-swap>
 
       <ate-table-of-contents
+        [class.toc-away]="outputView() !== 'none'"
         editor="home-living-doc"
         [floating]="true"
         positionMode="fixed"
@@ -206,6 +221,10 @@ const HOME_SSR_HTML = `
         mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 100%);
       }
 
+      ate-table-of-contents.toc-away {
+        display: none !important;
+      }
+
       @media (max-width: 1360px) {
         ate-table-of-contents {
           display: none !important;
@@ -217,6 +236,7 @@ const HOME_SSR_HTML = `
 export class HomePageComponent implements OnInit {
   private theme = inject(DocsThemeService);
   private seo = inject(SeoService);
+  private injector = inject(Injector);
 
   readonly liveEditor = viewChild<AngularTiptapEditorComponent>("liveEditor");
 
@@ -227,7 +247,6 @@ export class HomePageComponent implements OnInit {
   readonly editorLocale = signal<DocLocale>("en");
   readonly outputView = signal<DocOutputView>("none");
   readonly liveOutput = signal("");
-  readonly wordCount = signal(182);
   readonly isDirty = signal(false);
 
   private initialJsonSnapshot = "";
@@ -329,6 +348,20 @@ export class HomePageComponent implements OnInit {
     this.syncTelemetry();
   }
 
+  /** After a language change, open the block menu so the translated labels show at once. */
+  showTranslatedMenu() {
+    this.outputView.set("none");
+    afterNextRender(
+      () => {
+        const editor = this.liveEditor()?.editor();
+        if (editor) {
+          openSlashMenuBelowIntro(editor);
+        }
+      },
+      { injector: this.injector }
+    );
+  }
+
   resetDocument() {
     const editor = this.liveEditor()?.editor();
     if (!editor) {
@@ -345,9 +378,6 @@ export class HomePageComponent implements OnInit {
     if (!editor) {
       return;
     }
-    const text = editor.getText().trim();
-    this.wordCount.set(text ? text.split(/\s+/).length : 0);
-
     const view = this.outputView();
     if (view === "markdown") {
       this.liveOutput.set(serializeLivingDocumentToMarkdown(editor));

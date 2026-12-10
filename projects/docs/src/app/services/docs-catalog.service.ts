@@ -11,66 +11,138 @@ export interface DocPageMeta {
 export const DOC_PAGES: DocPageMeta[] = [
   {
     slug: "getting-started",
-    title: "Getting Started",
-    section: "Introduction",
+    title: "Installation",
+    section: "Get started",
     description:
-      "Install and configure @flogeez/angular-tiptap-editor in Angular 18+ with Signals and Tiptap v3.",
+      "Install the package, register the provider and render your first editor in an Angular 18+ app.",
   },
   {
-    slug: "tables",
-    title: "Tables Pro",
-    section: "Features",
+    slug: "configuration",
+    title: "Configuration",
+    section: "Get started",
     description:
-      "Row and column drag handles, typed column sorting, and multi-column filtering built into /ATE.",
-  },
-  {
-    slug: "paste",
-    title: "Office & External Paste",
-    section: "Features",
-    description:
-      "Clean Word, Excel, and Google Docs pasting with Keep, Merge, and Clean up modes.",
-  },
-  {
-    slug: "angular-nodes",
-    title: "Angular Nodes",
-    section: "Features",
-    description:
-      "Embed reactive standalone Angular components directly inside Tiptap documents with Signals.",
-  },
-  {
-    slug: "markdown",
-    title: "Lossless Markdown",
-    section: "Features",
-    description:
-      "Bidirectional Markdown import, export, and custom directive round-trips powered by @tiptap/markdown.",
-  },
-  {
-    slug: "images",
-    title: "Images & Media",
-    section: "Features",
-    description:
-      "Multi-image selection, batch resizing, percentage presets, custom bubble actions, and upload handlers.",
+      "Configure the editor with one config object: modes, toolbar, menus, height, placeholder and language.",
   },
   {
     slug: "slash-commands",
-    title: "Slash Commands & Turn Into",
-    section: "Features",
+    title: "Slash commands & blocks",
+    section: "Guides",
     description:
-      "Keyboard-first slash command palette, drag handles, and Turn Into block conversion.",
+      "The / menu, block drag handles, Turn into and the keyboard shortcuts for moving and duplicating blocks.",
+  },
+  {
+    slug: "tables",
+    title: "Tables",
+    section: "Guides",
+    description:
+      "Sort and filter rows by column, and add, move or delete rows and columns from handles.",
+  },
+  {
+    slug: "images",
+    title: "Images",
+    section: "Guides",
+    description:
+      "Resize one or several images, upload them to your server and display images behind authentication.",
+  },
+  {
+    slug: "paste",
+    title: "Pasting from Word & other apps",
+    section: "Guides",
+    description:
+      "Choose what is kept when people paste from Word, Excel, Google Docs, web pages or Markdown.",
+  },
+  {
+    slug: "columns",
+    title: "Columns",
+    section: "Guides",
+    description:
+      "Let writers lay blocks out in 2 to 4 resizable columns that stack on small screens.",
+  },
+  {
+    slug: "markdown",
+    title: "Markdown",
+    section: "Guides",
+    description: "Load and export Markdown without losing formatting Markdown has no syntax for.",
+  },
+  {
+    slug: "fonts",
+    title: "Fonts & sizes",
+    section: "Guides",
+    description: "Offer font family and font size menus with your own list of fonts and sizes.",
+  },
+  {
+    slug: "table-of-contents",
+    title: "Table of contents",
+    section: "Guides",
+    description:
+      "Show a floating or inline table of contents that follows the headings of an editor.",
   },
   {
     slug: "forms",
-    title: "Forms & Registry",
-    section: "Integration",
+    title: "Reactive forms",
+    section: "Guides",
     description:
-      "Angular Reactive Forms ControlValueAccessor integration and multi-instance AteEditorRegistry.",
+      "Bind the editor to FormControl and formControlName, with validators and disabled state.",
   },
   {
     slug: "theming-i18n",
-    title: "Theming, Icons & i18n",
-    section: "Integration",
+    title: "Theming, icons & languages",
+    section: "Guides",
     description:
-      "CSS custom properties, dark mode, built-in stroke icons, and 6 per-instance locales.",
+      "Match your design system with CSS variables, switch the icon set and pick one of 6 languages.",
+  },
+  {
+    slug: "ssr-viewer",
+    title: "Displaying saved content",
+    section: "Guides",
+    description:
+      "Render saved HTML on the server or in read-only pages without loading the editor.",
+  },
+  {
+    slug: "angular-nodes",
+    title: "Angular components in the document",
+    section: "Extend",
+    description:
+      "Put your own Angular components inside the document, with undo, copy and export support.",
+  },
+  {
+    slug: "programmatic-control",
+    title: "Controlling the editor from code",
+    section: "Extend",
+    description:
+      "Read and replace content, run commands and reach any editor on the page from your own code.",
+  },
+  {
+    slug: "custom-extensions",
+    title: "Tiptap extensions",
+    section: "Extend",
+    description:
+      "Add any Tiptap extension, tune the StarterKit, replace built-in extensions and extend the reactive state.",
+  },
+  {
+    slug: "architecture",
+    title: "How it works",
+    section: "Extend",
+    description:
+      "How state flows from the editor to your components, and why several editors on a page never interfere.",
+  },
+  {
+    slug: "api-inputs",
+    title: "Inputs",
+    section: "Reference",
+    description: "Every input of <angular-tiptap-editor>, with its type and default value.",
+  },
+  {
+    slug: "api-config",
+    title: "AteEditorConfig",
+    section: "Reference",
+    description: "The full AteEditorConfig interface, grouped by purpose.",
+  },
+  {
+    slug: "api-outputs",
+    title: "Outputs & events",
+    section: "Reference",
+    description: "Every output of <angular-tiptap-editor>, and the image rejection models.",
   },
 ];
 

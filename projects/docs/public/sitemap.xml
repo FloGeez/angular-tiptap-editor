@@ -2,50 +2,94 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ate-docs.example.com</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://ate-docs.example.com/compare</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://ate-docs.example.com/playground</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://ate-docs.example.com/docs/angular-nodes</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://ate-docs.example.com/docs/api-config</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://ate-docs.example.com/docs/api-inputs</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://ate-docs.example.com/docs/api-outputs</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://ate-docs.example.com/docs/architecture</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://ate-docs.example.com/docs/columns</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://ate-docs.example.com/docs/configuration</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://ate-docs.example.com/docs/custom-extensions</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://ate-docs.example.com/docs/fonts</loc>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://ate-docs.example.com/docs/forms</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://ate-docs.example.com/docs/getting-started</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://ate-docs.example.com/docs/images</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://ate-docs.example.com/docs/markdown</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://ate-docs.example.com/docs/paste</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://ate-docs.example.com/docs/programmatic-control</loc>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://ate-docs.example.com/docs/slash-commands</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://ate-docs.example.com/docs/ssr-viewer</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://ate-docs.example.com/docs/table-of-contents</loc>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://ate-docs.example.com/docs/tables</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://ate-docs.example.com/docs/theming-i18n</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
 </urlset>

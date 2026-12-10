@@ -15,6 +15,7 @@ function escapeHtml(str) {
 function renderInline(text) {
   return escapeHtml(text)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\*([^*]+)\*/g, "<em>$1</em>");
 }
@@ -89,6 +90,55 @@ function markdownToStaticHtml(markdown) {
       continue;
     }
 
+    // Table (GFM)
+    if (
+      /^\|.*\|\s*$/.test(line) &&
+      i + 1 < lines.length &&
+      /^\|[\s:|-]+\|\s*$/.test(lines[i + 1])
+    ) {
+      const splitRow = row =>
+        row
+          .trim()
+          .replace(/^\|/, "")
+          .replace(/\|$/, "")
+          .split(/(?<!\\)\|/)
+          .map(cell => renderInline(cell.trim().replace(/\\\|/g, "|")));
+      const head = splitRow(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && /^\|.*\|\s*$/.test(lines[i])) {
+        rows.push(splitRow(lines[i]));
+        i++;
+      }
+      out.push(
+        `<table><thead><tr>${head.map(c => `<th>${c}</th>`).join("")}</tr></thead>` +
+          `<tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+      );
+      continue;
+    }
+
+    // Blockquote
+    if (/^>\s?/.test(line)) {
+      const body = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) {
+        body.push(lines[i].replace(/^>\s?/, ""));
+        i++;
+      }
+      out.push(`<blockquote><p>${renderInline(body.join(" ").trim())}</p></blockquote>`);
+      continue;
+    }
+
+    // Ordered list
+    if (/^\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i])) {
+        items.push(`<li>${renderInline(lines[i].replace(/^\d+\.\s+/, ""))}</li>`);
+        i++;
+      }
+      out.push(`<ol>${items.join("")}</ol>`);
+      continue;
+    }
+
     // Unordered list
     if (/^-\s+/.test(line)) {
       const items = [];
@@ -114,6 +164,9 @@ function markdownToStaticHtml(markdown) {
       !lines[i].startsWith("#") &&
       !lines[i].startsWith("```") &&
       !lines[i].startsWith(":::") &&
+      !lines[i].startsWith("|") &&
+      !lines[i].startsWith(">") &&
+      !/^\d+\.\s+/.test(lines[i]) &&
       !/^-\s+/.test(lines[i])
     ) {
       para.push(lines[i].trim());
@@ -175,4 +228,6 @@ fs.writeFileSync(
   "utf8"
 );
 
-console.log(`Generated ${files.length} docs, ${allRoutes.length} prerender routes, sitemap.xml & robots.txt.`);
+console.log(
+  `Generated ${files.length} docs, ${allRoutes.length} prerender routes, sitemap.xml & robots.txt.`
+);

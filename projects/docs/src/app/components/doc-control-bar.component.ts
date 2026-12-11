@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from "@angular/common";
 
 export type DocEditorMode = "notion" | "classic";
 export type DocLocale = "en" | "fr" | "de" | "es";
-export type DocOutputView = "none" | "markdown" | "json";
+export type DocOutputView = "none" | "markdown" | "json" | "html" | "angular";
 
 interface DocLanguage {
   code: DocLocale;
@@ -122,46 +122,18 @@ interface DocLanguage {
           (click)="showPage()">
           <span class="doc-mkey-face">Page</span>
         </button>
-        <button
-          type="button"
-          class="doc-mkey"
-          [class.is-on]="outputView() === 'markdown'"
-          [attr.aria-pressed]="outputView() === 'markdown'"
-          (click)="outputView.set('markdown')">
-          <span class="doc-mkey-face">Markdown</span>
-        </button>
-        <button
-          type="button"
-          class="doc-mkey"
-          [class.is-on]="outputView() === 'json'"
-          [attr.aria-pressed]="outputView() === 'json'"
-          (click)="outputView.set('json')">
-          <span class="doc-mkey-face">JSON</span>
-        </button>
+        @for (format of formats; track format.view) {
+          <button
+            type="button"
+            class="doc-mkey"
+            [class.is-on]="outputView() === format.view"
+            [attr.aria-pressed]="outputView() === format.view"
+            [title]="format.title"
+            (click)="outputView.set(format.view)">
+            <span class="doc-mkey-face">{{ format.label }}</span>
+          </button>
+        }
       </div>
-
-      <button
-        type="button"
-        class="doc-mkey split-key"
-        [class.is-on]="split()"
-        [attr.aria-pressed]="split()"
-        title="Show the page and its source side by side"
-        (click)="toggleSplit()">
-        <span class="doc-mkey-face">
-          <svg
-            viewBox="0 0 16 16"
-            width="13"
-            height="13"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true">
-            <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2" />
-            <path d="M8 2.75v10.5" />
-          </svg>
-          Split
-        </span>
-      </button>
 
       @if (isDirty()) {
         <span class="dock-sep" aria-hidden="true"></span>
@@ -248,13 +220,6 @@ interface DocLanguage {
         display: inline-flex;
         align-items: center;
         gap: 10px;
-      }
-
-      /* Side by side needs room: no Split key below 1024px */
-      @media (max-width: 1023px) {
-        .split-key {
-          display: none;
-        }
       }
 
       .reset-key .doc-mkey-face {
@@ -399,9 +364,15 @@ export class DocControlBarComponent {
 
   readonly mode = model<DocEditorMode>("notion");
   readonly locale = model<DocLocale>("en");
+  /** With 1024px of room, the source opens next to the page; below, it replaces the page. */
   readonly outputView = model<DocOutputView>("none");
-  /** Page and source side by side instead of the source replacing the page. */
-  readonly split = model<boolean>(false);
+
+  readonly formats: { view: DocOutputView; label: string; title: string }[] = [
+    { view: "markdown", label: "Markdown", title: "The page as Markdown" },
+    { view: "json", label: "JSON", title: "The page as the editor's JSON" },
+    { view: "html", label: "HTML", title: "The HTML that (contentChange) sends you" },
+    { view: "angular", label: "Angular", title: "The Angular code of this page" },
+  ];
 
   readonly resetDoc = output<void>();
   /** A language was picked from the list (not emitted when the same one is picked again). */
@@ -412,19 +383,6 @@ export class DocControlBarComponent {
 
   showPage() {
     this.outputView.set("none");
-    this.split.set(false);
-  }
-
-  /** Split shows the Markdown next to the page unless JSON is already chosen. */
-  toggleSplit() {
-    if (this.split()) {
-      this.showPage();
-      return;
-    }
-    this.split.set(true);
-    if (this.outputView() === "none") {
-      this.outputView.set("markdown");
-    }
   }
 
   currentLanguage(): DocLanguage {

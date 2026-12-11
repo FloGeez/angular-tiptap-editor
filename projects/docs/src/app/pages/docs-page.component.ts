@@ -139,7 +139,7 @@ import {
         [floating]="true"
         positionMode="fixed"
         position="right"
-        variant="card"
+        variant="minimal"
         [hoverExpand]="true"
         [showTitle]="true" />
     </div>

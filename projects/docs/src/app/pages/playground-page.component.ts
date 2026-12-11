@@ -124,300 +124,300 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
     EditorStateViewComponent,
   ],
   template: `
-    <main class="studio-page">
-      <div class="studio-bar-wrap">
-        <header class="studio-head">
-          <div class="studio-main">
+    <main
+      class="studio-page"
+      [class.side-left]="themeOpen()"
+      [class.side-right]="configOpen()"
+      [class.has-inspector]="inspectorOpen()">
+      <!-- The editor, centered; it moves aside when a side panel opens -->
+      <div class="studio-stage">
+        <!-- One bar, centered above the editor, as in the demo app -->
+        <div class="studio-bar" role="toolbar" aria-label="Playground controls">
+          <button
+            type="button"
+            class="doc-mkey panel-key"
+            data-testid="toggle-theme-panel"
+            [class.is-on]="themeOpen()"
+            [attr.aria-expanded]="themeOpen()"
+            (click)="toggleThemePanel()">
+            <span class="doc-mkey-face">
+              <svg
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                <path
+                  d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+              </svg>
+              <span>Theme &amp; Icons</span>
+              @if (hasCustomTheme()) {
+                <span class="custom-dot" aria-hidden="true" title="Theme changed"></span>
+              }
+            </span>
+          </button>
+
+          <span class="bar-sep" aria-hidden="true"></span>
+
+          <div class="doc-mkey-row" role="tablist" aria-label="Studio workspace view">
             <button
               type="button"
-              class="doc-mkey panel-key panel-key-left"
-              data-testid="toggle-theme-panel"
-              [class.is-on]="themeOpen()"
-              [attr.aria-expanded]="themeOpen()"
-              (click)="toggleThemePanel()">
-              <span class="doc-mkey-face">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="14"
-                  height="14"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.9"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true">
-                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
-                  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
-                  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
-                  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
-                  <path
-                    d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
-                </svg>
-                <span>Theme &amp; Icons</span>
-                @if (hasCustomTheme()) {
-                  <span class="custom-dot" aria-hidden="true" title="Theme changed"></span>
-                }
-              </span>
+              role="tab"
+              class="doc-mkey"
+              data-testid="studio-tab-editor"
+              [class.is-on]="!showCodeView()"
+              [attr.aria-selected]="!showCodeView()"
+              (click)="showCodeView.set(false)">
+              <span class="doc-mkey-face">Editor</span>
             </button>
-
-            <div class="view-tabs" role="tablist" aria-label="Studio workspace view">
-              <button
-                type="button"
-                role="tab"
-                class="view-tab"
-                data-testid="studio-tab-editor"
-                [attr.aria-selected]="!showCodeView()"
-                (click)="showCodeView.set(false)">
-                Editor
-              </button>
-              <button
-                type="button"
-                role="tab"
-                class="view-tab"
-                data-testid="studio-tab-code"
-                [attr.aria-selected]="showCodeView()"
-                (click)="openCodeView()">
-                Code &amp; Export
-              </button>
-            </div>
-
-            <div class="panel-keys-right">
-              <button
-                type="button"
-                class="doc-mkey panel-key"
-                data-testid="toggle-inspector-panel"
-                [class.is-on]="inspectorOpen()"
-                [attr.aria-expanded]="inspectorOpen()"
-                (click)="toggleInspector()">
-                <span class="doc-mkey-face">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="14"
-                    height="14"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.9"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true">
-                    <circle cx="11" cy="11" r="7" />
-                    <line x1="21" x2="16" y1="21" y2="16" />
-                    <line x1="8" x2="14" y1="11" y2="11" />
-                  </svg>
-                  <span>Inspector</span>
-                </span>
-              </button>
-              <button
-                type="button"
-                class="doc-mkey panel-key"
-                data-testid="toggle-config-panel"
-                [class.is-on]="configOpen()"
-                [attr.aria-expanded]="configOpen()"
-                (click)="toggleConfigPanel()">
-                <span class="doc-mkey-face">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="14"
-                    height="14"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.9"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true">
-                    <line x1="4" x2="4" y1="21" y2="14" />
-                    <line x1="4" x2="4" y1="10" y2="3" />
-                    <line x1="12" x2="12" y1="21" y2="12" />
-                    <line x1="12" x2="12" y1="8" y2="3" />
-                    <line x1="20" x2="20" y1="21" y2="16" />
-                    <line x1="20" x2="20" y1="12" y2="3" />
-                    <line x1="2" x2="6" y1="14" y2="14" />
-                    <line x1="10" x2="14" y1="8" y2="8" />
-                    <line x1="18" x2="22" y1="16" y2="16" />
-                  </svg>
-                  <span>Configuration</span>
-                </span>
-              </button>
-            </div>
+            <button
+              type="button"
+              role="tab"
+              class="doc-mkey"
+              data-testid="studio-tab-code"
+              [class.is-on]="showCodeView()"
+              [attr.aria-selected]="showCodeView()"
+              (click)="openCodeView()">
+              <span class="doc-mkey-face">Code &amp; Export</span>
+            </button>
           </div>
 
-          <div class="studio-sub">
-            <div class="ctl">
-              <span class="ctl-label" id="pg-start-label">Start from</span>
-              <div class="doc-mkey-row" role="group" aria-labelledby="pg-start-label">
-                <button type="button" class="doc-mkey" (click)="loadRichSpec()">
-                  <span class="doc-mkey-face">Sample</span>
-                </button>
-                <button type="button" class="doc-mkey" (click)="loadBlank()">
-                  <span class="doc-mkey-face">Blank</span>
-                </button>
-                <button type="button" class="doc-mkey" (click)="loadMarkdownSample()">
-                  <span class="doc-mkey-face">Markdown</span>
-                </button>
-              </div>
-            </div>
+          <span class="bar-sep" aria-hidden="true"></span>
 
-            <div class="ctl">
-              <span class="ctl-label" id="pg-mode-label">Mode</span>
-              <div class="doc-mkey-row" role="group" aria-labelledby="pg-mode-label">
-                <button
-                  type="button"
-                  class="doc-mkey"
-                  [class.is-on]="state().mode === 'notion'"
-                  [attr.aria-pressed]="state().mode === 'notion'"
-                  (click)="patchState('mode', 'notion')">
-                  <span class="doc-mkey-face">Notion</span>
-                </button>
-                <button
-                  type="button"
-                  class="doc-mkey"
-                  [class.is-on]="state().mode === 'classic'"
-                  [attr.aria-pressed]="state().mode === 'classic'"
-                  (click)="patchState('mode', 'classic')">
-                  <span class="doc-mkey-face">Classic</span>
-                </button>
-              </div>
-            </div>
+          <div class="doc-mkey-row" role="group" aria-label="Editor mode">
+            <button
+              type="button"
+              class="doc-mkey"
+              [class.is-on]="state().mode === 'notion'"
+              [attr.aria-pressed]="state().mode === 'notion'"
+              (click)="patchState('mode', 'notion')">
+              <span class="doc-mkey-face">Notion</span>
+            </button>
+            <button
+              type="button"
+              class="doc-mkey"
+              [class.is-on]="state().mode === 'classic'"
+              [attr.aria-pressed]="state().mode === 'classic'"
+              (click)="patchState('mode', 'classic')">
+              <span class="doc-mkey-face">Classic</span>
+            </button>
+          </div>
 
-            <div class="ctl">
-              <span class="ctl-label" id="pg-locale-label">Language</span>
-              <div class="doc-mkey-row" role="group" aria-labelledby="pg-locale-label">
-                @for (loc of locales; track loc) {
-                  <button
-                    type="button"
-                    class="doc-mkey"
-                    [class.is-on]="state().locale === loc"
-                    [attr.aria-pressed]="state().locale === loc"
-                    (click)="patchState('locale', loc)">
-                    <span class="doc-mkey-face">{{ loc.toUpperCase() }}</span>
-                  </button>
-                }
-              </div>
-            </div>
-
-            @if (showTelemetryRibbon()) {
-              <div class="studio-status" data-testid="studio-telemetry">
-                <span>
-                  {{ state().disabled ? "Disabled" : state().editable ? "Editable" : "Read-only" }}
-                </span>
-                @if (state().maxCharacters > 0) {
-                  <span>{{ charCount() }} of {{ state().maxCharacters }} characters</span>
-                } @else {
-                  <span>{{ wordCount() }} words</span>
-                }
-                @if (state().reactiveForm) {
-                  <span>
-                    Form control {{ reactiveFormControl.status | lowercase }},
-                    {{ reactiveFormControl.dirty ? "changed" : "unchanged" }}
-                  </span>
-                }
-                @if (isDirty()) {
-                  <button type="button" class="status-reset" (click)="resetContent()">
-                    Reset document
-                  </button>
-                }
-              </div>
+          <div class="doc-mkey-row" role="group" aria-label="Language of the editor menus">
+            @for (loc of locales; track loc) {
+              <button
+                type="button"
+                class="doc-mkey"
+                [class.is-on]="state().locale === loc"
+                [attr.aria-pressed]="state().locale === loc"
+                (click)="patchState('locale', loc)">
+                <span class="doc-mkey-face">{{ loc.toUpperCase() }}</span>
+              </button>
             }
           </div>
-        </header>
-      </div>
 
-      <!-- Main Studio Grid -->
-      <div
-        class="studio-workspace"
-        [class.has-left]="themeOpen()"
-        [class.has-right]="configOpen() || inspectorOpen()">
-        @if (themeOpen()) {
-          <app-playground-theme-panel
-            [darkMode]="theme.darkMode()"
-            [iconSet]="state().iconSet"
-            (iconSetChange)="patchState('iconSet', $event)"
-            [(tokens)]="themeTokens"
-            (closed)="themeOpen.set(false)"
-            (resetTheme)="resetTheme()" />
-        }
+          <span class="bar-sep" aria-hidden="true"></span>
 
-        <div class="studio-center">
-          @if (!showCodeView()) {
-            <div
-              class="studio-editor-frame"
-              [class.mode-notion]="state().mode === 'notion'"
-              [class.mode-classic]="state().mode === 'classic'"
-              [style.--ate-primary]="themeTokens().primary || null"
-              [style.--ate-primary-hover]="themeTokens().primary || null"
-              [style.--ate-border-color]="themeTokens().border || null"
-              [style.--ate-border]="themeTokens().border || null"
-              [style.--ate-surface]="themeTokens().surface || null"
-              [style.--ate-background]="themeTokens().surface || null"
-              [style.--ate-text]="themeTokens().text || null"
-              [style.--ate-text-primary]="themeTokens().text || null"
-              [style.--ate-border-radius.px]="themeTokens().borderRadius ?? null"
-              [style.--ate-content-padding-inline.px]="themeTokens().contentPadding ?? null">
-              @if (state().tocEnabled && !state().tocFloating) {
-                <div class="inline-toc-slot">
-                  <ate-table-of-contents
-                    editor="docs-playground-editor"
-                    [floating]="false"
-                    [variant]="state().tocVariant"
-                    [showTitle]="true" />
-                </div>
+          <button
+            type="button"
+            class="doc-mkey panel-key"
+            data-testid="toggle-inspector-panel"
+            [class.is-on]="inspectorOpen()"
+            [attr.aria-expanded]="inspectorOpen()"
+            (click)="toggleInspector()">
+            <span class="doc-mkey-face">
+              <svg
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="21" x2="16" y1="21" y2="16" />
+                <line x1="8" x2="14" y1="11" y2="11" />
+              </svg>
+              <span>Inspector</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            class="doc-mkey panel-key"
+            data-testid="toggle-config-panel"
+            [class.is-on]="configOpen()"
+            [attr.aria-expanded]="configOpen()"
+            (click)="toggleConfigPanel()">
+            <span class="doc-mkey-face">
+              <svg
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <line x1="4" x2="4" y1="21" y2="14" />
+                <line x1="4" x2="4" y1="10" y2="3" />
+                <line x1="12" x2="12" y1="21" y2="12" />
+                <line x1="12" x2="12" y1="8" y2="3" />
+                <line x1="20" x2="20" y1="21" y2="16" />
+                <line x1="20" x2="20" y1="12" y2="3" />
+                <line x1="2" x2="6" y1="14" y2="14" />
+                <line x1="10" x2="14" y1="8" y2="8" />
+                <line x1="18" x2="22" y1="16" y2="16" />
+              </svg>
+              <span>Configuration</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="studio-sub">
+          <span class="ctl-label" id="pg-start-label">Start from</span>
+          <div class="doc-mkey-row" role="group" aria-labelledby="pg-start-label">
+            <button type="button" class="doc-mkey" (click)="loadRichSpec()">
+              <span class="doc-mkey-face">Sample</span>
+            </button>
+            <button type="button" class="doc-mkey" (click)="loadBlank()">
+              <span class="doc-mkey-face">Blank</span>
+            </button>
+            <button type="button" class="doc-mkey" (click)="loadMarkdownSample()">
+              <span class="doc-mkey-face">Markdown</span>
+            </button>
+          </div>
+
+          @if (showTelemetryRibbon()) {
+            <div class="studio-status" data-testid="studio-telemetry">
+              <span>
+                {{ state().disabled ? "Disabled" : state().editable ? "Editable" : "Read-only" }}
+              </span>
+              @if (state().maxCharacters > 0) {
+                <span>{{ charCount() }} of {{ state().maxCharacters }} characters</span>
+              } @else {
+                <span>{{ wordCount() }} words</span>
               }
-
-              @defer (on immediate) {
-                <div
-                  class="living-shell pg-shell"
-                  [class.mode-notion]="state().mode === 'notion'"
-                  [class.mode-classic]="state().mode === 'classic'">
-                  <angular-tiptap-editor
-                    #pgEditor
-                    id="docs-playground-editor"
-                    editorId="docs-playground-editor"
-                    [content]="initialContent"
-                    [config]="editorConfig()"
-                    (editorCreated)="onEditorCreated()"
-                    (contentChange)="onContentChange()" />
-                </div>
-              } @placeholder {
-                <div class="ssr-fallback">
-                  <ate-content-viewer [html]="initialContent" [trusted]="true" />
-                </div>
+              @if (state().reactiveForm) {
+                <span>
+                  Form control {{ reactiveFormControl.status | lowercase }},
+                  {{ reactiveFormControl.dirty ? "changed" : "unchanged" }}
+                </span>
               }
-            </div>
-          } @else {
-            <div class="studio-code-wrap">
-              <app-playground-code-view
-                [angularCode]="generatedAngularCode()"
-                [markdown]="liveMarkdown()"
-                [html]="liveHtml()"
-                [json]="liveJson()"
-                (importMarkdown)="loadMarkdownText($event)" />
+              @if (isDirty()) {
+                <button type="button" class="status-reset" (click)="resetContent()">
+                  Reset document
+                </button>
+              }
             </div>
           }
         </div>
 
-        @if (configOpen()) {
-          <app-playground-config-panel
-            [(state)]="state"
-            (closed)="configOpen.set(false)"
-            (resetConfig)="resetConfig()" />
-        }
+        <div class="flip" [class.flipped]="showCodeView()">
+          <div
+            class="editor-pane studio-editor-frame"
+            [attr.inert]="showCodeView() ? '' : null"
+            [class.mode-notion]="state().mode === 'notion'"
+            [class.mode-classic]="state().mode === 'classic'"
+            [style.--ate-primary]="themeTokens().primary || null"
+            [style.--ate-primary-hover]="themeTokens().primary || null"
+            [style.--ate-border-color]="themeTokens().border || null"
+            [style.--ate-border]="themeTokens().border || null"
+            [style.--ate-surface]="themeTokens().surface || null"
+            [style.--ate-background]="themeTokens().surface || null"
+            [style.--ate-text]="themeTokens().text || null"
+            [style.--ate-text-primary]="themeTokens().text || null"
+            [style.--ate-border-radius.px]="themeTokens().borderRadius ?? null"
+            [style.--ate-content-padding-inline.px]="themeTokens().contentPadding ?? null">
+            @if (state().tocEnabled && !state().tocFloating) {
+              <div class="inline-toc-slot">
+                <ate-table-of-contents
+                  editor="docs-playground-editor"
+                  [floating]="false"
+                  [variant]="state().tocVariant"
+                  [showTitle]="true" />
+              </div>
+            }
 
-        @if (inspectorOpen()) {
-          <app-editor-state-view
-            variant="panel"
-            editorId="docs-playground-editor"
-            [state]="liveState()"
-            (closed)="inspectorOpen.set(false)" />
-        }
+            @defer (on immediate) {
+              <div
+                class="living-shell pg-shell"
+                [class.mode-notion]="state().mode === 'notion'"
+                [class.mode-classic]="state().mode === 'classic'">
+                <angular-tiptap-editor
+                  #pgEditor
+                  id="docs-playground-editor"
+                  editorId="docs-playground-editor"
+                  [content]="initialContent"
+                  [config]="editorConfig()"
+                  (editorCreated)="onEditorCreated()"
+                  (contentChange)="onContentChange()" />
+              </div>
+            } @placeholder {
+              <div class="ssr-fallback">
+                <ate-content-viewer [html]="initialContent" [trusted]="true" />
+              </div>
+            }
+          </div>
+
+          <div class="code-pane" [attr.inert]="showCodeView() ? null : ''">
+            <app-playground-code-view
+              [angularCode]="generatedAngularCode()"
+              [markdown]="liveMarkdown()"
+              [html]="liveHtml()"
+              [json]="liveJson()"
+              (importMarkdown)="loadMarkdownText($event)" />
+          </div>
+        </div>
       </div>
 
-      @if (
-        state().tocEnabled &&
-        state().tocFloating &&
-        !showCodeView() &&
-        !configOpen() &&
-        !inspectorOpen()
-      ) {
+      <!-- Side panels slide in over the page; one at a time -->
+      <div
+        class="side-drawer left"
+        [class.open]="themeOpen()"
+        [attr.inert]="themeOpen() ? null : ''">
+        <app-playground-theme-panel
+          [darkMode]="theme.darkMode()"
+          [iconSet]="state().iconSet"
+          (iconSetChange)="patchState('iconSet', $event)"
+          [(tokens)]="themeTokens"
+          (closed)="themeOpen.set(false)"
+          (resetTheme)="resetTheme()" />
+      </div>
+
+      <div
+        class="side-drawer right"
+        [class.open]="configOpen()"
+        [attr.inert]="configOpen() ? null : ''">
+        <app-playground-config-panel
+          [(state)]="state"
+          (closed)="configOpen.set(false)"
+          (resetConfig)="resetConfig()" />
+      </div>
+
+      <!-- The inspector rises from the bottom of the screen, as in the demo app -->
+      <div
+        class="bottom-drawer"
+        [class.open]="inspectorOpen()"
+        [attr.inert]="inspectorOpen() ? null : ''">
+        <app-editor-state-view
+          variant="panel"
+          editorId="docs-playground-editor"
+          [state]="liveState()"
+          (closed)="inspectorOpen.set(false)" />
+      </div>
+
+      @if (state().tocEnabled && state().tocFloating && !showCodeView() && !configOpen()) {
         <ate-table-of-contents
           editor="docs-playground-editor"
           [floating]="true"
@@ -432,44 +432,36 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
   styles: [
     `
       .studio-page {
+        --side-w: 320px;
+        --inspector-h: 270px;
         width: 100%;
-        padding: 1.15rem 0 4rem;
+        padding: 1.25rem 0 4rem;
+        transition: padding-bottom 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
       }
 
-      .studio-bar-wrap {
-        max-width: 1400px;
-        margin: 0 auto;
-        padding: 0 1.5rem;
+      .studio-page.has-inspector {
+        padding-bottom: calc(var(--inspector-h) + 2rem);
       }
 
-      /* Top row: the two panel keys sit on the side where their panel opens, the view
-         tabs sit in the middle on the rule. Second row: what the document starts from,
-         and how the editor looks. */
-      .studio-main {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        align-items: end;
-        gap: 1rem;
-        border-bottom: 1px solid var(--doc-border);
+      /* One centered bar: theme on the left, view, mode, language, then the two panels */
+      .studio-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px 8px;
       }
 
-      .panel-key {
-        margin-bottom: 10px;
-      }
-
-      .panel-key-left {
-        justify-self: start;
-      }
-
-      .panel-keys-right {
-        justify-self: end;
-        display: inline-flex;
-        gap: 8px;
+      .bar-sep {
+        width: 1px;
+        height: 20px;
+        background: var(--doc-border);
+        flex-shrink: 0;
       }
 
       .panel-key .doc-mkey-face {
-        height: 30px;
-        padding: 0 12px;
+        gap: 7px;
+        padding: 0 10px;
       }
 
       .custom-dot {
@@ -480,75 +472,17 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
         box-shadow: inset 0 0 0 1px rgba(14, 26, 58, 0.25);
       }
 
-      .view-tabs {
-        display: inline-flex;
-        gap: 1.75rem;
-      }
-
-      .view-tab {
-        position: relative;
-        padding: 0.55rem 0 0.85rem;
-        border: none;
-        background: transparent;
-        color: var(--doc-text-muted);
-        font-family: var(--doc-font-sans);
-        font-size: 15px;
-        font-weight: 650;
-        letter-spacing: -0.01em;
-        white-space: nowrap;
-        cursor: pointer;
-        transition: color 150ms var(--ease-out);
-      }
-
-      .view-tab::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -1px;
-        height: 3px;
-        border-radius: 2px 2px 0 0;
-        background: var(--doc-text);
-        transform: scaleY(0);
-        transform-origin: bottom;
-        transition: transform 180ms var(--ease-out);
-      }
-
-      .view-tab[aria-selected="true"] {
-        color: var(--doc-text);
-      }
-
-      .view-tab[aria-selected="true"]::after {
-        transform: scaleY(1);
-      }
-
-      @media (hover: hover) and (pointer: fine) {
-        .view-tab:hover {
-          color: var(--doc-text);
-        }
-      }
-
-      .view-tab:focus-visible {
-        outline: 2px solid var(--doc-primary);
-        outline-offset: 2px;
-        border-radius: 4px;
-      }
-
       .studio-sub {
         display: flex;
         align-items: center;
+        justify-content: center;
         flex-wrap: wrap;
-        gap: 0.75rem 1.75rem;
-        padding: 0.85rem 0 0;
-      }
-
-      .ctl {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.6rem;
+        gap: 0.6rem 1.25rem;
+        padding: 0.85rem 0 1.5rem;
       }
 
       .ctl-label {
+        margin-right: -0.6rem;
         font-size: 13px;
         font-weight: 550;
         color: var(--doc-text-muted);
@@ -560,7 +494,6 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
         align-items: center;
         flex-wrap: wrap;
         gap: 0.35rem 1rem;
-        margin-left: auto;
         font-size: 13px;
         color: var(--doc-text-secondary);
         font-variant-numeric: tabular-nums;
@@ -589,54 +522,64 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
         cursor: pointer;
       }
 
-      @media (max-width: 720px) {
-        .studio-main {
-          grid-template-columns: 1fr 1fr;
-          row-gap: 0.75rem;
+      /* ===== The editor, centered; it steps aside for a side panel ===== */
+      .studio-stage {
+        --stage-w: min(960px, calc(100vw - 3rem));
+        width: var(--stage-w);
+        margin: 0 auto;
+        transition: transform 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+
+      @media (min-width: 1024px) {
+        .side-left .studio-stage,
+        .side-right .studio-stage {
+          --stage-w: min(960px, calc(100vw - var(--side-w) - 3rem));
         }
-        .view-tabs {
-          grid-column: 1 / -1;
-          grid-row: 2;
-          justify-self: start;
+        .side-left .studio-stage {
+          transform: translateX(
+            max(0px, calc(var(--side-w) + 1.5rem - (100vw - var(--stage-w)) / 2))
+          );
         }
-        .panel-key {
-          margin-bottom: 0;
-        }
-        .studio-status {
-          margin-left: 0;
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .view-tab::after {
-          transition: none;
+        .side-right .studio-stage {
+          transform: translateX(
+            min(0px, calc((100vw - var(--stage-w)) / 2 - var(--side-w) - 1.5rem))
+          );
         }
       }
 
-      .studio-workspace {
-        max-width: 1400px;
-        margin: 1.25rem auto 0;
-        padding: 0 1.5rem;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1.25rem;
-        align-items: start;
+      /* Editor and Code & Export swap with the demo's diagonal wipe */
+      .flip {
+        position: relative;
       }
 
-      .studio-workspace.has-left {
-        grid-template-columns: 300px minmax(0, 1fr);
+      .editor-pane {
+        position: relative;
+        z-index: 1;
       }
 
-      .studio-workspace.has-right {
-        grid-template-columns: minmax(0, 1fr) 310px;
+      .code-pane {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        overflow: hidden;
+        pointer-events: none;
+        background: var(--doc-bg);
+        clip-path: polygon(150% 0, 150% 0, 100% 100%, 100% 100%);
+        transition: clip-path 0.75s cubic-bezier(0.4, 0, 0.2, 1);
       }
 
-      .studio-workspace.has-left.has-right {
-        grid-template-columns: 300px minmax(0, 1fr) 310px;
+      .flip.flipped .editor-pane {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
       }
 
-      .studio-center {
-        min-width: 0;
+      .flip.flipped .code-pane {
+        position: relative;
+        min-height: 70vh;
+        pointer-events: auto;
+        clip-path: polygon(0 0, 150% 0, 100% 100%, -50% 100%);
       }
 
       .studio-editor-frame.mode-classic .living-shell.mode-classic {
@@ -674,30 +617,106 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
         margin-bottom: 1.5rem;
       }
 
-      .studio-code-wrap {
-        max-width: 1080px;
-        margin: 0 auto;
+      /* ===== Side panels: slide in from their edge, under the site header ===== */
+      .side-drawer {
+        position: fixed;
+        top: calc(var(--doc-header-offset, 64px) + 12px);
+        bottom: 12px;
+        z-index: 50;
+        width: var(--side-w);
+        max-width: calc(100vw - 24px);
+        transition:
+          transform 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+          top 240ms var(--ease-out),
+          bottom 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
       }
 
-      @media (max-width: 1160px) {
-        .studio-workspace,
-        .studio-workspace.has-left,
-        .studio-workspace.has-right,
-        .studio-workspace.has-left.has-right {
-          grid-template-columns: minmax(0, 1fr);
-        }
+      .has-inspector .side-drawer {
+        bottom: calc(var(--inspector-h) + 12px);
+      }
+
+      .side-drawer.left {
+        left: 12px;
+        transform: translateX(calc(-100% - 24px));
+      }
+
+      .side-drawer.right {
+        right: 12px;
+        transform: translateX(calc(100% + 24px));
+      }
+
+      .side-drawer.open {
+        transform: none;
+      }
+
+      .side-drawer > * {
+        display: block;
+        height: 100%;
+      }
+
+      .side-drawer ::ng-deep .studio-drawer {
+        height: 100%;
+        max-height: none;
+        box-shadow:
+          0 0 0 1px var(--doc-border),
+          0 18px 40px -18px rgba(14, 26, 58, 0.35);
+      }
+
+      /* ===== Inspector: a drawer along the bottom of the screen ===== */
+      .bottom-drawer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 55;
+        height: var(--inspector-h);
+        border-top: 1px solid var(--doc-border);
+        background: var(--doc-surface);
+        box-shadow: 0 -10px 40px rgba(14, 26, 58, 0.12);
+        transform: translateY(100%);
+        visibility: hidden;
+        transition:
+          transform 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+          visibility 0s linear 450ms;
+      }
+
+      .bottom-drawer.open {
+        transform: none;
+        visibility: visible;
+        transition: transform 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+
+      .bottom-drawer > * {
+        height: 100%;
+      }
+
+      @media (max-width: 1200px) {
         ate-table-of-contents {
           display: none !important;
         }
       }
 
-      @media (max-width: 767px) {
-        .studio-bar-wrap,
-        .studio-workspace {
-          padding: 0 1rem;
+      @media (max-width: 720px) {
+        .bar-sep {
+          display: none;
         }
-        .studio-bar {
-          padding: 0.55rem 0.65rem;
+        .studio-page {
+          --inspector-h: 55vh;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .studio-stage,
+        .side-drawer,
+        .bottom-drawer,
+        .bottom-drawer.open {
+          transition: none;
+        }
+        .code-pane {
+          transition: opacity 200ms linear;
+        }
+        .flip:not(.flipped) .code-pane {
+          opacity: 0;
         }
       }
     `,
@@ -848,23 +867,24 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
     this.iconRegistry.register(resolvePlaygroundIcons("ate"));
   }
 
+  /** Theme and Configuration share the stage: opening one closes the other, as in the demo. */
   toggleThemePanel() {
     this.themeOpen.update(v => !v);
+    if (this.themeOpen()) {
+      this.configOpen.set(false);
+    }
   }
 
   toggleConfigPanel() {
     this.configOpen.update(v => !v);
     if (this.configOpen()) {
-      this.inspectorOpen.set(false);
+      this.themeOpen.set(false);
     }
   }
 
-  /** The inspector and the configuration share the right column: one at a time */
+  /** The inspector sits along the bottom, so it stays open next to either panel. */
   toggleInspector() {
     this.inspectorOpen.update(v => !v);
-    if (this.inspectorOpen()) {
-      this.configOpen.set(false);
-    }
   }
 
   openCodeView() {

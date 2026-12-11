@@ -14,7 +14,12 @@ import {
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
 import { Editor } from "@tiptap/core";
 import { DocOutputView } from "./doc-control-bar.component";
-import { serializeLivingBlockToMarkdown } from "../utils/docs-markdown.utils";
+import {
+  buildLivingSource,
+  LivingAngularShell,
+  LivingSourceBlock,
+  livingSourceText,
+} from "../utils/living-source.utils";
 import { highlightCodeToHtml } from "../utils/docs-syntax-highlight.utils";
 
 interface SourceLine {
@@ -22,7 +27,7 @@ interface SourceLine {
   html: SafeHtml;
 }
 
-/** The source lines of one top-level block of the page. */
+/** The source lines of one top-level block of the page, or of the code around it (pos -1). */
 interface SourceSegment {
   pos: number;
   lines: SourceLine[];
@@ -35,7 +40,7 @@ interface SourceSegment {
  * with its source. Same diagonal wipe as the demo app (clip-path, 0.75s); a plain fade when
  * the system asks for reduced motion.
  *
- * With split on, and 1024px of room or more, the page stays on the left and the source file
+ * With 1024px of room or more, the page stays on the left and the source file
  * stays in view on the right. The file glides to the block being read (the one at the reading
  * line, or the one holding the caret while typing) and marks it on both sides.
  */
@@ -61,11 +66,9 @@ interface SourceSegment {
       <section
         class="source-pane"
         [attr.inert]="view() === 'none' ? '' : null"
-        [attr.aria-label]="view() === 'json' ? 'Page source as JSON' : 'Page source as Markdown'">
+        [attr.aria-label]="'Page source as ' + title()">
         <div class="source-head">
-          <span class="source-title">
-            {{ view() === "json" ? "JSON" : "Markdown" }}, updated as you type
-          </span>
+          <span class="source-title">{{ caption() }}</span>
           <button type="button" class="doc-mkey" (click)="copy()">
             <span class="doc-mkey-face">{{ copied() ? "Copied" : "Copy" }}</span>
           </button>
@@ -334,10 +337,14 @@ interface SourceSegment {
 })
 export class DocSourceSwapComponent {
   readonly view = input<DocOutputView>("none");
-  readonly source = input<string>("");
-  readonly split = input<boolean>(false);
-  /** The editor of the page, read block by block for split view. */
+  /** The editor of the page, read block by block. */
   readonly editor = input<Editor | null>(null);
+  /** The component written around the content in the Angular view. */
+  readonly angularShell = input<LivingAngularShell>({
+    selector: "app-page",
+    className: "PageComponent",
+    config: null,
+  });
 
   private readonly injector = inject(Injector);
   private readonly sanitizer = inject(DomSanitizer);
@@ -349,11 +356,33 @@ export class DocSourceSwapComponent {
   /** Position of the top-level block being read or edited. */
   readonly currentPos = signal<number | null>(null);
   readonly copied = signal(false);
+  /** The whole file, for the clipboard and the narrow view. */
+  readonly source = signal("");
+  /** Bumped when the document changes, to rebuild the file. */
+  private readonly docVersion = signal(0);
+
+  readonly title = computed(
+    () =>
+      ({ none: "", markdown: "Markdown", json: "JSON", html: "HTML", angular: "Angular" })[
+        this.view()
+      ]
+  );
+
+  readonly caption = computed(() => {
+    switch (this.view()) {
+      case "html":
+        return "HTML, as (contentChange) sends it";
+      case "angular":
+        return "The Angular code of this page";
+      default:
+        return `${this.title()}, updated as you type`;
+    }
+  });
 
   /** Whether the screen has room for the page and its source side by side. */
   private readonly wide = signal(false);
 
-  readonly sideBySide = computed(() => this.split() && this.wide() && this.view() !== "none");
+  readonly sideBySide = computed(() => this.wide() && this.view() !== "none");
 
   private glideFrame = 0;
   private scrollFrame = 0;
@@ -362,18 +391,46 @@ export class DocSourceSwapComponent {
     // Rebuild the file when the document or the format changes
     effect(
       () => {
-        this.source();
+        this.docVersion();
         const editor = this.editor();
         const view = this.view();
-        if (!this.sideBySide() || !editor) {
+        if (view === "none" || !editor || editor.isDestroyed) {
           this.segments.set([]);
+          this.source.set("");
           return;
         }
-        this.segments.set(this.buildSegments(editor, view === "json" ? "json" : "markdown"));
-        afterNextRender(() => this.follow(false), { injector: this.injector });
+        const blocks = buildLivingSource(editor, view, this.angularShell());
+        this.source.set(livingSourceText(editor, view, blocks));
+        this.segments.set(this.sideBySide() ? this.buildSegments(blocks) : []);
+        if (this.sideBySide()) {
+          afterNextRender(() => this.follow(false), { injector: this.injector });
+        }
       },
       { allowSignalWrites: true }
     );
+
+    // Rebuild at most once a frame while typing
+    effect(onCleanup => {
+      const editor = this.editor();
+      if (!editor || this.view() === "none") {
+        return;
+      }
+      let frame = 0;
+      const onUpdate = () => {
+        if (frame) {
+          return;
+        }
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          this.docVersion.update(v => v + 1);
+        });
+      };
+      editor.on("update", onUpdate);
+      onCleanup(() => {
+        cancelAnimationFrame(frame);
+        editor.off("update", onUpdate);
+      });
+    });
 
     // While typing, the block holding the caret is the one to show
     effect(onCleanup => {
@@ -432,25 +489,15 @@ export class DocSourceSwapComponent {
     });
   }
 
-  private buildSegments(editor: Editor, lang: "markdown" | "json"): SourceSegment[] {
-    const blocks: { pos: number; text: string }[] = [];
-    editor.state.doc.forEach((node, pos) => {
-      const json = node.toJSON();
-      const text =
-        lang === "json" ? JSON.stringify(json, null, 2) : serializeLivingBlockToMarkdown(json);
-      if (text.trim()) {
-        blocks.push({ pos, text });
-      }
-    });
-
+  private buildSegments(blocks: LivingSourceBlock[]): SourceSegment[] {
     let no = 1;
-    return blocks.map((block, i) => {
-      const lines = block.text.split("\n").map(line => ({
+    return blocks.map(block => {
+      const lines = block.lines.map(line => ({
         no: no++,
-        html: this.sanitizer.bypassSecurityTrustHtml(highlightCodeToHtml(line, lang)),
+        html: this.sanitizer.bypassSecurityTrustHtml(highlightCodeToHtml(line, block.lang)),
       }));
-      const gapNo = i < blocks.length - 1 ? no++ : null;
-      return { pos: block.pos, lines, gapNo };
+      const gapNo = block.gapAfter ? no++ : null;
+      return { pos: block.pos ?? -1, lines, gapNo };
     });
   }
 
@@ -467,7 +514,8 @@ export class DocSourceSwapComponent {
   private blockAtReadingLine(): number | null {
     const readingLine = window.innerHeight * 0.33;
     let found: number | null = null;
-    for (const seg of this.segments()) {
+    const blocks = this.segments().filter(seg => seg.pos >= 0);
+    for (const seg of blocks) {
       const el = this.blockElement(seg.pos);
       if (!el) {
         continue;
@@ -478,7 +526,7 @@ export class DocSourceSwapComponent {
         break;
       }
     }
-    return found ?? this.segments()[0]?.pos ?? null;
+    return found ?? blocks[0]?.pos ?? null;
   }
 
   /**
@@ -502,7 +550,7 @@ export class DocSourceSwapComponent {
     if (!seg) {
       // The caret is in a block without source (the "/" key): use the closest one above
       const above = this.segments()
-        .filter(s => s.pos <= pos)
+        .filter(s => s.pos >= 0 && s.pos <= pos)
         .pop();
       seg = above ? file.querySelector<HTMLElement>(`.seg[data-pos="${above.pos}"]`) : null;
     }

@@ -9,7 +9,8 @@ interface StateChip {
 /**
  * Shows the state snapshot an editor exposes as a signal (`AteEditorRef.stateSignal`):
  * where the caret is, the selection, the active marks and what can be done.
- * `panel` is the playground inspector, `line` the one-line version of the home page.
+ * `panel` is the playground inspector (a drawer along the bottom of the screen), `line` the
+ * one-line version of the home page.
  */
 @Component({
   selector: "app-editor-state-view",
@@ -34,6 +35,9 @@ interface StateChip {
           <span class="focus-badge" [class.is-on]="state()?.isFocused">
             {{ state()?.isFocused ? "Focused" : "Not focused" }}
           </span>
+          <span class="inspector-intro">
+            What the editor exposes as a signal, updated as you type and move the caret.
+          </span>
           <button
             type="button"
             class="inspector-close"
@@ -44,10 +48,6 @@ interface StateChip {
         </div>
 
         <div class="inspector-scroll">
-          <p class="inspector-intro">
-            What the editor exposes as a signal, updated as you type and move the caret.
-          </p>
-
           <section class="sec">
             <div class="sec-label">Where the caret is</div>
             <div class="path">
@@ -102,7 +102,7 @@ interface StateChip {
             </div>
           </section>
 
-          <section class="sec">
+          <section class="sec sec-code">
             <div class="sec-label">Read it from your code</div>
             <pre class="snippet"><code>{{ snippet() }}</code></pre>
           </section>
@@ -173,23 +173,19 @@ interface StateChip {
         color: var(--doc-primary);
       }
 
-      /* Playground panel: same frame as the configuration panel */
+      /* Playground drawer: the sections side by side along the bottom of the screen */
       .inspector {
         display: flex;
         flex-direction: column;
-        height: 100%;
-        max-height: calc(100vh - 9.5rem);
-        border-radius: 14px;
+        max-height: 100%;
         background: var(--doc-surface);
-        box-shadow: 0 0 0 1px var(--doc-border);
-        overflow: hidden;
       }
 
       .inspector-head {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 12px 14px;
+        gap: 10px;
+        padding: 10px 1.5rem;
         border-bottom: 1px solid var(--doc-border);
       }
 
@@ -236,18 +232,41 @@ interface StateChip {
 
       .inspector-scroll {
         flex: 1 1 auto;
+        min-height: 0;
         overflow-y: auto;
-        padding: 14px;
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
+        display: grid;
+        grid-template-columns:
+          minmax(150px, 0.8fr) minmax(150px, 0.8fr) minmax(170px, 1fr) minmax(200px, 1.2fr)
+          minmax(280px, 1.6fr);
+        gap: 1.25rem 2rem;
+        padding: 14px 1.5rem 18px;
       }
 
       .inspector-intro {
-        margin: 0;
         font-size: 12.5px;
-        line-height: 1.5;
-        color: var(--doc-text-secondary);
+        color: var(--doc-text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 1100px) {
+        .inspector-scroll {
+          grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        }
+        .sec-code {
+          grid-column: 1 / -1;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .inspector-intro {
+          display: none;
+        }
+        .inspector-head,
+        .inspector-scroll {
+          padding-inline: 1rem;
+        }
       }
 
       .sec-label {

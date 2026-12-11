@@ -2,7 +2,6 @@ import {
   afterNextRender,
   Component,
   computed,
-  effect,
   inject,
   Injector,
   OnInit,
@@ -35,7 +34,7 @@ import {
   createDocsBubbleMenuCustomItems,
   createDocsSlashCommands,
 } from "../utils/docs-editor-extensions";
-import { serializeLivingDocumentToMarkdown } from "../utils/docs-markdown.utils";
+import { LivingAngularShell } from "../utils/living-source.utils";
 import { openSlashMenuBelowIntro } from "../utils/docs-slash.utils";
 import { DocSourceSwapComponent } from "../components/doc-source-swap.component";
 
@@ -256,14 +255,12 @@ const COMPARE_SSR_HTML = `
         [(mode)]="editorMode"
         [(locale)]="editorLocale"
         [(outputView)]="outputView"
-        [(split)]="splitView"
         (localePicked)="showTranslatedMenu()"
         (resetDoc)="resetDocument()" />
 
       <app-doc-source-swap
         [view]="outputView()"
-        [source]="liveOutput()"
-        [split]="splitView()"
+        [angularShell]="angularShell()"
         [editor]="compareEditor()?.editor() ?? null">
         <div
           class="living-shell compare-shell"
@@ -292,7 +289,7 @@ const COMPARE_SSR_HTML = `
         [floating]="true"
         positionMode="fixed"
         position="right"
-        variant="card"
+        variant="minimal"
         [hoverExpand]="true"
         [showTitle]="true" />
     </main>
@@ -330,8 +327,6 @@ export class ComparePageComponent implements OnInit {
   readonly editorMode = signal<DocEditorMode>("notion");
   readonly editorLocale = signal<DocLocale>("en");
   readonly outputView = signal<DocOutputView>("none");
-  readonly splitView = signal(false);
-  readonly liveOutput = signal("");
   readonly isDirty = signal(false);
 
   private initialJsonSnapshot = "";
@@ -372,16 +367,12 @@ export class ComparePageComponent implements OnInit {
     };
   });
 
-  constructor() {
-    effect(
-      () => {
-        if (this.outputView() !== "none") {
-          this.syncOutput();
-        }
-      },
-      { allowSignalWrites: true }
-    );
-  }
+  /** The Angular view writes out this page's component, with the config its editor runs. */
+  readonly angularShell = computed<LivingAngularShell>(() => ({
+    selector: "app-compare",
+    className: "CompareComponent",
+    config: this.editorConfig(),
+  }));
 
   ngOnInit() {
     this.seo.update(
@@ -397,7 +388,6 @@ export class ComparePageComponent implements OnInit {
     }
     this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
     this.isDirty.set(false);
-    this.syncOutput();
   }
 
   onContentChange() {
@@ -408,13 +398,11 @@ export class ComparePageComponent implements OnInit {
     if (this.initialJsonSnapshot) {
       this.isDirty.set(JSON.stringify(editor.getJSON()) !== this.initialJsonSnapshot);
     }
-    this.syncOutput();
   }
 
   /** After a language change, open the block menu so the translated labels show at once. */
   showTranslatedMenu() {
     this.outputView.set("none");
-    this.splitView.set(false);
     afterNextRender(
       () => {
         const editor = this.compareEditor()?.editor();
@@ -434,19 +422,5 @@ export class ComparePageComponent implements OnInit {
     editor.commands.setContent(this.compareDocHtml);
     this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
     this.isDirty.set(false);
-    this.syncOutput();
-  }
-
-  private syncOutput() {
-    const editor = this.compareEditor()?.editor();
-    if (!editor) {
-      return;
-    }
-    const view = this.outputView();
-    if (view === "markdown") {
-      this.liveOutput.set(serializeLivingDocumentToMarkdown(editor));
-    } else if (view === "json") {
-      this.liveOutput.set(JSON.stringify(editor.getJSON(), null, 2));
-    }
   }
 }

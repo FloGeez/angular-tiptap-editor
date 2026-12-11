@@ -70,7 +70,7 @@ export const DEFAULT_STUDIO_STATE: PlaygroundStudioState = {
   pasteMarkdown: true,
   tocEnabled: true,
   tocFloating: true,
-  tocVariant: "card",
+  tocVariant: "minimal",
   showFooter: false,
   maxCharacters: 0,
 };

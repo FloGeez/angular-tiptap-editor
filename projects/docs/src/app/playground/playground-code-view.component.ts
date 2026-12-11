@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output, signal } from "@angular/cor
 import { CommonModule } from "@angular/common";
 import { DomSanitizer } from "@angular/platform-browser";
 import { highlightCodeToHtml } from "../utils/docs-syntax-highlight.utils";
+import { PlaygroundToastService } from "./playground-toast.service";
 
 export type StudioCodeTab = "angular" | "markdown" | "html" | "json";
 
@@ -59,9 +60,7 @@ export type StudioCodeTab = "angular" | "markdown" | "html" | "json";
               accept=".md,.markdown,.txt"
               hidden
               (change)="onFileSelected($event)" />
-            <button type="button" class="code-btn" (click)="mdFileInput.click()">
-              Import .md
-            </button>
+            <button type="button" class="code-btn" (click)="mdFileInput.click()">Import .md</button>
           }
           <span class="char-meta">{{ currentRaw().length }} chars</span>
           <button type="button" class="code-btn" (click)="downloadCurrent()">
@@ -91,6 +90,7 @@ export type StudioCodeTab = "angular" | "markdown" | "html" | "json";
         justify-content: space-between;
         gap: 0.75rem;
         padding: 10px 14px;
+        background: var(--doc-code-bar);
         border-bottom: 1px solid var(--doc-code-border);
         flex-wrap: wrap;
       }
@@ -107,7 +107,7 @@ export type StudioCodeTab = "angular" | "markdown" | "html" | "json";
         border: none;
         border-radius: 6px;
         background: transparent;
-        color: #94a3b8;
+        color: var(--doc-text-secondary);
         font-size: 12px;
         font-weight: 500;
         cursor: pointer;
@@ -116,9 +116,20 @@ export type StudioCodeTab = "angular" | "markdown" | "html" | "json";
           color 140ms var(--ease-out);
       }
 
+      @media (hover: hover) and (pointer: fine) {
+        .code-tab:not(.active):hover {
+          background: var(--doc-hover);
+          color: var(--doc-text);
+        }
+      }
+
       .code-tab.active {
-        background: rgba(59, 130, 246, 0.16);
-        color: #f8fafc;
+        background: var(--doc-surface);
+        color: var(--doc-primary);
+        font-weight: 600;
+        box-shadow:
+          0 1px 2px rgba(14, 26, 58, 0.08),
+          inset 0 0 0 1px var(--doc-border);
       }
 
       .code-actions {
@@ -130,7 +141,7 @@ export type StudioCodeTab = "angular" | "markdown" | "html" | "json";
       .char-meta {
         font-family: var(--doc-font-mono);
         font-size: 11px;
-        color: #64748b;
+        color: var(--doc-text-muted);
         font-variant-numeric: tabular-nums;
       }
 
@@ -138,21 +149,36 @@ export type StudioCodeTab = "angular" | "markdown" | "html" | "json";
         height: 28px;
         padding: 0 10px;
         border-radius: 6px;
-        border: 1px solid #334155;
-        background: transparent;
-        color: #e2e8f0;
+        border: 1px solid var(--doc-border-strong);
+        background: var(--doc-surface);
+        color: var(--doc-text);
         font-size: 11.5px;
         font-weight: 500;
         cursor: pointer;
         transition:
           border-color 140ms var(--ease-out),
+          background-color 140ms var(--ease-out),
           transform 120ms var(--ease-out);
       }
 
+      @media (hover: hover) and (pointer: fine) {
+        .code-btn:not(.primary):hover {
+          border-color: var(--doc-text-muted);
+          background: var(--doc-surface-subtle);
+        }
+      }
+
       .code-btn.primary {
-        background: #2563eb;
-        border-color: #2563eb;
+        background: var(--doc-primary);
+        border-color: var(--doc-primary);
         color: #ffffff;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .code-btn.primary:hover {
+          background: var(--doc-primary-hover);
+          border-color: var(--doc-primary-hover);
+        }
       }
 
       .code-btn:active {
@@ -176,6 +202,7 @@ export type StudioCodeTab = "angular" | "markdown" | "html" | "json";
 })
 export class PlaygroundCodeViewComponent {
   private sanitizer = inject(DomSanitizer);
+  private toast = inject(PlaygroundToastService);
 
   readonly angularCode = input<string>("");
   readonly markdown = input<string>("");
@@ -226,25 +253,39 @@ export class PlaygroundCodeViewComponent {
 
   copyCurrent() {
     if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+      this.toast.error("Clipboard is not available in this browser.");
       return;
     }
-    navigator.clipboard.writeText(this.currentRaw()).then(() => {
-      this.copied.set(true);
-      setTimeout(() => this.copied.set(false), 1800);
-    });
+    navigator.clipboard
+      .writeText(this.currentRaw())
+      .then(() => {
+        this.copied.set(true);
+        this.toast.success("Copied to clipboard.");
+        if (typeof window !== "undefined") {
+          window.setTimeout(() => this.copied.set(false), 1800);
+        }
+      })
+      .catch(() => {
+        this.toast.error("Unable to copy to clipboard.");
+      });
   }
 
   downloadCurrent() {
     if (typeof document === "undefined") {
       return;
     }
-    const blob = new Blob([this.currentRaw()], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `ate-playground${this.currentExt()}`;
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      const blob = new Blob([this.currentRaw()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ate-playground${this.currentExt()}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      this.toast.success(`Downloaded ate-playground${this.currentExt()}.`);
+    } catch {
+      this.toast.error("Unable to download file.");
+    }
   }
 
   onFileSelected(event: Event) {
@@ -253,9 +294,16 @@ export class PlaygroundCodeViewComponent {
     if (!file) {
       return;
     }
-    file.text().then(text => {
-      this.importMarkdown.emit(text);
-      input.value = "";
-    });
+    file
+      .text()
+      .then(text => {
+        this.importMarkdown.emit(text);
+        this.toast.success("Markdown imported into the editor.");
+        input.value = "";
+      })
+      .catch(() => {
+        this.toast.error("Unable to read Markdown file.");
+        input.value = "";
+      });
   }
 }

@@ -1,27 +1,31 @@
 import {
+  afterNextRender,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   OnDestroy,
   OnInit,
+  PLATFORM_ID,
   signal,
   viewChild,
 } from "@angular/core";
-import { CommonModule } from "@angular/common";
+import { CommonModule, DOCUMENT, isPlatformBrowser } from "@angular/common";
 import { FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
 import {
   AngularTiptapEditorComponent,
+  ATE_DEFAULT_TOC_CONFIG,
   AteContentViewerComponent,
   AteEditorConfig,
   AteEditorRegistry,
   AteIconRegistry,
+  AteImageRejection,
+  AteImageUploadResult,
+  AtePastedImageRejection,
+  AteSlashCommandItem,
   AteTableOfContentsComponent,
-  ATE_DEFAULT_BUBBLE_MENU_CONFIG,
-  ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
-  ATE_DEFAULT_TOOLBAR_CONFIG,
 } from "angular-tiptap-editor";
-import { DocLocale } from "../components/doc-control-bar.component";
 import { EditorStateViewComponent } from "../components/editor-state-view.component";
 import { DocsThemeService } from "../services/docs-theme.service";
 import { SeoService } from "../services/seo.service";
@@ -36,78 +40,28 @@ import {
 } from "../utils/docs-editor-extensions";
 import { serializeLivingDocumentToMarkdown } from "../utils/docs-markdown.utils";
 import {
-  DEFAULT_STUDIO_STATE,
+  cloneThemeState,
+  createDefaultStudioState,
+  EMPTY_THEME_STATE,
   generatePlaygroundAngularCode,
+  hasThemeOverrides,
   PlaygroundStudioState,
-  PlaygroundThemeTokens,
+  PlaygroundThemeState,
 } from "../playground/playground-code-gen";
-import { resolvePlaygroundIcons } from "../playground/playground-icons";
+import {
+  getPlaygroundDemoContent,
+  PLAYGROUND_LOCALES,
+  PlaygroundLocale,
+} from "../playground/playground-content";
+import { PLAYGROUND_ICON_SETS, resolvePlaygroundIcons } from "../playground/playground-icons";
 import { PlaygroundThemePanelComponent } from "../playground/playground-theme-panel.component";
 import { PlaygroundConfigPanelComponent } from "../playground/playground-config-panel.component";
 import { PlaygroundCodeViewComponent } from "../playground/playground-code-view.component";
+import { PlaygroundToastContainerComponent } from "../playground/playground-toast-container.component";
+import { PlaygroundToastService } from "../playground/playground-toast.service";
 
-const PLAYGROUND_RICH_SPEC = `
-<h1>Playground</h1>
-<p>Change any setting and this editor follows. <strong>Theme &amp; Icons</strong>, on the left, sets colors, radius and icon set. <strong>Configuration</strong>, on the right, turns features on and off. <strong>Code &amp; Export</strong> gives you the matching Angular code to copy.</p>
-
-<div data-component="editableCard" data-kicker="Things to try" data-tone="surface">
-  <h3>Insert blocks with <code>/</code></h3>
-  <p>On an empty line, type <code>/2col</code>, <code>/callout</code>, <code>/card</code>, <code>/status</code> or <code>/pill</code>. Select a sentence to wrap it in a callout from the menu.</p>
-  <ul data-type="taskList">
-    <li data-type="taskItem" data-checked="false"><p>Switch the language in the top bar and open a menu</p></li>
-    <li data-type="taskItem" data-checked="false"><p>Open <strong>Code &amp; Export</strong> to see your settings as code</p></li>
-  </ul>
-</div>
-
-<div data-component="pasteLab">
-  <p>Paste the sample here to see what your paste settings keep.</p>
-</div>
-
-<h2>A table to try sorting and filtering</h2>
-<table>
-  <tr>
-    <th>Task</th>
-    <th>Owner</th>
-    <th>Due</th>
-    <th>Status</th>
-  </tr>
-  <tr>
-    <td>Configure Reactive Form binding</td>
-    <td>Claire</td>
-    <td>2026-04-14</td>
-    <td>Done</td>
-  </tr>
-  <tr>
-    <td>Wire S3 imageUploadHandler</td>
-    <td>Lucas</td>
-    <td>2026-04-19</td>
-    <td>In progress</td>
-  </tr>
-  <tr>
-    <td>Prerender articles with &lt;ate-content-viewer&gt;</td>
-    <td>Sofia</td>
-    <td>2026-04-26</td>
-    <td>Planned</td>
-  </tr>
-</table>
-`;
-
-const SAMPLE_MARKDOWN = `# Loaded from Markdown
-
-This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
-
-## Quick checklist
-
-- [x] Task lists
-- [x] **Bold**, *italic* and \`inline code\`
-- [ ] Open **Code & Export** to see the Markdown this document saves to
-
-| Format | Read with | Notes |
-| --- | --- | --- |
-| HTML | \`getHTML()\` | The default value of the editor |
-| Markdown | \`getContent("markdown")\` | HTML where Markdown has no syntax |
-| JSON | \`getJSON()\` | The Tiptap document tree |
-`;
+const STORAGE_KEY = "ate-docs-playground-v1";
+const THEME_STYLE_ID = "pg-theme-customizer-styles";
 
 @Component({
   selector: "app-playground-page",
@@ -121,8 +75,13 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
     PlaygroundThemePanelComponent,
     PlaygroundConfigPanelComponent,
     PlaygroundCodeViewComponent,
+    PlaygroundToastContainerComponent,
     EditorStateViewComponent,
   ],
+  host: {
+    "(document:click)": "onDocumentClick($event)",
+    "(document:keydown.escape)": "langMenuOpen.set(false)",
+  },
   template: `
     <main
       class="studio-page"
@@ -131,7 +90,7 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
       [class.has-inspector]="inspectorOpen()">
       <!-- The editor, centered; it moves aside when a side panel opens -->
       <div class="studio-stage">
-        <!-- One bar, centered above the editor, as in the demo app -->
+        <!-- One bar, centered above the editor -->
         <div class="studio-bar" role="toolbar" aria-label="Playground controls">
           <button
             type="button"
@@ -192,35 +151,75 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
 
           <span class="bar-sep" aria-hidden="true"></span>
 
-          <div class="doc-mkey-row" role="group" aria-label="Editor mode">
+          <div class="doc-mkey-row" role="group" aria-label="Editor preset mode">
             <button
               type="button"
               class="doc-mkey"
-              [class.is-on]="state().mode === 'notion'"
-              [attr.aria-pressed]="state().mode === 'notion'"
-              (click)="patchState('mode', 'notion')">
-              <span class="doc-mkey-face">Notion</span>
+              data-testid="mode-classic-btn"
+              [class.is-on]="!state().notionMode"
+              [attr.aria-pressed]="!state().notionMode"
+              (click)="setNotionMode(false)">
+              <span class="doc-mkey-face">Classic</span>
             </button>
             <button
               type="button"
               class="doc-mkey"
-              [class.is-on]="state().mode === 'classic'"
-              [attr.aria-pressed]="state().mode === 'classic'"
-              (click)="patchState('mode', 'classic')">
-              <span class="doc-mkey-face">Classic</span>
+              data-testid="mode-notion-btn"
+              [class.is-on]="state().notionMode"
+              [attr.aria-pressed]="state().notionMode"
+              (click)="setNotionMode(true)">
+              <span class="doc-mkey-face">Notion</span>
             </button>
           </div>
 
-          <div class="doc-mkey-row" role="group" aria-label="Language of the editor menus">
-            @for (loc of locales; track loc) {
-              <button
-                type="button"
-                class="doc-mkey"
-                [class.is-on]="state().locale === loc"
-                [attr.aria-pressed]="state().locale === loc"
-                (click)="patchState('locale', loc)">
-                <span class="doc-mkey-face">{{ loc.toUpperCase() }}</span>
-              </button>
+          <div class="lang-wrap">
+            <button
+              type="button"
+              class="doc-mkey lang-key"
+              data-testid="playground-lang-trigger"
+              [class.is-on]="langMenuOpen()"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="langMenuOpen()"
+              [attr.aria-label]="'Editor language: ' + currentLanguageName()"
+              (click)="toggleLangMenu($event)">
+              <span class="doc-mkey-face">
+                <span>{{ state().locale.toUpperCase() }}</span>
+                <svg
+                  viewBox="0 0 12 12"
+                  width="10"
+                  height="10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true">
+                  <path d="M3 4.5 6 7.5l3-3" />
+                </svg>
+              </span>
+            </button>
+
+            @if (langMenuOpen()) {
+              <div class="lang-menu" role="menu" aria-label="Editor language">
+                <span class="lang-caption">Editor &amp; sample in</span>
+                @for (lang of locales; track lang.code) {
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    class="lang-item"
+                    [attr.data-testid]="'playground-lang-' + lang.code"
+                    [attr.aria-checked]="state().locale === lang.code"
+                    (click)="pickLocale(lang.code)">
+                    <span
+                      class="doc-mkey lang-code-key"
+                      [class.is-on]="state().locale === lang.code"
+                      aria-hidden="true">
+                      <span class="doc-mkey-face">{{ lang.code.toUpperCase() }}</span>
+                    </span>
+                    <span>{{ lang.name }}</span>
+                  </button>
+                }
+              </div>
             }
           </div>
 
@@ -284,26 +283,13 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
           </button>
         </div>
 
-        <div class="studio-sub">
-          <span class="ctl-label" id="pg-start-label">Start from</span>
-          <div class="doc-mkey-row" role="group" aria-labelledby="pg-start-label">
-            <button type="button" class="doc-mkey" (click)="loadRichSpec()">
-              <span class="doc-mkey-face">Sample</span>
-            </button>
-            <button type="button" class="doc-mkey" (click)="loadBlank()">
-              <span class="doc-mkey-face">Blank</span>
-            </button>
-            <button type="button" class="doc-mkey" (click)="loadMarkdownSample()">
-              <span class="doc-mkey-face">Markdown</span>
-            </button>
-          </div>
-
-          @if (showTelemetryRibbon()) {
+        @if (showTelemetryRibbon()) {
+          <div class="studio-sub">
             <div class="studio-status" data-testid="studio-telemetry">
               <span>
                 {{ state().disabled ? "Disabled" : state().editable ? "Editable" : "Read-only" }}
               </span>
-              @if (state().maxCharacters > 0) {
+              @if (state().maxCharacters && state().maxCharacters! > 0) {
                 <span>{{ charCount() }} of {{ state().maxCharacters }} characters</span>
               } @else {
                 <span>{{ wordCount() }} words</span>
@@ -320,40 +306,34 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
                 </button>
               }
             </div>
-          }
-        </div>
+          </div>
+        }
 
         <div class="flip" [class.flipped]="showCodeView()">
           <div
             class="editor-pane studio-editor-frame"
             [attr.inert]="showCodeView() ? '' : null"
-            [class.mode-notion]="state().mode === 'notion'"
-            [class.mode-classic]="state().mode === 'classic'"
-            [style.--ate-primary]="themeTokens().primary || null"
-            [style.--ate-primary-hover]="themeTokens().primary || null"
-            [style.--ate-border-color]="themeTokens().border || null"
-            [style.--ate-border]="themeTokens().border || null"
-            [style.--ate-surface]="themeTokens().surface || null"
-            [style.--ate-background]="themeTokens().surface || null"
-            [style.--ate-text]="themeTokens().text || null"
-            [style.--ate-text-primary]="themeTokens().text || null"
-            [style.--ate-border-radius.px]="themeTokens().borderRadius ?? null"
-            [style.--ate-content-padding-inline.px]="themeTokens().contentPadding ?? null">
-            @if (state().tocEnabled && !state().tocFloating) {
+            [class.mode-notion]="state().seamless"
+            [class.mode-classic]="!state().seamless">
+            @if (state().toc.enabled && !state().toc.floating) {
               <div class="inline-toc-slot">
                 <ate-table-of-contents
                   editor="docs-playground-editor"
                   [floating]="false"
-                  [variant]="state().tocVariant"
-                  [showTitle]="true" />
+                  [position]="state().toc.position"
+                  [variant]="state().toc.variant"
+                  [hoverExpand]="state().toc.hoverExpand"
+                  [showTitle]="state().toc.showTitle"
+                  [maxDepth]="state().toc.maxDepth" />
               </div>
             }
 
             @defer (on immediate) {
               <div
                 class="living-shell pg-shell"
-                [class.mode-notion]="state().mode === 'notion'"
-                [class.mode-classic]="state().mode === 'classic'">
+                [class.mode-notion]="state().seamless"
+                [class.mode-classic]="!state().seamless"
+                [class.fill-container-active]="state().fillContainer">
                 <angular-tiptap-editor
                   #pgEditor
                   id="docs-playground-editor"
@@ -361,7 +341,11 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
                   [content]="initialContent"
                   [config]="editorConfig()"
                   (editorCreated)="onEditorCreated()"
-                  (contentChange)="onContentChange()" />
+                  (contentChange)="onContentChange()"
+                  (editableChange)="onEditableChange($event)"
+                  (imageUploaded)="onImageUploaded($event)"
+                  (imageRejected)="onImageRejected($event)"
+                  (pastedImageRejected)="onPastedImageRejected($event)" />
               </div>
             } @placeholder {
               <div class="ssr-fallback">
@@ -390,7 +374,7 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
           [darkMode]="theme.darkMode()"
           [iconSet]="state().iconSet"
           (iconSetChange)="patchState('iconSet', $event)"
-          [(tokens)]="themeTokens"
+          [(themeState)]="themeState"
           (closed)="themeOpen.set(false)"
           (resetTheme)="resetTheme()" />
       </div>
@@ -405,7 +389,7 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
           (resetConfig)="resetConfig()" />
       </div>
 
-      <!-- The inspector rises from the bottom of the screen, as in the demo app -->
+      <!-- The inspector rises from the bottom of the screen -->
       <div
         class="bottom-drawer"
         [class.open]="inspectorOpen()"
@@ -417,16 +401,25 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
           (closed)="inspectorOpen.set(false)" />
       </div>
 
-      @if (state().tocEnabled && state().tocFloating && !showCodeView() && !configOpen()) {
+      @if (state().toc.enabled && state().toc.floating && !showCodeView()) {
         <ate-table-of-contents
           editor="docs-playground-editor"
           [floating]="true"
-          positionMode="fixed"
-          position="right"
-          [variant]="state().tocVariant"
-          [hoverExpand]="true"
-          [showTitle]="true" />
+          [positionMode]="state().toc.positionMode"
+          [position]="state().toc.position"
+          [variant]="state().toc.variant"
+          [hoverExpand]="state().toc.hoverExpand"
+          [showTitle]="state().toc.showTitle"
+          [maxDepth]="state().toc.maxDepth"
+          [style.--ate-toc-right]="
+            configOpen() && state().toc.position === 'right' ? 'calc(var(--side-w) + 28px)' : null
+          "
+          [style.--ate-toc-left]="
+            themeOpen() && state().toc.position === 'left' ? 'calc(var(--side-w) + 28px)' : null
+          " />
       }
+
+      <app-playground-toast-container [bottomOffset]="inspectorOpen()" />
     </main>
   `,
   styles: [
@@ -449,7 +442,13 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
         align-items: center;
         justify-content: center;
         flex-wrap: wrap;
-        gap: 10px 8px;
+        gap: 6px 5px;
+        margin-bottom: 1.25rem;
+      }
+
+      .studio-bar .doc-mkey-face {
+        padding: 0 8px;
+        font-size: 12px;
       }
 
       .bar-sep {
@@ -460,33 +459,101 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
       }
 
       .panel-key .doc-mkey-face {
-        gap: 7px;
-        padding: 0 10px;
+        position: relative;
+        gap: 5px;
+        padding: 0 9px;
       }
 
       .custom-dot {
-        width: 7px;
-        height: 7px;
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 6px;
+        height: 6px;
         border-radius: 2px;
         background: var(--doc-mark);
         box-shadow: inset 0 0 0 1px rgba(14, 26, 58, 0.25);
+      }
+
+      /* Language dropdown */
+      .lang-wrap {
+        position: relative;
+        display: inline-flex;
+      }
+
+      .lang-key .doc-mkey-face {
+        gap: 5px;
+        padding: 0 8px 0 9px;
+      }
+
+      .lang-key svg {
+        transition: transform 150ms var(--ease-out);
+      }
+
+      .lang-key.is-on svg {
+        transform: rotate(180deg);
+      }
+
+      .lang-menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 65;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 174px;
+        padding: 8px;
+        border-radius: 12px;
+        background: var(--doc-surface);
+        box-shadow:
+          0 0 0 1px var(--doc-border),
+          0 16px 36px -14px rgba(14, 26, 58, 0.28);
+      }
+
+      .lang-caption {
+        padding: 2px 6px 6px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--doc-text-muted);
+      }
+
+      .lang-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 4px 8px 4px 4px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--doc-text);
+        font-size: 13px;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .lang-item .lang-code-key {
+        pointer-events: none;
+      }
+
+      .lang-item .doc-mkey-face {
+        min-width: 30px;
+        padding: 0 6px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .lang-item:hover {
+          background: var(--doc-surface-subtle);
+        }
       }
 
       .studio-sub {
         display: flex;
         align-items: center;
         justify-content: center;
-        flex-wrap: wrap;
-        gap: 0.6rem 1.25rem;
-        padding: 0.85rem 0 1.5rem;
-      }
-
-      .ctl-label {
-        margin-right: -0.6rem;
-        font-size: 13px;
-        font-weight: 550;
-        color: var(--doc-text-muted);
-        white-space: nowrap;
+        padding: 0 0 1rem;
       }
 
       .studio-status {
@@ -599,11 +666,46 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
         --ate-h1-margin: 0.25em 0 0.45em 0;
         --ate-h2-size: 1.5rem;
         --ate-h2-weight: 700;
-        --ate-h2-margin: 3rem 0 0.85rem 0;
+        --ate-h2-margin: 2.5rem 0 0.85rem 0;
         --ate-h3-size: 1.12rem;
         --ate-h3-weight: 650;
         --ate-p-size: 1rem;
         --ate-p-margin: 0.75em 0;
+      }
+
+      .pg-shell.fill-container-active {
+        position: relative;
+        height: 450px;
+        margin-top: 14px;
+        padding: 18px 8px 8px;
+        border: 2px dashed var(--doc-primary);
+        border-radius: 14px;
+        background: var(--doc-primary-soft);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .pg-shell.fill-container-active::before {
+        content: "fillContainer: true · height: 450px";
+        position: absolute;
+        top: -11px;
+        left: 12px;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: var(--doc-primary);
+        color: #ffffff;
+        font-family: var(--doc-font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        z-index: 5;
+      }
+
+      .pg-shell.fill-container-active > angular-tiptap-editor {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
       }
 
       .pg-shell.mode-notion ::ng-deep .ProseMirror {
@@ -691,12 +793,15 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
       }
 
       @media (max-width: 1200px) {
-        ate-table-of-contents {
+        ate-table-of-contents.ate-toc-host-floating {
           display: none !important;
         }
       }
 
       @media (max-width: 720px) {
+        .studio-stage {
+          --stage-w: min(960px, calc(100vw - 1.5rem));
+        }
         .bar-sep {
           display: none;
         }
@@ -726,31 +831,39 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
   readonly theme = inject(DocsThemeService);
   private seo = inject(SeoService);
   private iconRegistry = inject(AteIconRegistry);
+  private registry = inject(AteEditorRegistry);
+  private toast = inject(PlaygroundToastService);
+  private host = inject(ElementRef<HTMLElement>);
+  private doc = inject(DOCUMENT);
+  private platformId = inject(PLATFORM_ID);
 
   readonly pgEditor = viewChild<AngularTiptapEditorComponent>("pgEditor");
-  readonly locales: DocLocale[] = ["en", "fr", "de", "es"];
-  readonly initialContent = PLAYGROUND_RICH_SPEC;
+  readonly locales = PLAYGROUND_LOCALES;
+  readonly initialContent = getPlaygroundDemoContent("en");
 
-  readonly state = signal<PlaygroundStudioState>({ ...DEFAULT_STUDIO_STATE });
-  readonly themeTokens = signal<Partial<PlaygroundThemeTokens>>({});
+  readonly state = signal<PlaygroundStudioState>(createDefaultStudioState());
+  readonly themeState = signal<PlaygroundThemeState>(cloneThemeState(EMPTY_THEME_STATE));
   readonly themeOpen = signal(false);
   readonly configOpen = signal(false);
   readonly inspectorOpen = signal(false);
-  private registry = inject(AteEditorRegistry);
-  /** The state snapshot the playground editor exposes, for the inspector */
+  readonly langMenuOpen = signal(false);
+  readonly showCodeView = signal(false);
+
+  private readonly storageReady = signal(false);
+
+  /** Live snapshot exposed by the editor for the bottom Inspector */
   readonly liveState = computed(
     () => this.registry.get("docs-playground-editor")?.stateSignal() ?? null
   );
-  readonly showCodeView = signal(false);
 
-  readonly reactiveFormControl = new FormControl(PLAYGROUND_RICH_SPEC, {
+  readonly reactiveFormControl = new FormControl(this.initialContent, {
     validators: [Validators.required],
   });
 
-  readonly wordCount = signal(112);
-  readonly charCount = signal(640);
+  readonly wordCount = signal(0);
+  readonly charCount = signal(0);
   readonly isDirty = signal(false);
-  readonly liveHtml = signal(PLAYGROUND_RICH_SPEC);
+  readonly liveHtml = signal(this.initialContent);
   readonly liveMarkdown = signal("");
   readonly liveJson = signal("");
 
@@ -758,83 +871,97 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
   private readonly customSlash = createDocsSlashCommands();
   private readonly customBubble = createDocsBubbleMenuCustomItems();
 
-  readonly hasCustomTheme = computed(() => {
-    const t = this.themeTokens();
-    return Boolean(
-      t.primary ||
-      t.border ||
-      t.surface ||
-      t.text ||
-      t.borderRadius !== undefined ||
-      t.contentPadding !== undefined
-    );
-  });
+  readonly currentLanguageName = computed(
+    () => this.locales.find(l => l.code === this.state().locale)?.name ?? "English"
+  );
+
+  readonly hasCustomTheme = computed(() => hasThemeOverrides(this.themeState()));
 
   readonly showTelemetryRibbon = computed(() => {
     const s = this.state();
-    return s.reactiveForm || s.maxCharacters > 0 || !s.editable || s.disabled || this.isDirty();
+    return (
+      s.reactiveForm ||
+      (s.maxCharacters !== undefined && s.maxCharacters > 0) ||
+      !s.editable ||
+      s.disabled ||
+      this.isDirty()
+    );
   });
 
   readonly generatedAngularCode = computed(() =>
-    generatePlaygroundAngularCode(this.state(), this.liveHtml(), this.themeTokens())
+    generatePlaygroundAngularCode(this.state(), this.liveHtml(), this.themeState())
   );
 
   readonly editorConfig = computed<AteEditorConfig>(() => {
     const s = this.state();
-    const isNotion = s.mode === "notion";
+    const customSlashItems: AteSlashCommandItem[] = [];
+    if (s.customSlashDocs) {
+      customSlashItems.push(...this.customSlash);
+    }
+    if (s.customSlashMagic) {
+      const title = s.magicCommandTitle.trim() || "Magic Template";
+      customSlashItems.push({
+        title,
+        description: "Insert a custom structured block",
+        icon: "callout",
+        keywords: ["magic", "template", "custom"],
+        command: editor => {
+          editor.commands.insertContent(
+            `<h3>${title}</h3><p>This block was inserted by a <strong>custom slash command</strong>.</p>`
+          );
+        },
+      });
+    }
+
     return {
       theme: this.theme.darkMode() ? "dark" : "light",
       locale: s.locale,
-      mode: isNotion ? "seamless" : "classic",
-      editable: s.editable && !s.disabled,
+      mode: s.seamless ? "seamless" : "classic",
+      height: s.height ? `${s.height}px` : undefined,
+      minHeight: s.minHeight ? `${s.minHeight}px` : undefined,
+      maxHeight: s.maxHeight ? `${s.maxHeight}px` : undefined,
+      fillContainer: s.fillContainer,
+      autofocus: s.autofocus,
+      placeholder: s.placeholder.trim() ? s.placeholder.trim() : undefined,
+      editable: s.editable,
+      showEditToggle: s.showEditToggle,
       disabled: s.disabled,
-      showToolbar: !isNotion || s.showToolbar,
+      showToolbar: s.showToolbar,
       floatingToolbar: s.floatingToolbar,
-      toolbar: {
-        ...ATE_DEFAULT_TOOLBAR_CONFIG,
-        fontFamily: s.fontsAndColors,
-        fontSize: s.fontsAndColors,
-        highlight: s.fontsAndColors,
-        highlightPicker: s.fontsAndColors,
-        textColor: s.fontsAndColors,
-        alignLeft: s.textAlign,
-        alignCenter: s.textAlign,
-        alignRight: s.textAlign,
-        alignJustify: s.textAlign,
-        taskList: s.taskList,
-        table: s.table,
-        image: s.image,
-        codeBlock: s.codeBlock,
-      },
+      toolbar: s.toolbar,
       showBubbleMenu: s.showBubbleMenu,
       bubbleMenu: {
-        ...ATE_DEFAULT_BUBBLE_MENU_CONFIG,
-        blockType: true,
-        fontFamily: s.fontsAndColors,
-        fontSize: s.fontsAndColors,
-        highlight: s.fontsAndColors,
-        highlightPicker: s.fontsAndColors,
-        textColor: s.fontsAndColors,
-        custom: this.customBubble,
+        ...s.bubbleMenu,
+        custom: s.customBubbleWrapCallout ? this.customBubble : [],
       },
+      showImageBubbleMenu: s.showImageBubbleMenu,
+      imageBubbleMenu: s.imageBubbleMenu,
+      enableImageMultiSelect: s.enableImageMultiSelect,
+      imageSizes: { small: "33%", medium: "50%", large: "100%" },
+      showTableMenu: s.showTableMenu,
+      tableBubbleMenu: s.tableBubbleMenu,
+      showCellMenu: s.showCellMenu,
+      cellBubbleMenu: s.cellBubbleMenu,
       enableSlashCommands: s.enableSlashCommands,
       slashCommands: {
-        ...ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
-        tableOfContents: s.tocEnabled,
-        custom: this.customSlash,
+        ...s.slashCommands,
+        custom: customSlashItems,
       },
       blockControls: s.blockControls,
+      enableBlockShortcuts: s.enableBlockShortcuts,
       enableColumns: s.enableColumns,
       enableTableHandles: s.enableTableHandles,
       enableTableSort: s.enableTableSort,
       enableTableFilter: s.enableTableFilter,
-      enableImageMultiSelect: s.image,
-      imageSizes: { small: "33%", medium: "50%", large: "100%" },
-      showFooter: s.showFooter || s.maxCharacters > 0,
-      showCharacterCount: s.showFooter || s.maxCharacters > 0,
-      showWordCount: s.showFooter || s.maxCharacters > 0,
-      maxCharacters: s.maxCharacters > 0 ? s.maxCharacters : undefined,
-      paste: { office: s.pasteOffice, external: s.pasteExternal, markdown: s.pasteMarkdown },
+      showFooter: s.showFooter,
+      showWordCount: s.showWordCount,
+      showCharacterCount: s.showCharacterCount,
+      maxCharacters: s.maxCharacters,
+      paste: {
+        office: s.pasteOffice,
+        external: s.pasteExternal,
+        markdown: s.pasteMarkdown,
+      },
       angularNodes: [
         DOC_CALLOUT_NODE,
         HOME_METRIC_NODE,
@@ -842,8 +969,6 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
         EDITABLE_CARD_NODE,
         PASTE_LAB_NODE,
       ],
-      minHeight: "360px",
-      placeholder: "Start writing, or type '/' for commands...",
     };
   });
 
@@ -854,6 +979,37 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
       },
       { allowSignalWrites: true }
     );
+
+    // Apply custom CSS variables cleanly for both Light & Dark mode
+    effect(() => {
+      const theme = this.themeState();
+      if (!isPlatformBrowser(this.platformId)) {
+        return;
+      }
+      this.syncThemeStylesheet(theme);
+    });
+
+    // Persist studio state in localStorage once hydrated
+    effect(() => {
+      const currentState = this.state();
+      const currentTheme = this.themeState();
+      if (!this.storageReady() || !isPlatformBrowser(this.platformId)) {
+        return;
+      }
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ state: currentState, theme: currentTheme })
+        );
+      } catch {
+        // Ignore storage quota or privacy restrictions
+      }
+    });
+
+    afterNextRender(() => {
+      this.loadPersistedState();
+      this.storageReady.set(true);
+    });
   }
 
   ngOnInit() {
@@ -865,9 +1021,11 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.iconRegistry.register(resolvePlaygroundIcons("ate"));
+    if (isPlatformBrowser(this.platformId)) {
+      this.doc.getElementById(THEME_STYLE_ID)?.remove();
+    }
   }
 
-  /** Theme and Configuration share the stage: opening one closes the other, as in the demo. */
   toggleThemePanel() {
     this.themeOpen.update(v => !v);
     if (this.themeOpen()) {
@@ -882,9 +1040,56 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** The inspector sits along the bottom, so it stays open next to either panel. */
   toggleInspector() {
     this.inspectorOpen.update(v => !v);
+  }
+
+  toggleLangMenu(event: MouseEvent) {
+    event.stopPropagation();
+    this.langMenuOpen.update(v => !v);
+  }
+
+  onDocumentClick(event: MouseEvent) {
+    if (!this.langMenuOpen()) {
+      return;
+    }
+    const wrap = this.host.nativeElement.querySelector(".lang-wrap");
+    if (wrap && !wrap.contains(event.target as Node)) {
+      this.langMenuOpen.set(false);
+    }
+  }
+
+  pickLocale(locale: PlaygroundLocale) {
+    this.langMenuOpen.set(false);
+    if (locale === this.state().locale) {
+      return;
+    }
+    this.patchState("locale", locale);
+    const cmp = this.pgEditor();
+    const editor = cmp?.editor();
+    if (cmp && editor) {
+      const localized = getPlaygroundDemoContent(locale);
+      cmp.setContent(localized, { resetHistory: true });
+      this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
+      this.isDirty.set(false);
+      this.syncState();
+    }
+  }
+
+  setNotionMode(isNotion: boolean) {
+    this.state.update(prev => ({
+      ...prev,
+      notionMode: isNotion,
+      showToolbar: !isNotion,
+      showFooter: false,
+      showBubbleMenu: true,
+      enableSlashCommands: true,
+      showCharacterCount: !isNotion,
+      showWordCount: !isNotion,
+      seamless: isNotion,
+      floatingToolbar: false,
+      blockControls: isNotion ? "inside" : "none",
+    }));
   }
 
   openCodeView() {
@@ -897,12 +1102,23 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
   }
 
   resetTheme() {
-    this.themeTokens.set({});
-    this.patchState("iconSet", "ate");
+    this.themeState.set(cloneThemeState(EMPTY_THEME_STATE));
+    this.patchState("iconSet", "material");
+    this.toast.info("Theme reset to defaults.");
   }
 
   resetConfig() {
-    this.state.set({ ...DEFAULT_STUDIO_STATE });
+    const defaults = createDefaultStudioState();
+    this.state.set(defaults);
+    const cmp = this.pgEditor();
+    const editor = cmp?.editor();
+    if (cmp && editor) {
+      cmp.setContent(getPlaygroundDemoContent(defaults.locale), { resetHistory: true });
+      this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
+      this.isDirty.set(false);
+      this.syncState();
+    }
+    this.toast.info("Configuration reset to defaults.");
   }
 
   onEditorCreated() {
@@ -926,23 +1142,35 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
     this.syncState();
   }
 
-  loadRichSpec() {
-    this.showCodeView.set(false);
-    this.resetContent();
-  }
-
-  loadBlank() {
-    const cmp = this.pgEditor();
-    if (!cmp) {
-      return;
+  onEditableChange(editable: boolean) {
+    if (editable !== this.state().editable) {
+      this.patchState("editable", editable);
     }
-    this.showCodeView.set(false);
-    cmp.setContent("<p></p>", { resetHistory: true });
-    this.syncState();
   }
 
-  loadMarkdownSample() {
-    this.loadMarkdownText(SAMPLE_MARKDOWN);
+  onImageUploaded(event: AteImageUploadResult) {
+    this.toast.success(`Image uploaded: ${event.name || "image"}`);
+  }
+
+  onImageRejected(event: AteImageRejection) {
+    const fileName = event.file.name;
+    const fileType = event.file.type || "unknown";
+    const messages: Record<AteImageRejection["reason"], string> = {
+      "invalid-type": `Image rejected: ${fileType} is not allowed.`,
+      "too-large": `Image rejected: ${fileName} is too large.`,
+      "upload-failed": `Image upload failed: ${fileName}.`,
+    };
+    this.toast.warning(messages[event.reason]);
+  }
+
+  onPastedImageRejected(event: AtePastedImageRejection) {
+    const messages: Record<AtePastedImageRejection["reason"], string> = {
+      unreachable: "Pasted image skipped (unreachable source).",
+      "invalid-type": "Pasted image skipped (type not allowed).",
+      "too-large": "Pasted image skipped (too large).",
+      "upload-failed": "Pasted image upload failed.",
+    };
+    this.toast.warning(messages[event.reason]);
   }
 
   loadMarkdownText(md: string) {
@@ -961,7 +1189,7 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
     if (!cmp || !editor) {
       return;
     }
-    cmp.setContent(this.initialContent, { resetHistory: true });
+    cmp.setContent(getPlaygroundDemoContent(this.state().locale), { resetHistory: true });
     this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
     this.isDirty.set(false);
     this.syncState();
@@ -987,5 +1215,148 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
 
     this.liveMarkdown.set(serializeLivingDocumentToMarkdown(editor));
     this.liveJson.set(JSON.stringify(editor.getJSON(), null, 2));
+  }
+
+  private syncThemeStylesheet(theme: PlaygroundThemeState) {
+    let styleEl = this.doc.getElementById(THEME_STYLE_ID) as HTMLStyleElement | null;
+    if (!hasThemeOverrides(theme)) {
+      styleEl?.remove();
+      return;
+    }
+    if (!styleEl) {
+      styleEl = this.doc.createElement("style");
+      styleEl.id = THEME_STYLE_ID;
+      this.doc.head.appendChild(styleEl);
+    }
+
+    const buildVarDecls = (map: PlaygroundThemeState["light"]) => {
+      const decls: string[] = [];
+      for (const [key, val] of Object.entries(map)) {
+        if (!val) {
+          continue;
+        }
+        decls.push(`  ${key}: ${val};`);
+        // Mirror aliases so docs shell tokens & library tokens both follow
+        if (key === "--ate-primary") {
+          decls.push(`  --ate-primary-hover: ${val};`);
+          decls.push(`  --ate-link-color: ${val};`);
+        } else if (key === "--ate-border") {
+          decls.push(`  --ate-border-color: ${val};`);
+        } else if (key === "--ate-surface") {
+          decls.push(`  --ate-background: ${val};`);
+        } else if (key === "--ate-text") {
+          decls.push(`  --ate-text-color: ${val};`);
+          decls.push(`  --ate-text-primary: ${val};`);
+        }
+      }
+      return decls.join("\n");
+    };
+
+    const chunks: string[] = [];
+    const lightDecls = buildVarDecls(theme.light);
+    if (lightDecls) {
+      chunks.push(`:root .pg-shell #docs-playground-editor {\n${lightDecls}\n}`);
+      if (theme.light["--ate-surface"]) {
+        chunks.push(
+          `:root .pg-shell.mode-classic { background: ${theme.light["--ate-surface"]}; }`
+        );
+      }
+      if (theme.light["--ate-highlight-bg"]) {
+        chunks.push(
+          `:root .pg-shell .ProseMirror mark { background: ${theme.light["--ate-highlight-bg"]}; }`
+        );
+      }
+      if (theme.light["--ate-code-background"] || theme.light["--ate-code-color"]) {
+        chunks.push(
+          `:root .pg-shell .ProseMirror :not(pre) > code { ${
+            theme.light["--ate-code-background"]
+              ? `background: ${theme.light["--ate-code-background"]};`
+              : ""
+          } ${theme.light["--ate-code-color"] ? `color: ${theme.light["--ate-code-color"]};` : ""} }`
+        );
+      }
+    }
+
+    const darkDecls = buildVarDecls(theme.dark);
+    if (darkDecls) {
+      chunks.push(
+        `:root.dark .pg-shell #docs-playground-editor, :root body.dark .pg-shell #docs-playground-editor {\n${darkDecls}\n}`
+      );
+      if (theme.dark["--ate-surface"]) {
+        chunks.push(
+          `:root.dark .pg-shell.mode-classic, :root body.dark .pg-shell.mode-classic { background: ${theme.dark["--ate-surface"]}; }`
+        );
+      }
+      if (theme.dark["--ate-highlight-bg"]) {
+        chunks.push(
+          `:root.dark .pg-shell .ProseMirror mark, :root body.dark .pg-shell .ProseMirror mark { background: ${theme.dark["--ate-highlight-bg"]}; }`
+        );
+      }
+      if (theme.dark["--ate-code-background"] || theme.dark["--ate-code-color"]) {
+        chunks.push(
+          `:root.dark .pg-shell .ProseMirror :not(pre) > code, :root body.dark .pg-shell .ProseMirror :not(pre) > code { ${
+            theme.dark["--ate-code-background"]
+              ? `background: ${theme.dark["--ate-code-background"]};`
+              : ""
+          } ${theme.dark["--ate-code-color"] ? `color: ${theme.dark["--ate-code-color"]};` : ""} }`
+        );
+      }
+    }
+
+    styleEl.textContent = chunks.join("\n");
+  }
+
+  private loadPersistedState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return;
+      }
+      const parsed = JSON.parse(raw) as {
+        state?: Partial<PlaygroundStudioState>;
+        theme?: Partial<PlaygroundThemeState>;
+      };
+
+      if (parsed.state && typeof parsed.state === "object") {
+        const defaults = createDefaultStudioState();
+        const s = parsed.state;
+        const validLocale = PLAYGROUND_LOCALES.some(l => l.code === s.locale)
+          ? (s.locale as PlaygroundLocale)
+          : defaults.locale;
+        const validIconSet =
+          s.iconSet && s.iconSet in PLAYGROUND_ICON_SETS ? s.iconSet : defaults.iconSet;
+
+        this.state.set({
+          ...defaults,
+          ...s,
+          locale: validLocale,
+          iconSet: validIconSet,
+          toolbar: { ...defaults.toolbar, ...(s.toolbar ?? {}) },
+          bubbleMenu: { ...defaults.bubbleMenu, ...(s.bubbleMenu ?? {}) },
+          imageBubbleMenu: { ...defaults.imageBubbleMenu, ...(s.imageBubbleMenu ?? {}) },
+          tableBubbleMenu: { ...defaults.tableBubbleMenu, ...(s.tableBubbleMenu ?? {}) },
+          cellBubbleMenu: { ...defaults.cellBubbleMenu, ...(s.cellBubbleMenu ?? {}) },
+          slashCommands: { ...defaults.slashCommands, ...(s.slashCommands ?? {}) },
+          toc: { ...ATE_DEFAULT_TOC_CONFIG, ...(s.toc ?? {}) },
+        });
+
+        if (validLocale !== "en") {
+          const cmp = this.pgEditor();
+          if (cmp) {
+            cmp.setContent(getPlaygroundDemoContent(validLocale), { resetHistory: true });
+            this.syncState();
+          }
+        }
+      }
+
+      if (parsed.theme && typeof parsed.theme === "object") {
+        this.themeState.set({
+          light: { ...(parsed.theme.light ?? {}) },
+          dark: { ...(parsed.theme.dark ?? {}) },
+        });
+      }
+    } catch {
+      // Ignore malformed storage entries
+    }
   }
 }

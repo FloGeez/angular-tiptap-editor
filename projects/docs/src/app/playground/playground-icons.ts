@@ -63,7 +63,7 @@ import {
 } from "lucide-static";
 import { DOCS_EXTRA_ICONS } from "../app.config";
 
-export type PlaygroundIconSetKey = "ate" | "material" | "lucide";
+export type PlaygroundIconSetKey = "material" | "ate" | "lucide";
 
 export interface PlaygroundIconSetMeta {
   key: PlaygroundIconSetKey;
@@ -141,18 +141,18 @@ const LUCIDE_ICONS = {
 const PREVIEW_ICONS: AteIconName[] = ["bold", "italic", "heading1", "bulletList", "link", "undo"];
 
 export const PLAYGROUND_ICON_SETS: Record<PlaygroundIconSetKey, PlaygroundIconSetMeta> = {
+  material: {
+    key: "material",
+    name: "Material Symbols",
+    description: "Default library SVG paths derived from Material Symbols.",
+    icons: {},
+    preview: PREVIEW_ICONS,
+  },
   ate: {
     key: "ate",
     name: "/ATE Stroke",
     description: "Built-in geometric stroke icons shipped with the library.",
     icons: ATE_STROKE_ICONS,
-    preview: PREVIEW_ICONS,
-  },
-  material: {
-    key: "material",
-    name: "Material Paths",
-    description: "Default library SVG paths derived from Material Symbols.",
-    icons: {},
     preview: PREVIEW_ICONS,
   },
   lucide: {
@@ -167,7 +167,7 @@ export const PLAYGROUND_ICON_SETS: Record<PlaygroundIconSetKey, PlaygroundIconSe
 export function resolvePlaygroundIcons(key: PlaygroundIconSetKey): AteIcons {
   return {
     ...ATE_DEFAULT_ICONS,
-    ...(PLAYGROUND_ICON_SETS[key] ?? PLAYGROUND_ICON_SETS.ate).icons,
+    ...(PLAYGROUND_ICON_SETS[key] ?? PLAYGROUND_ICON_SETS.material).icons,
     ...DOCS_EXTRA_ICONS,
   };
 }

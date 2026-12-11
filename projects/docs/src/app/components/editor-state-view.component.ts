@@ -31,9 +31,13 @@ interface StateChip {
     } @else {
       <aside class="inspector" aria-label="Editor state" data-testid="studio-inspector-panel">
         <div class="inspector-head">
+          <span class="live-indicator" aria-hidden="true"></span>
           <span class="inspector-title">Inspector</span>
           <span class="focus-badge" [class.is-on]="state()?.isFocused">
             {{ state()?.isFocused ? "Focused" : "Not focused" }}
+          </span>
+          <span class="focus-badge" [class.is-on]="state()?.isEditable ?? true">
+            {{ (state()?.isEditable ?? true) ? "Editable" : "Read-only" }}
           </span>
           <span class="inspector-intro">
             What the editor exposes as a signal, updated as you type and move the caret.
@@ -57,6 +61,11 @@ interface StateChip {
                 <span class="path-item" [class.is-last]="$last">{{ item }}</span>
               }
             </div>
+            @if (alignment()) {
+              <div class="node-meta">
+                <span class="chip">align: {{ alignment() }}</span>
+              </div>
+            }
           </section>
 
           <section class="sec">
@@ -74,6 +83,12 @@ interface StateChip {
                 <dt>empty</dt>
                 <dd>{{ state()?.selection?.empty ?? true }}</dd>
               </div>
+              @if (state()?.selection?.type === "cell") {
+                <div>
+                  <dt>singleCell</dt>
+                  <dd>{{ state()?.selection?.isSingleCell ?? false }}</dd>
+                </div>
+              }
             </dl>
           </section>
 
@@ -193,6 +208,22 @@ interface StateChip {
         font-size: 13px;
         font-weight: 600;
         color: var(--doc-text);
+      }
+
+      .live-indicator {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+        flex-shrink: 0;
+      }
+
+      .node-meta {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
       }
 
       .focus-badge {
@@ -365,7 +396,13 @@ export class EditorStateViewComponent {
       items.push("table");
     }
     if (n.isTableCell) {
-      items.push(n.isTableHeaderRow ? "header cell" : "cell");
+      if (n.isTableHeaderRow) {
+        items.push("header row cell");
+      } else if (n.isTableHeaderColumn) {
+        items.push("header col cell");
+      } else {
+        items.push("cell");
+      }
     }
     if (n.isBulletList) {
       items.push("bulletList");
@@ -394,6 +431,26 @@ export class EditorStateViewComponent {
     return items;
   });
 
+  readonly alignment = computed(() => {
+    const n = this.state()?.nodes;
+    if (!n) {
+      return null;
+    }
+    if (n.alignCenter) {
+      return "center";
+    }
+    if (n.alignRight) {
+      return "right";
+    }
+    if (n.alignJustify) {
+      return "justify";
+    }
+    if (n.alignLeft) {
+      return "left";
+    }
+    return null;
+  });
+
   readonly marks = computed<StateChip[]>(() => {
     const m = this.state()?.marks;
     if (!m) {
@@ -420,26 +477,46 @@ export class EditorStateViewComponent {
     }
     if (m.color) {
       chips.push({ label: "color", value: m.color });
+    } else if (m.computedColor) {
+      chips.push({ label: "computedColor", value: m.computedColor });
+    }
+    if (m.background) {
+      chips.push({ label: "bg", value: m.background });
+    } else if (m.computedBackground) {
+      chips.push({ label: "computedBg", value: m.computedBackground });
     }
     if (m.fontFamily) {
       chips.push({ label: "font", value: m.fontFamily });
     }
     if (m.fontSize) {
       chips.push({ label: "size", value: m.fontSize });
+    } else if (m.computedFontSize) {
+      chips.push({ label: "computedSize", value: `${m.computedFontSize}px` });
     }
     return chips;
   });
 
   readonly abilities = computed(() => {
-    const can = this.state()?.can;
-    return [
+    const s = this.state();
+    const can = s?.can;
+    const base = [
       { label: "undo", on: !!can?.undo },
       { label: "redo", on: !!can?.redo },
+      { label: "bold", on: !!can?.toggleBold },
+      { label: "italic", on: !!can?.toggleItalic },
       { label: "link", on: !!can?.toggleLink },
       { label: "insertTable", on: !!can?.insertTable },
-      { label: "mergeCells", on: !!can?.mergeCells },
-      { label: "splitCell", on: !!can?.splitCell },
     ];
+    if (s?.nodes.isTable) {
+      base.push(
+        { label: "addRow", on: !!can?.addRowAfter },
+        { label: "addCol", on: !!can?.addColumnAfter },
+        { label: "mergeCells", on: !!can?.mergeCells },
+        { label: "splitCell", on: !!can?.splitCell },
+        { label: "deleteTable", on: !!can?.deleteTable }
+      );
+    }
+    return base;
   });
 
   readonly lineChips = computed<StateChip[]>(() => {

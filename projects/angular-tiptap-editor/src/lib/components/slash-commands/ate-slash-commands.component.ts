@@ -8,6 +8,7 @@ import {
   computed,
   inject,
   signal,
+  untracked,
   ChangeDetectionStrategy,
   AfterViewInit,
 } from "@angular/core";
@@ -220,29 +221,31 @@ export class AteSlashCommandsComponent implements AfterViewInit, OnDestroy {
     );
   });
 
+  private readonly keyboardPluginKey = new PluginKey("slash-commands-keyboard");
+
   constructor() {
-    effect(() => {
+    effect(onCleanup => {
       const ed = this.editor();
       if (!ed) {
         return;
       }
 
-      // Clean up old listeners
-      ed.off("selectionUpdate", this.updateMenu);
-      ed.off("transaction", this.updateMenu);
-      ed.off("focus", this.updateMenu);
-      ed.off("blur", this.handleBlur);
+      // Registering the plugin reconfigures the state: the plugin views and transaction listeners it runs must not become dependencies
+      untracked(() => {
+        ed.on("selectionUpdate", this.updateMenu);
+        ed.on("transaction", this.updateMenu);
+        ed.on("focus", this.updateMenu);
+        ed.on("blur", this.handleBlur);
+        this.addKeyboardPlugin(ed);
+      });
 
-      // Add new listeners
-      ed.on("selectionUpdate", this.updateMenu);
-      ed.on("transaction", this.updateMenu);
-      ed.on("focus", this.updateMenu);
-      ed.on("blur", this.handleBlur);
-
-      // Use ProseMirror plugin system to intercept keys
-      this.addKeyboardPlugin(ed);
-
-      // updateMenu() will be called automatically when editor is ready
+      onCleanup(() => {
+        ed.off("selectionUpdate", this.updateMenu);
+        ed.off("transaction", this.updateMenu);
+        ed.off("focus", this.updateMenu);
+        ed.off("blur", this.handleBlur);
+        untracked(() => ed.unregisterPlugin(this.keyboardPluginKey));
+      });
     }, ATE_EFFECT_OPTIONS);
   }
 
@@ -251,14 +254,6 @@ export class AteSlashCommandsComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    const ed = this.editor();
-    if (ed) {
-      ed.off("selectionUpdate", this.updateMenu);
-      ed.off("transaction", this.updateMenu);
-      ed.off("focus", this.updateMenu);
-      ed.off("blur", this.handleBlur);
-    }
-
     if (this.tippyInstance) {
       this.tippyInstance.destroy();
       this.tippyInstance = null;
@@ -436,7 +431,7 @@ export class AteSlashCommandsComponent implements AfterViewInit, OnDestroy {
   private addKeyboardPlugin(ed: Editor) {
     // Add a ProseMirror plugin to intercept keyboard events
     const keyboardPlugin = new Plugin({
-      key: new PluginKey("slash-commands-keyboard"),
+      key: this.keyboardPluginKey,
       props: {
         decorations: state => {
           const { from } = state.selection;
@@ -512,11 +507,7 @@ export class AteSlashCommandsComponent implements AfterViewInit, OnDestroy {
       },
     });
 
-    // Add plugin to editor
-    ed.view.updateState(
-      ed.view.state.reconfigure({
-        plugins: [keyboardPlugin, ...ed.view.state.plugins],
-      })
-    );
+    // First, so that its keys win over the other plugins while the menu is open
+    ed.registerPlugin(keyboardPlugin, (plugin, plugins) => [plugin, ...plugins]);
   }
 }

@@ -254,7 +254,8 @@ function serializeBlockNode(node: SimpleJsonNode): string {
     case "homeHeroActions": {
       return "> Install: `npm install @flogeez/angular-tiptap-editor` · [Playground](/playground) · [Docs](/docs/getting-started)";
     }
-    case "homeSlashKey": {
+    case "homeSlashKey":
+    case "homeStateLine": {
       return "";
     }
     case "docCallout": {

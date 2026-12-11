@@ -14,6 +14,7 @@ import {
   AngularTiptapEditorComponent,
   AteContentViewerComponent,
   AteEditorConfig,
+  AteEditorRegistry,
   AteIconRegistry,
   AteTableOfContentsComponent,
   ATE_DEFAULT_BUBBLE_MENU_CONFIG,
@@ -21,6 +22,7 @@ import {
   ATE_DEFAULT_TOOLBAR_CONFIG,
 } from "angular-tiptap-editor";
 import { DocLocale } from "../components/doc-control-bar.component";
+import { EditorStateViewComponent } from "../components/editor-state-view.component";
 import { DocsThemeService } from "../services/docs-theme.service";
 import { SeoService } from "../services/seo.service";
 import { DOC_CALLOUT_NODE } from "../nodes/doc-callout-node.component";
@@ -119,6 +121,7 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
     PlaygroundThemePanelComponent,
     PlaygroundConfigPanelComponent,
     PlaygroundCodeViewComponent,
+    EditorStateViewComponent,
   ],
   template: `
     <main class="studio-page">
@@ -178,37 +181,64 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
               </button>
             </div>
 
-            <button
-              type="button"
-              class="doc-mkey panel-key panel-key-right"
-              data-testid="toggle-config-panel"
-              [class.is-on]="configOpen()"
-              [attr.aria-expanded]="configOpen()"
-              (click)="toggleConfigPanel()">
-              <span class="doc-mkey-face">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="14"
-                  height="14"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.9"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true">
-                  <line x1="4" x2="4" y1="21" y2="14" />
-                  <line x1="4" x2="4" y1="10" y2="3" />
-                  <line x1="12" x2="12" y1="21" y2="12" />
-                  <line x1="12" x2="12" y1="8" y2="3" />
-                  <line x1="20" x2="20" y1="21" y2="16" />
-                  <line x1="20" x2="20" y1="12" y2="3" />
-                  <line x1="2" x2="6" y1="14" y2="14" />
-                  <line x1="10" x2="14" y1="8" y2="8" />
-                  <line x1="18" x2="22" y1="16" y2="16" />
-                </svg>
-                <span>Configuration</span>
-              </span>
-            </button>
+            <div class="panel-keys-right">
+              <button
+                type="button"
+                class="doc-mkey panel-key"
+                data-testid="toggle-inspector-panel"
+                [class.is-on]="inspectorOpen()"
+                [attr.aria-expanded]="inspectorOpen()"
+                (click)="toggleInspector()">
+                <span class="doc-mkey-face">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="21" x2="16" y1="21" y2="16" />
+                    <line x1="8" x2="14" y1="11" y2="11" />
+                  </svg>
+                  <span>Inspector</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                class="doc-mkey panel-key"
+                data-testid="toggle-config-panel"
+                [class.is-on]="configOpen()"
+                [attr.aria-expanded]="configOpen()"
+                (click)="toggleConfigPanel()">
+                <span class="doc-mkey-face">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <line x1="4" x2="4" y1="21" y2="14" />
+                    <line x1="4" x2="4" y1="10" y2="3" />
+                    <line x1="12" x2="12" y1="21" y2="12" />
+                    <line x1="12" x2="12" y1="8" y2="3" />
+                    <line x1="20" x2="20" y1="21" y2="16" />
+                    <line x1="20" x2="20" y1="12" y2="3" />
+                    <line x1="2" x2="6" y1="14" y2="14" />
+                    <line x1="10" x2="14" y1="8" y2="8" />
+                    <line x1="18" x2="22" y1="16" y2="16" />
+                  </svg>
+                  <span>Configuration</span>
+                </span>
+              </button>
+            </div>
           </div>
 
           <div class="studio-sub">
@@ -293,7 +323,10 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
       </div>
 
       <!-- Main Studio Grid -->
-      <div class="studio-workspace" [class.has-left]="themeOpen()" [class.has-right]="configOpen()">
+      <div
+        class="studio-workspace"
+        [class.has-left]="themeOpen()"
+        [class.has-right]="configOpen() || inspectorOpen()">
         @if (themeOpen()) {
           <app-playground-theme-panel
             [darkMode]="theme.darkMode()"
@@ -368,9 +401,23 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
             (closed)="configOpen.set(false)"
             (resetConfig)="resetConfig()" />
         }
+
+        @if (inspectorOpen()) {
+          <app-editor-state-view
+            variant="panel"
+            editorId="docs-playground-editor"
+            [state]="liveState()"
+            (closed)="inspectorOpen.set(false)" />
+        }
       </div>
 
-      @if (state().tocEnabled && state().tocFloating && !showCodeView() && !configOpen()) {
+      @if (
+        state().tocEnabled &&
+        state().tocFloating &&
+        !showCodeView() &&
+        !configOpen() &&
+        !inspectorOpen()
+      ) {
         <ate-table-of-contents
           editor="docs-playground-editor"
           [floating]="true"
@@ -414,8 +461,10 @@ This document was loaded with \`setContent(md, { contentType: "markdown" })\`.
         justify-self: start;
       }
 
-      .panel-key-right {
+      .panel-keys-right {
         justify-self: end;
+        display: inline-flex;
+        gap: 8px;
       }
 
       .panel-key .doc-mkey-face {
@@ -667,6 +716,12 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
   readonly themeTokens = signal<Partial<PlaygroundThemeTokens>>({});
   readonly themeOpen = signal(false);
   readonly configOpen = signal(false);
+  readonly inspectorOpen = signal(false);
+  private registry = inject(AteEditorRegistry);
+  /** The state snapshot the playground editor exposes, for the inspector */
+  readonly liveState = computed(
+    () => this.registry.get("docs-playground-editor")?.stateSignal() ?? null
+  );
   readonly showCodeView = signal(false);
 
   readonly reactiveFormControl = new FormControl(PLAYGROUND_RICH_SPEC, {
@@ -799,6 +854,17 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
 
   toggleConfigPanel() {
     this.configOpen.update(v => !v);
+    if (this.configOpen()) {
+      this.inspectorOpen.set(false);
+    }
+  }
+
+  /** The inspector and the configuration share the right column: one at a time */
+  toggleInspector() {
+    this.inspectorOpen.update(v => !v);
+    if (this.inspectorOpen()) {
+      this.configOpen.set(false);
+    }
   }
 
   openCodeView() {

@@ -84,7 +84,8 @@ const CALLOUT_CYCLE: CalloutKind[] = ["tip", "info", "warning"];
         display: flex;
         align-items: flex-start;
         gap: 12px;
-        max-width: var(--doc-measure);
+        /* Same width as code blocks, so the boxes of a page share one right edge */
+        max-width: min(100%, 860px);
         margin: 1.75rem 0;
         padding: 0.95rem 1.2rem 0.95rem 1rem;
         border-radius: 0 10px 10px 0;
@@ -146,6 +147,7 @@ const CALLOUT_CYCLE: CalloutKind[] = ["tip", "info", "warning"];
       .doc-callout-body {
         flex: 1;
         min-width: 0;
+        max-width: var(--doc-measure);
       }
     `,
   ],

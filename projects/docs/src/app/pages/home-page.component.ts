@@ -28,6 +28,7 @@ import {
 import { DocsThemeService } from "../services/docs-theme.service";
 import { SeoService } from "../services/seo.service";
 import { HOME_HERO_ACTIONS_NODE } from "../nodes/home-hero-actions-node.component";
+import { HOME_STATE_LINE_NODE } from "../nodes/home-state-line-node.component";
 import { HOME_SLASH_KEY_NODE } from "../nodes/home-slash-key-node.component";
 import { INLINE_PILL_NODE } from "../nodes/inline-pill-node.component";
 import { DOC_CALLOUT_NODE } from "../nodes/doc-callout-node.component";
@@ -63,7 +64,8 @@ const HOME_LIVING_HTML = `
 </div>
 
 <h2>Tables that sort and filter</h2>
-<p>Open a column menu to sort by date, number or text, or to filter rows. Hover the edge of a row or a column to move it, insert next to it or delete it. Filters only hide rows on screen: the saved document does not change.</p>
+<p>Open a column menu to sort by date, number or text, or to filter rows: try keeping only the confirmed events. Filters only hide rows on screen, the saved document does not change. Hover the edge of a row or a column to move it, insert next to it or delete it.</p>
+<p>Other editors often sell these table tools as a paid plugin. Here they come with the MIT package.</p>
 <table>
   <tr>
     <th>Event</th>
@@ -78,6 +80,22 @@ const HOME_LIVING_HTML = `
   <tr><td>Signals Meetup</td><td>Paris</td><td>2026-02-03</td><td>80</td><td>Confirmed</td></tr>
   <tr><td>Editor Camp</td><td>Madrid</td><td>2026-04-19</td><td>300</td><td>Pending</td></tr>
 </table>
+
+<h2>Blocks side by side</h2>
+<p>Type <code>/2col</code> on an empty line, or drag a block to the edge of another one. Drag the line between the two columns below to resize them, and double-click it to make them equal again. On a phone, they stack.</p>
+<div data-ate-columns>
+  <div data-ate-column>
+    <h3>Classic</h3>
+    <p>A toolbar above the text, for forms and back offices.</p>
+    <p><img src="/assets/ate-preview-light.svg" alt="The editor in Classic mode, with its toolbar, in the light theme" /></p>
+  </div>
+  <div data-ate-column>
+    <h3>Notion</h3>
+    <p>No toolbar, a <code>/</code> menu instead, for long documents.</p>
+    <p><img src="/assets/ate-preview-dark.svg" alt="The editor in Notion mode, without a toolbar, in the dark theme" /></p>
+  </div>
+</div>
+<p>Hold Ctrl (Cmd on a Mac) and click both images: they resize together, in one step you can undo.</p>
 
 <h2>Paste from Word without the mess</h2>
 <p>Word, Excel and Google Docs bring their own fonts, colors and spacing. The editor cleans up Office markup, then keeps what you choose. It can also ask after each paste, without taking the focus away from the writer.</p>
@@ -114,16 +132,60 @@ export class NoteComponent {
 }</code></pre>
 <p>The <a href="/docs/getting-started">installation guide</a> covers icons and options, and the <a href="/playground">playground</a> writes the config for you.</p>
 
+<h2>Fits in your Angular app</h2>
+<h3>A form control</h3>
+<p>Bind the editor like any input, with validators and the disabled state.</p>
+<pre><code class="language-typescript">content = new FormControl("", Validators.required);</code></pre>
+<pre><code class="language-html">&lt;angular-tiptap-editor [formControl]="content" /&gt;</code></pre>
+<h3>Images on your server</h3>
+<p>Give the editor an upload function, and images are saved as URLs instead of base64. It can return a Promise or an Observable, so <code>HttpClient</code> works as is.</p>
+<pre><code class="language-typescript">private http = inject(HttpClient);
+
+uploadHandler: AteImageUploadHandler = ctx =&gt; {
+  const body = new FormData();
+  body.append("image", ctx.file);
+  return this.http
+    .post&lt;{ url: string }&gt;("/api/upload", body)
+    .pipe(map(res =&gt; ({ src: res.url })));
+};</code></pre>
+<pre><code class="language-html">&lt;angular-tiptap-editor [imageUploadHandler]="uploadHandler" /&gt;</code></pre>
+<h3>Your own commands in the / menu</h3>
+<p>An item of the <code>/</code> menu gets the Tiptap editor, so it can insert a template, call your API or open a dialog.</p>
+<pre><code class="language-typescript">config: AteEditorConfig = {
+  slashCommands: {
+    ...ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
+    custom: [
+      {
+        title: "Meeting notes",
+        description: "Insert a meeting template",
+        icon: "description",
+        keywords: ["meeting", "notes"],
+        command: editor =&gt;
+          editor.chain().focus()
+            .insertContent("&lt;h2&gt;Meeting notes&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Agenda&lt;/li&gt;&lt;/ul&gt;")
+            .run(),
+      },
+    ],
+  },
+};</code></pre>
+
+<h3>Your own toolbar</h3>
+<p>The editor exposes its state as a signal: the block under the caret, the marks, what can be undone. Select a few words of this paragraph, some <strong>bold</strong>, some <em>italic</em> or the <a href="/docs/programmatic-control">link</a>, and the line below follows.</p>
+<div data-component="homeStateLine"></div>
+<pre><code class="language-typescript">private registry = inject(AteEditorRegistry);
+
+state = computed(() =&gt; this.registry.get("notes")?.stateSignal());
+// state()?.marks.bold, state()?.selection.from, state()?.can.undo</code></pre>
+
 <h2>Also in the box</h2>
 <ul>
-  <li><p><a href="/docs/columns">Columns</a>: 2 to 4 resizable columns that stack on phones.</p></li>
   <li><p><a href="/docs/markdown">Markdown</a>: load and export without losing colors or image sizes.</p></li>
-  <li><p><a href="/docs/images">Images</a>: resize several at once, upload to your server, load images behind a token.</p></li>
-  <li><p><a href="/docs/forms">Reactive forms</a>: a form control with validators and the disabled state.</p></li>
+  <li><p><a href="/docs/images">Images</a>: resize several at once, limit file types and sizes, load images behind a token.</p></li>
   <li><p><a href="/docs/ssr-viewer">Saved content</a>: display HTML on the server without loading the editor.</p></li>
   <li><p><a href="/docs/theming-i18n">Theming and languages</a>: CSS variables, dark mode and 6 languages.</p></li>
 </ul>
 <p>Choosing between editors? See <a href="/compare">how /ATE compares</a> with ngx-tiptap, CKEditor 5 and TinyMCE.</p>
+<p>Every page of this site is written in Markdown and displayed by /ATE, the guides included.</p>
 `;
 
 const HOME_SSR_HTML = `
@@ -133,7 +195,9 @@ const HOME_SSR_HTML = `
 <h2>Your components, inside the text</h2>
 <p>Angular components keep their signals and injected services inside the document. Undo works on them, and they are saved with the HTML.</p>
 <h2>Tables that sort and filter</h2>
-<p>Sort by date, number or text, filter rows, and move rows and columns from handles.</p>
+<p>Sort by date, number or text, filter rows, and move rows and columns from handles. Other editors often sell these tools as a paid plugin: here they come with the MIT package.</p>
+<h2>Blocks side by side</h2>
+<p>Put 2 to 4 resizable columns side by side with <code>/2col</code> or by dragging a block. They stack on phones. Ctrl+click several images to resize them together.</p>
 <h2>Paste from Word without the mess</h2>
 <p>Office markup is cleaned up, and you choose what formatting is kept.</p>
 <h2>How it works</h2>
@@ -145,10 +209,14 @@ const HOME_SSR_HTML = `
 <p>The stylesheet goes in <code>angular.json</code> and <code>provideAteEditor()</code> in <code>app.config.ts</code>.</p>
 <h3>3. Put the editor in a component</h3>
 <pre><code>&lt;angular-tiptap-editor [content]="html()" (contentChange)="html.set($event)" /&gt;</code></pre>
+<h2>Fits in your Angular app</h2>
+<p>A form control with validators, image upload to your own server, your own commands in the <code>/</code> menu, and the editor state as a signal for your own toolbar.</p>
 <h2>Also in the box</h2>
 <ul>
-  <li>Columns, Markdown, images, reactive forms, server-side display, theming and 6 languages.</li>
+  <li>Markdown, images, server-side display, theming and 6 languages.</li>
 </ul>
+<p>Choosing between editors? See <a href="/compare">how /ATE compares</a>.</p>
+<p>Every page of this site is written in Markdown and displayed by /ATE, the guides included.</p>
 `;
 
 @Component({
@@ -325,6 +393,7 @@ export class HomePageComponent implements OnInit {
       angularNodes: [
         HOME_HERO_ACTIONS_NODE,
         HOME_SLASH_KEY_NODE,
+        HOME_STATE_LINE_NODE,
         INLINE_PILL_NODE,
         DOC_CALLOUT_NODE,
         HOME_METRIC_NODE,

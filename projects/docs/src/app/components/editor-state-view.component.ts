@@ -1,0 +1,446 @@
+import { Component, computed, input, output } from "@angular/core";
+import { AteEditorStateSnapshot } from "angular-tiptap-editor";
+
+interface StateChip {
+  label: string;
+  value?: string;
+}
+
+/**
+ * Shows the state snapshot an editor exposes as a signal (`AteEditorRef.stateSignal`):
+ * where the caret is, the selection, the active marks and what can be done.
+ * `panel` is the playground inspector, `line` the one-line version of the home page.
+ */
+@Component({
+  selector: "app-editor-state-view",
+  standalone: true,
+  template: `
+    @if (variant() === "line") {
+      <div class="state-line" aria-live="polite">
+        <span class="line-label">Your toolbar sees</span>
+        @for (chip of lineChips(); track chip.label) {
+          <span class="chip" [class.chip-strong]="$first">
+            {{ chip.label }}
+            @if (chip.value) {
+              <span class="chip-value">{{ chip.value }}</span>
+            }
+          </span>
+        }
+      </div>
+    } @else {
+      <aside class="inspector" aria-label="Editor state" data-testid="studio-inspector-panel">
+        <div class="inspector-head">
+          <span class="inspector-title">Inspector</span>
+          <span class="focus-badge" [class.is-on]="state()?.isFocused">
+            {{ state()?.isFocused ? "Focused" : "Not focused" }}
+          </span>
+          <button
+            type="button"
+            class="inspector-close"
+            aria-label="Close the inspector"
+            (click)="closed.emit()">
+            ×
+          </button>
+        </div>
+
+        <div class="inspector-scroll">
+          <p class="inspector-intro">
+            What the editor exposes as a signal, updated as you type and move the caret.
+          </p>
+
+          <section class="sec">
+            <div class="sec-label">Where the caret is</div>
+            <div class="path">
+              <span class="path-item">doc</span>
+              @for (item of path(); track $index) {
+                <span class="path-sep" aria-hidden="true">/</span>
+                <span class="path-item" [class.is-last]="$last">{{ item }}</span>
+              }
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-label">Selection</div>
+            <dl class="pairs">
+              <div>
+                <dt>type</dt>
+                <dd>{{ state()?.selection?.type ?? "none" }}</dd>
+              </div>
+              <div>
+                <dt>from → to</dt>
+                <dd>{{ state()?.selection?.from ?? 0 }} → {{ state()?.selection?.to ?? 0 }}</dd>
+              </div>
+              <div>
+                <dt>empty</dt>
+                <dd>{{ state()?.selection?.empty ?? true }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="sec">
+            <div class="sec-label">Marks</div>
+            <div class="chips">
+              @for (chip of marks(); track chip.label) {
+                <span class="chip">
+                  {{ chip.label }}
+                  @if (chip.value) {
+                    <span class="chip-value">{{ chip.value }}</span>
+                  }
+                </span>
+              } @empty {
+                <span class="none">None on the selection</span>
+              }
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-label">Can do now</div>
+            <div class="chips">
+              @for (item of abilities(); track item.label) {
+                <span class="chip" [class.is-off]="!item.on">{{ item.label }}</span>
+              }
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-label">Read it from your code</div>
+            <pre class="snippet"><code>{{ snippet() }}</code></pre>
+          </section>
+        </div>
+      </aside>
+    }
+  `,
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: var(--doc-surface-subtle);
+        box-shadow: inset 0 0 0 1px var(--doc-border);
+        font-family: var(--doc-font-mono);
+        font-size: 11.5px;
+        line-height: 1.4;
+        color: var(--doc-text);
+        white-space: nowrap;
+      }
+
+      .chip-value {
+        color: var(--doc-text-muted);
+        max-width: 14ch;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .chip.is-off {
+        color: var(--doc-text-muted);
+        background: transparent;
+        text-decoration: line-through;
+        text-decoration-color: var(--doc-border-strong);
+      }
+
+      /* One line on the home page, under the text it describes */
+      .state-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: var(--doc-code-bg);
+        box-shadow: inset 0 0 0 1px var(--doc-code-border);
+        user-select: none;
+      }
+
+      .line-label {
+        margin-right: 4px;
+        font-family: var(--doc-font-sans);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--doc-text-muted);
+      }
+
+      .chip-strong {
+        background: var(--doc-primary-soft);
+        box-shadow: inset 0 0 0 1px transparent;
+        color: var(--doc-primary);
+      }
+
+      /* Playground panel: same frame as the configuration panel */
+      .inspector {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        max-height: calc(100vh - 9.5rem);
+        border-radius: 14px;
+        background: var(--doc-surface);
+        box-shadow: 0 0 0 1px var(--doc-border);
+        overflow: hidden;
+      }
+
+      .inspector-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--doc-border);
+      }
+
+      .inspector-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--doc-text);
+      }
+
+      .focus-badge {
+        font-family: var(--doc-font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: var(--doc-surface-subtle);
+        color: var(--doc-text-muted);
+      }
+
+      .focus-badge.is-on {
+        background: var(--doc-primary-soft);
+        color: var(--doc-primary);
+      }
+
+      .inspector-close {
+        width: 26px;
+        height: 26px;
+        margin-left: auto;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--doc-text-muted);
+        font-size: 17px;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .inspector-close:hover {
+          background: var(--doc-surface-subtle);
+          color: var(--doc-text);
+        }
+      }
+
+      .inspector-scroll {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .inspector-intro {
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--doc-text-secondary);
+      }
+
+      .sec-label {
+        font-size: 12.5px;
+        font-weight: 650;
+        color: var(--doc-text-muted);
+        margin-bottom: 8px;
+      }
+
+      .path {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        font-family: var(--doc-font-mono);
+        font-size: 12px;
+        color: var(--doc-text-secondary);
+      }
+
+      .path-item.is-last {
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: var(--doc-primary-soft);
+        color: var(--doc-primary);
+        font-weight: 600;
+      }
+
+      .path-sep {
+        color: var(--doc-text-muted);
+      }
+
+      .pairs {
+        display: grid;
+        gap: 4px;
+        margin: 0;
+      }
+
+      .pairs div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12.5px;
+      }
+
+      .pairs dt {
+        color: var(--doc-text-secondary);
+      }
+
+      .pairs dd {
+        margin: 0;
+        font-family: var(--doc-font-mono);
+        color: var(--doc-text);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .none {
+        font-size: 12.5px;
+        color: var(--doc-text-muted);
+      }
+
+      .snippet {
+        margin: 0;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--doc-code-bg);
+        box-shadow: inset 0 0 0 1px var(--doc-code-border);
+        overflow-x: auto;
+        font-family: var(--doc-font-mono);
+        font-size: 11.5px;
+        line-height: 1.55;
+        color: var(--doc-code-text);
+      }
+    `,
+  ],
+})
+export class EditorStateViewComponent {
+  readonly state = input<AteEditorStateSnapshot | null>(null);
+  readonly variant = input<"panel" | "line">("panel");
+  readonly editorId = input("my-editor");
+  readonly closed = output<void>();
+
+  /** From the document down to the node holding the caret */
+  readonly path = computed(() => {
+    const s = this.state();
+    if (!s) {
+      return ["paragraph"];
+    }
+    const n = s.nodes;
+    const items: string[] = [];
+    if (n.isTable) {
+      items.push("table");
+    }
+    if (n.isTableCell) {
+      items.push(n.isTableHeaderRow ? "header cell" : "cell");
+    }
+    if (n.isBulletList) {
+      items.push("bulletList");
+    }
+    if (n.isOrderedList) {
+      items.push("orderedList");
+    }
+    if (n.isTaskList) {
+      items.push("taskList");
+    }
+    if (n.isBlockquote) {
+      items.push("blockquote");
+    }
+    const heading = n.h1 ? 1 : n.h2 ? 2 : n.h3 ? 3 : 0;
+    if (heading) {
+      items.push(`heading ${heading}`);
+    } else if (n.isCodeBlock) {
+      items.push("codeBlock");
+    } else if (n.isImage) {
+      items.push("image");
+    } else {
+      // The head of a text selection sits in a text node: name its block instead
+      const name = n.activeNodeName;
+      items.push(!name || name === "text" ? "paragraph" : name);
+    }
+    return items;
+  });
+
+  readonly marks = computed<StateChip[]>(() => {
+    const m = this.state()?.marks;
+    if (!m) {
+      return [];
+    }
+    const chips: StateChip[] = [];
+    const flags = [
+      "bold",
+      "italic",
+      "underline",
+      "strike",
+      "code",
+      "highlight",
+      "superscript",
+      "subscript",
+    ] as const;
+    for (const flag of flags) {
+      if (m[flag]) {
+        chips.push({ label: flag });
+      }
+    }
+    if (m.link) {
+      chips.push({ label: "link", value: m.linkHref ?? undefined });
+    }
+    if (m.color) {
+      chips.push({ label: "color", value: m.color });
+    }
+    if (m.fontFamily) {
+      chips.push({ label: "font", value: m.fontFamily });
+    }
+    if (m.fontSize) {
+      chips.push({ label: "size", value: m.fontSize });
+    }
+    return chips;
+  });
+
+  readonly abilities = computed(() => {
+    const can = this.state()?.can;
+    return [
+      { label: "undo", on: !!can?.undo },
+      { label: "redo", on: !!can?.redo },
+      { label: "link", on: !!can?.toggleLink },
+      { label: "insertTable", on: !!can?.insertTable },
+      { label: "mergeCells", on: !!can?.mergeCells },
+      { label: "splitCell", on: !!can?.splitCell },
+    ];
+  });
+
+  readonly lineChips = computed<StateChip[]>(() => {
+    const s = this.state();
+    const path = this.path();
+    const chips: StateChip[] = [{ label: path[path.length - 1] }];
+    chips.push(...this.marks());
+    if (s && !s.selection.empty) {
+      chips.push({ label: "selection", value: `${s.selection.from} → ${s.selection.to}` });
+    }
+    return chips;
+  });
+
+  readonly snippet = computed(
+    () => `private registry = inject(AteEditorRegistry);
+
+state = computed(() =>
+  this.registry.get("${this.editorId()}")?.stateSignal()
+);
+
+// state()?.marks.bold, state()?.selection.from, state()?.can.undo…`
+  );
+}

@@ -90,21 +90,17 @@ const HOME_LIVING_HTML = `
 <div data-component="architecturePipeline" data-active-lane="paste"></div>
 
 <h2>Set up in three steps</h2>
-<ol>
-  <li>
-    <p>Install the package.</p>
-    <pre><code class="language-bash">npm install @flogeez/angular-tiptap-editor</code></pre>
-  </li>
-  <li>
-    <p>Add the stylesheet to <code>angular.json</code>, and the provider to <code>app.config.ts</code>.</p>
-    <pre><code class="language-json">"styles": ["node_modules/@flogeez/angular-tiptap-editor/styles/index.css"]</code></pre>
-    <pre><code class="language-typescript">export const appConfig: ApplicationConfig = {
+<h3>1. Install the package</h3>
+<pre><code class="language-bash">npm install @flogeez/angular-tiptap-editor</code></pre>
+<h3>2. Add the stylesheet and the provider</h3>
+<p>The stylesheet goes in <code>angular.json</code>:</p>
+<pre><code class="language-json">"styles": ["node_modules/@flogeez/angular-tiptap-editor/styles/index.css"]</code></pre>
+<p>The provider goes in <code>app.config.ts</code>:</p>
+<pre><code class="language-typescript">export const appConfig: ApplicationConfig = {
   providers: [provideAteEditor()],
 };</code></pre>
-  </li>
-  <li>
-    <p>Put the editor in a component.</p>
-    <pre><code class="language-typescript">import { Component, signal } from "@angular/core";
+<h3>3. Put the editor in a component</h3>
+<pre><code class="language-typescript">import { Component, signal } from "@angular/core";
 import { AngularTiptapEditorComponent } from "@flogeez/angular-tiptap-editor";
 
 @Component({
@@ -116,8 +112,6 @@ import { AngularTiptapEditorComponent } from "@flogeez/angular-tiptap-editor";
 export class NoteComponent {
   readonly html = signal("&lt;p&gt;Hello&lt;/p&gt;");
 }</code></pre>
-  </li>
-</ol>
 <p>The <a href="/docs/getting-started">installation guide</a> covers icons and options, and the <a href="/playground">playground</a> writes the config for you.</p>
 
 <h2>Also in the box</h2>
@@ -145,11 +139,12 @@ const HOME_SSR_HTML = `
 <h2>How it works</h2>
 <p>Content comes in from a paste, your components or Markdown, and leaves as HTML, JSON, Markdown, or a page rendered on the server.</p>
 <h2>Set up in three steps</h2>
-<ol>
-  <li>Install the package: <code>npm install @flogeez/angular-tiptap-editor</code></li>
-  <li>Add the stylesheet to <code>angular.json</code> and <code>provideAteEditor()</code> to <code>app.config.ts</code>.</li>
-  <li>Put <code>&lt;angular-tiptap-editor [content]="html()" /&gt;</code> in a component.</li>
-</ol>
+<h3>1. Install the package</h3>
+<pre><code>npm install @flogeez/angular-tiptap-editor</code></pre>
+<h3>2. Add the stylesheet and the provider</h3>
+<p>The stylesheet goes in <code>angular.json</code> and <code>provideAteEditor()</code> in <code>app.config.ts</code>.</p>
+<h3>3. Put the editor in a component</h3>
+<pre><code>&lt;angular-tiptap-editor [content]="html()" (contentChange)="html.set($event)" /&gt;</code></pre>
 <h2>Also in the box</h2>
 <ul>
   <li>Columns, Markdown, images, reactive forms, server-side display, theming and 6 languages.</li>

@@ -582,7 +582,8 @@ kbd {
   color: var(--doc-text);
 }
 
-.docs-article :is(.ProseMirror, .ate-content-viewer) pre {
+:root .docs-article :is(.ProseMirror, .ate-content-viewer) pre,
+:root .living-shell :is(.ProseMirror, .ate-content-viewer) pre {
   position: relative;
   margin: 1.5rem 0;
   padding: 0 1.25rem 1.1rem;
@@ -595,7 +596,8 @@ kbd {
   line-height: 1.6;
 }
 
-.docs-article :is(.ProseMirror, .ate-content-viewer) pre code {
+:root .docs-article :is(.ProseMirror, .ate-content-viewer) pre code,
+:root .living-shell :is(.ProseMirror, .ate-content-viewer) pre code {
   display: block;
   padding: 0;
   background: transparent;
@@ -604,6 +606,12 @@ kbd {
   font-size: 13px;
   color: inherit;
   white-space: pre;
+}
+
+/* On the living pages, code is a figure: wider than the reading measure, which is set for
+   serif text and would cut code lines short */
+:root .living-shell :is(.ProseMirror, .ate-content-viewer) > pre {
+  max-width: min(100%, 860px);
 }
 
 .docs-code-bar {

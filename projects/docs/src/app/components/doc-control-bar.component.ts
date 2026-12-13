@@ -31,49 +31,47 @@ interface DocLanguage {
 
         <span class="dock-sep" aria-hidden="true"></span>
 
-        <div class="doc-mkey-row" role="group" aria-label="Editor mode">
+        <div class="dock-group" role="group" aria-label="Editor mode">
           <button
             type="button"
-            class="doc-mkey"
+            class="dock-btn"
             [class.is-on]="mode() === 'notion'"
             [attr.aria-pressed]="mode() === 'notion'"
             (click)="mode.set('notion')">
-            <span class="doc-mkey-face">Notion</span>
+            Notion
           </button>
           <button
             type="button"
-            class="doc-mkey"
+            class="dock-btn"
             [class.is-on]="mode() === 'classic'"
             [attr.aria-pressed]="mode() === 'classic'"
             (click)="mode.set('classic')">
-            <span class="doc-mkey-face">Classic</span>
+            Classic
           </button>
         </div>
 
         <div class="lang-wrap">
           <button
             type="button"
-            class="doc-mkey lang-key"
+            class="dock-btn lang-btn"
             [class.is-on]="langOpen()"
             aria-haspopup="menu"
             [attr.aria-expanded]="langOpen()"
             [attr.aria-label]="'Language of the editor menus: ' + currentLanguage().name"
             (click)="langOpen.set(!langOpen())">
-            <span class="doc-mkey-face">
-              {{ locale().toUpperCase() }}
-              <svg
-                viewBox="0 0 12 12"
-                width="10"
-                height="10"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true">
-                <path d="M3 7.5 6 4.5l3 3" />
-              </svg>
-            </span>
+            {{ locale().toUpperCase() }}
+            <svg
+              viewBox="0 0 12 12"
+              width="10"
+              height="10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="M3 7.5 6 4.5l3 3" />
+            </svg>
           </button>
 
           @if (langOpen()) {
@@ -86,8 +84,8 @@ interface DocLanguage {
                   class="lang-item"
                   [attr.aria-checked]="locale() === lang.code"
                   (click)="pickLocale(lang.code)">
-                  <span class="doc-mkey" [class.is-on]="locale() === lang.code" aria-hidden="true">
-                    <span class="doc-mkey-face">{{ lang.code.toUpperCase() }}</span>
+                  <span class="lang-code" [class.is-on]="locale() === lang.code" aria-hidden="true">
+                    {{ lang.code.toUpperCase() }}
                   </span>
                   {{ lang.name }}
                 </button>
@@ -103,43 +101,41 @@ interface DocLanguage {
 
         <button
           type="button"
-          class="doc-mkey dock-more-btn"
+          class="dock-btn dock-more-btn"
           [class.is-on]="mobileMenuOpen()"
           [attr.aria-expanded]="mobileMenuOpen()"
           (click)="mobileMenuOpen.set(!mobileMenuOpen())">
-          <span class="doc-mkey-face">More</span>
+          More
         </button>
       </div>
     </div>
 
     <ng-template #viewKeys>
-      <div class="doc-mkey-row" role="group" aria-label="Show this page as">
+      <div class="dock-group" role="group" aria-label="Show this page as">
         <button
           type="button"
-          class="doc-mkey"
+          class="dock-btn"
           [class.is-on]="outputView() === 'none'"
           [attr.aria-pressed]="outputView() === 'none'"
           (click)="showPage()">
-          <span class="doc-mkey-face">Page</span>
+          Page
         </button>
         @for (format of formats; track format.view) {
           <button
             type="button"
-            class="doc-mkey"
+            class="dock-btn"
             [class.is-on]="outputView() === format.view"
             [attr.aria-pressed]="outputView() === format.view"
             [title]="format.title"
             (click)="outputView.set(format.view)">
-            <span class="doc-mkey-face">{{ format.label }}</span>
+            {{ format.label }}
           </button>
         }
       </div>
 
       @if (isDirty()) {
         <span class="dock-sep" aria-hidden="true"></span>
-        <button type="button" class="doc-mkey reset-key" (click)="resetDoc.emit()">
-          <span class="doc-mkey-face">Reset</span>
-        </button>
+        <button type="button" class="dock-btn reset-btn" (click)="resetDoc.emit()">Reset</button>
       }
     </ng-template>
   `,
@@ -162,35 +158,19 @@ interface DocLanguage {
         pointer-events: none;
       }
 
-      /* The dock is a small keyboard deck: dark in both themes, with toolbar keys */
-      .deck .doc-mkey {
-        --mk-base: #050b1f;
-        --mk-top: #1d2b55;
-        --mk-ink: #b9c5e0;
-        --mk-ink-hover: #fff;
-        --mk-top-hover: #26376b;
-        --mk-on-base: #153ca9;
-        --mk-on-top: #2563eb;
-      }
-
-      :host-context(.dark) .deck .doc-mkey {
-        --mk-base: #020617;
-        --mk-top: #1e293b;
-        --mk-top-hover: #273449;
-      }
-
+      /* Floating surface dock with classic flat high-contrast buttons */
       .deck {
         pointer-events: auto;
         display: inline-flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         max-width: 100%;
-        padding: 8px 9px 8px 14px;
-        border-radius: 15px;
+        padding: 6px 8px 6px 12px;
+        border-radius: 14px;
         background: #0e1a3a;
         box-shadow:
           inset 0 1px 0 rgba(255, 255, 255, 0.06),
-          0 18px 40px -14px rgba(14, 26, 58, 0.5);
+          0 16px 36px -12px rgba(14, 26, 58, 0.5);
       }
 
       :host-context(.dark) .deck {
@@ -198,7 +178,7 @@ interface DocLanguage {
         box-shadow:
           0 0 0 1px #1e293b,
           inset 0 1px 0 rgba(255, 255, 255, 0.04),
-          0 18px 40px -14px rgba(0, 0, 0, 0.7);
+          0 16px 36px -12px rgba(0, 0, 0, 0.72);
       }
 
       .live-dot {
@@ -206,54 +186,116 @@ interface DocLanguage {
         height: 8px;
         border-radius: 2px;
         background: var(--doc-mark);
+        box-shadow: inset 0 0 0 1px rgba(14, 26, 58, 0.22);
         flex-shrink: 0;
       }
 
       .dock-sep {
         width: 1px;
-        height: 20px;
-        background: rgba(255, 255, 255, 0.1);
+        height: 18px;
+        background: rgba(255, 255, 255, 0.14);
         flex-shrink: 0;
       }
 
       .dock-desktop-controls {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
       }
 
-      .reset-key .doc-mkey-face {
+      .dock-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .dock-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: 30px;
+        padding: 0 10px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #c7d2ea;
+        font-family: var(--doc-font-sans);
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        transition:
+          background-color 140ms var(--ease-out),
+          color 140ms var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .dock-btn:not(.is-on):hover {
+          background: rgba(255, 255, 255, 0.08);
+          color: #ffffff;
+        }
+      }
+
+      .dock-btn.is-on {
+        background: #2563eb;
+        color: #ffffff;
+      }
+
+      .dock-btn:focus-visible {
+        outline: 2px solid #8ab2fa;
+        outline-offset: 2px;
+      }
+
+      .dock-btn.reset-btn {
         color: var(--doc-mark);
       }
 
-      /* Language: one key that opens the list above it */
+      @media (hover: hover) and (pointer: fine) {
+        .dock-btn.reset-btn:hover {
+          background: rgba(255, 225, 77, 0.12);
+          color: #ffe68a;
+        }
+      }
+
+      /* Language: one button that opens the list above it */
       .lang-wrap {
         position: relative;
         display: inline-flex;
       }
 
-      .lang-key .doc-mkey-face {
-        gap: 5px;
+      .dock-btn.lang-btn {
         padding: 0 8px 0 10px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
       }
 
-      .lang-key svg {
+      @media (hover: hover) and (pointer: fine) {
+        .dock-btn.lang-btn:not(.is-on):hover {
+          background: rgba(255, 255, 255, 0.14);
+        }
+      }
+
+      .lang-btn svg {
         transition: transform 150ms var(--ease-out);
       }
 
-      .lang-key.is-on svg {
+      .lang-btn.is-on svg {
         transform: rotate(180deg);
       }
 
       .lang-menu {
         position: absolute;
-        bottom: calc(100% + 14px);
+        bottom: calc(100% + 12px);
         left: 50%;
         flex-direction: column;
         align-items: stretch;
         gap: 2px;
-        min-width: 172px;
-        padding: 10px 8px 8px;
+        min-width: 174px;
+        padding: 8px;
         transform: translateX(-50%);
         transform-origin: bottom center;
         transition:
@@ -269,45 +311,57 @@ interface DocLanguage {
       }
 
       .lang-caption {
-        padding: 0 8px 6px;
-        font-size: 12px;
-        font-weight: 550;
-        color: #8794b4;
+        padding: 2px 8px 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #8fa0c4;
       }
 
       .lang-item {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 4px 8px 4px 4px;
+        gap: 9px;
+        padding: 5px 8px 5px 5px;
         border: none;
         border-radius: 8px;
         background: transparent;
-        color: #dbe4f5;
+        color: #e2e8f5;
         font-family: var(--doc-font-sans);
-        font-size: 13.5px;
+        font-size: 13px;
         font-weight: 550;
         text-align: left;
         cursor: pointer;
       }
 
-      .lang-item .doc-mkey {
-        pointer-events: none;
+      .lang-code {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #c7d2ea;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+        flex-shrink: 0;
       }
 
-      .lang-item .doc-mkey-face {
-        min-width: 32px;
-        padding: 0 6px;
+      .lang-code.is-on {
+        background: #2563eb;
+        color: #ffffff;
       }
 
       @media (hover: hover) and (pointer: fine) {
         .lang-item:hover {
-          background: rgba(255, 255, 255, 0.06);
+          background: rgba(255, 255, 255, 0.07);
         }
       }
 
       .lang-item:focus-visible {
-        outline: 2px solid var(--doc-primary);
+        outline: 2px solid #8ab2fa;
         outline-offset: 1px;
       }
 
@@ -317,11 +371,13 @@ interface DocLanguage {
 
       .dock-bar .dock-more-btn {
         display: none;
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
       }
 
       @media (prefers-reduced-motion: reduce) {
         .lang-menu,
-        .lang-key svg {
+        .lang-btn svg {
           transition: none;
         }
       }
@@ -343,7 +399,12 @@ interface DocLanguage {
           display: flex;
           justify-content: center;
           flex-wrap: wrap;
-          padding: 9px 10px;
+          padding: 8px;
+        }
+        .dock-btn {
+          height: 28px;
+          padding: 0 8px;
+          font-size: 12px;
         }
       }
     `,

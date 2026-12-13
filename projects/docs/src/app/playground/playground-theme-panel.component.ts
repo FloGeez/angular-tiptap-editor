@@ -116,19 +116,28 @@ type ThemeTabKey = "tokens" | "icons";
                 [attr.data-testid]="'theme-acc-' + section.key"
                 [attr.aria-expanded]="openSections()[section.key]"
                 (click)="toggleSection(section.key)">
-                <span>{{ section.title }}</span>
-                <svg
-                  class="chevron"
-                  [class.open]="openSections()[section.key]"
-                  viewBox="0 0 12 12"
-                  width="12"
-                  height="12"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  aria-hidden="true">
-                  <path d="M3 4.5 6 7.5l3-3" />
-                </svg>
+                <span class="acc-title">{{ section.title }}</span>
+                <span class="acc-meta">
+                  @if (section.key !== "geometry") {
+                    <span class="acc-swatches" aria-hidden="true">
+                      @for (v of section.variables; track v.cssVar) {
+                        <span class="acc-swatch" [style.background]="getResolvedValue(v)"></span>
+                      }
+                    </span>
+                  }
+                  <svg
+                    class="chevron"
+                    [class.open]="openSections()[section.key]"
+                    viewBox="0 0 12 12"
+                    width="12"
+                    height="12"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true">
+                    <path d="M3 4.5 6 7.5l3-3" />
+                  </svg>
+                </span>
               </button>
 
               @if (openSections()[section.key]) {
@@ -141,12 +150,14 @@ type ThemeTabKey = "tokens" | "icons";
                           <span class="token-key">{{ v.cssVar }}</span>
                         </div>
                         <div class="token-controls">
-                          <input
-                            type="color"
-                            class="color-picker"
-                            [attr.aria-label]="v.label"
-                            [value]="getPickerValue(v)"
-                            (input)="onColorInput(v.cssVar, $event)" />
+                          <span class="swatch-tile" [style.background]="getResolvedValue(v)">
+                            <input
+                              type="color"
+                              class="swatch-input"
+                              [attr.aria-label]="v.label"
+                              [value]="getPickerValue(v)"
+                              (input)="onColorInput(v.cssVar, $event)" />
+                          </span>
                           <input
                             type="text"
                             class="color-hex"
@@ -172,10 +183,12 @@ type ThemeTabKey = "tokens" | "icons";
                         </div>
                         <input
                           type="range"
+                          class="pg-range"
                           [min]="v.min ?? 0"
                           [max]="v.max ?? 48"
                           [step]="v.step ?? 1"
                           [value]="getSizeValue(v)"
+                          [style.--range-pct]="rangePct(v)"
                           (input)="onSizeInput(v.cssVar, $event)" />
                       </label>
                     }
@@ -536,6 +549,7 @@ type ThemeTabKey = "tokens" | "icons";
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 8px;
         padding: 8px 10px;
         border: none;
         background: var(--doc-surface-subtle);
@@ -544,6 +558,37 @@ type ThemeTabKey = "tokens" | "icons";
         font-weight: 650;
         cursor: pointer;
         text-align: left;
+      }
+
+      .acc-title {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .acc-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .acc-swatches {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+      }
+
+      .acc-swatch {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        box-shadow: inset 0 0 0 1px rgba(14, 26, 58, 0.18);
+      }
+
+      :host-context(.dark) .acc-swatch {
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
       }
 
       .chevron {
@@ -597,14 +642,44 @@ type ThemeTabKey = "tokens" | "icons";
         flex-shrink: 0;
       }
 
-      .color-picker {
+      .swatch-tile {
+        position: relative;
         width: 24px;
         height: 24px;
-        padding: 0;
-        border: 1px solid var(--doc-border);
-        border-radius: 6px;
-        background: transparent;
+        border-radius: 7px;
+        box-shadow:
+          inset 0 0 0 1px rgba(14, 26, 58, 0.16),
+          0 1px 0 rgba(14, 26, 58, 0.08);
         cursor: pointer;
+        overflow: hidden;
+        flex-shrink: 0;
+        transition: transform 120ms var(--ease-out);
+      }
+
+      :host-context(.dark) .swatch-tile {
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+          0 1px 0 rgba(0, 0, 0, 0.35);
+      }
+
+      .swatch-tile:hover {
+        transform: translateY(-1px);
+      }
+
+      .swatch-tile:has(:focus-visible) {
+        outline: 2px solid var(--doc-primary);
+        outline-offset: 2px;
+      }
+
+      .swatch-input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+        padding: 0;
+        border: none;
       }
 
       .color-hex {
@@ -634,7 +709,50 @@ type ThemeTabKey = "tokens" | "icons";
       .slider-row {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 6px;
+      }
+
+      .pg-range {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 5px;
+        border-radius: 999px;
+        background: linear-gradient(
+          to right,
+          var(--doc-primary) var(--range-pct, 0%),
+          var(--doc-border-strong) var(--range-pct, 0%)
+        );
+        outline: none;
+        cursor: pointer;
+        margin: 4px 0 2px;
+      }
+
+      .pg-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--doc-surface);
+        border: 2px solid var(--doc-primary);
+        box-shadow: 0 1px 3px rgba(14, 26, 58, 0.25);
+        cursor: pointer;
+        transition: transform 100ms var(--ease-out);
+      }
+
+      .pg-range::-webkit-slider-thumb:hover {
+        transform: scale(1.12);
+      }
+
+      .pg-range::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--doc-surface);
+        border: 2px solid var(--doc-primary);
+        box-shadow: 0 1px 3px rgba(14, 26, 58, 0.25);
+        cursor: pointer;
       }
 
       .slider-head {
@@ -787,6 +905,10 @@ export class PlaygroundThemePanelComponent {
     return this.themeState()[this.activeMode()][cssVar];
   }
 
+  getResolvedValue(v: PlaygroundThemeVariable): string {
+    return this.getCustomValue(v.cssVar) || this.getDefaultValue(v);
+  }
+
   getPickerValue(v: PlaygroundThemeVariable): string {
     const raw = this.getCustomValue(v.cssVar) || this.getDefaultValue(v);
     if (raw.startsWith("#") && (raw.length === 7 || raw.length === 9)) {
@@ -799,6 +921,16 @@ export class PlaygroundThemePanelComponent {
     const raw = this.getCustomValue(v.cssVar) || this.getDefaultValue(v);
     const parsed = parseInt(raw, 10);
     return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  rangePct(v: PlaygroundThemeVariable): string {
+    const min = v.min ?? 0;
+    const max = v.max ?? 48;
+    if (max <= min) {
+      return "0%";
+    }
+    const pct = Math.min(100, Math.max(0, ((this.getSizeValue(v) - min) / (max - min)) * 100));
+    return `${pct}%`;
   }
 
   onColorInput(cssVar: PlaygroundThemeVarKey, event: Event) {

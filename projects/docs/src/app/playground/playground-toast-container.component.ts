@@ -98,7 +98,7 @@ import { PlaygroundToastService } from "./playground-toast.service";
     `
       .pg-toast-stack {
         position: fixed;
-        bottom: 20px;
+        bottom: 78px;
         left: 50%;
         transform: translateX(-50%);
         z-index: 90;
@@ -112,7 +112,7 @@ import { PlaygroundToastService } from "./playground-toast.service";
       }
 
       .pg-toast-stack.above-inspector {
-        bottom: calc(var(--inspector-h, 270px) + 16px);
+        bottom: calc(var(--inspector-h, 270px) + 74px);
       }
 
       .pg-toast {

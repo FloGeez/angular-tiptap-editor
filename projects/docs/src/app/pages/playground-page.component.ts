@@ -44,6 +44,7 @@ import {
   createDefaultStudioState,
   EMPTY_THEME_STATE,
   generatePlaygroundAngularCode,
+  getConfigTabDirtyFlags,
   hasThemeOverrides,
   PlaygroundStudioState,
   PlaygroundThemeState,
@@ -124,163 +125,67 @@ const THEME_STYLE_ID = "pg-theme-customizer-styles";
             </span>
           </button>
 
-          <span class="bar-sep" aria-hidden="true"></span>
-
-          <div class="doc-mkey-row" role="tablist" aria-label="Studio workspace view">
+          <div class="drawer-keys">
             <button
               type="button"
-              role="tab"
-              class="doc-mkey"
-              data-testid="studio-tab-editor"
-              [class.is-on]="!showCodeView()"
-              [attr.aria-selected]="!showCodeView()"
-              (click)="showCodeView.set(false)">
-              <span class="doc-mkey-face">Editor</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="doc-mkey"
-              data-testid="studio-tab-code"
-              [class.is-on]="showCodeView()"
-              [attr.aria-selected]="showCodeView()"
-              (click)="openCodeView()">
-              <span class="doc-mkey-face">Code &amp; Export</span>
-            </button>
-          </div>
-
-          <span class="bar-sep" aria-hidden="true"></span>
-
-          <div class="doc-mkey-row" role="group" aria-label="Editor preset mode">
-            <button
-              type="button"
-              class="doc-mkey"
-              data-testid="mode-classic-btn"
-              [class.is-on]="!state().notionMode"
-              [attr.aria-pressed]="!state().notionMode"
-              (click)="setNotionMode(false)">
-              <span class="doc-mkey-face">Classic</span>
-            </button>
-            <button
-              type="button"
-              class="doc-mkey"
-              data-testid="mode-notion-btn"
-              [class.is-on]="state().notionMode"
-              [attr.aria-pressed]="state().notionMode"
-              (click)="setNotionMode(true)">
-              <span class="doc-mkey-face">Notion</span>
-            </button>
-          </div>
-
-          <div class="lang-wrap">
-            <button
-              type="button"
-              class="doc-mkey lang-key"
-              data-testid="playground-lang-trigger"
-              [class.is-on]="langMenuOpen()"
-              aria-haspopup="menu"
-              [attr.aria-expanded]="langMenuOpen()"
-              [attr.aria-label]="'Editor language: ' + currentLanguageName()"
-              (click)="toggleLangMenu($event)">
+              class="doc-mkey panel-key"
+              data-testid="toggle-inspector-panel"
+              [class.is-on]="inspectorOpen()"
+              [attr.aria-expanded]="inspectorOpen()"
+              (click)="toggleInspector()">
               <span class="doc-mkey-face">
-                <span>{{ state().locale.toUpperCase() }}</span>
                 <svg
-                  viewBox="0 0 12 12"
-                  width="10"
-                  height="10"
+                  viewBox="0 0 24 24"
+                  width="14"
+                  height="14"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.8"
+                  stroke-width="1.9"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true">
-                  <path d="M3 4.5 6 7.5l3-3" />
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="21" x2="16" y1="21" y2="16" />
+                  <line x1="8" x2="14" y1="11" y2="11" />
                 </svg>
+                <span>Inspector</span>
               </span>
             </button>
-
-            @if (langMenuOpen()) {
-              <div class="lang-menu" role="menu" aria-label="Editor language">
-                <span class="lang-caption">Editor &amp; sample in</span>
-                @for (lang of locales; track lang.code) {
-                  <button
-                    type="button"
-                    role="menuitemradio"
-                    class="lang-item"
-                    [attr.data-testid]="'playground-lang-' + lang.code"
-                    [attr.aria-checked]="state().locale === lang.code"
-                    (click)="pickLocale(lang.code)">
-                    <span
-                      class="doc-mkey lang-code-key"
-                      [class.is-on]="state().locale === lang.code"
-                      aria-hidden="true">
-                      <span class="doc-mkey-face">{{ lang.code.toUpperCase() }}</span>
-                    </span>
-                    <span>{{ lang.name }}</span>
-                  </button>
+            <button
+              type="button"
+              class="doc-mkey panel-key"
+              data-testid="toggle-config-panel"
+              [class.is-on]="configOpen()"
+              [attr.aria-expanded]="configOpen()"
+              (click)="toggleConfigPanel()">
+              <span class="doc-mkey-face">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="14"
+                  height="14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true">
+                  <line x1="4" x2="4" y1="21" y2="14" />
+                  <line x1="4" x2="4" y1="10" y2="3" />
+                  <line x1="12" x2="12" y1="21" y2="12" />
+                  <line x1="12" x2="12" y1="8" y2="3" />
+                  <line x1="20" x2="20" y1="21" y2="16" />
+                  <line x1="20" x2="20" y1="12" y2="3" />
+                  <line x1="2" x2="6" y1="14" y2="14" />
+                  <line x1="10" x2="14" y1="8" y2="8" />
+                  <line x1="18" x2="22" y1="16" y2="16" />
+                </svg>
+                <span>Configuration</span>
+                @if (hasCustomConfig()) {
+                  <span class="custom-dot" aria-hidden="true" title="Configuration changed"></span>
                 }
-              </div>
-            }
+              </span>
+            </button>
           </div>
-
-          <span class="bar-sep" aria-hidden="true"></span>
-
-          <button
-            type="button"
-            class="doc-mkey panel-key"
-            data-testid="toggle-inspector-panel"
-            [class.is-on]="inspectorOpen()"
-            [attr.aria-expanded]="inspectorOpen()"
-            (click)="toggleInspector()">
-            <span class="doc-mkey-face">
-              <svg
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.9"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <line x1="21" x2="16" y1="21" y2="16" />
-                <line x1="8" x2="14" y1="11" y2="11" />
-              </svg>
-              <span>Inspector</span>
-            </span>
-          </button>
-          <button
-            type="button"
-            class="doc-mkey panel-key"
-            data-testid="toggle-config-panel"
-            [class.is-on]="configOpen()"
-            [attr.aria-expanded]="configOpen()"
-            (click)="toggleConfigPanel()">
-            <span class="doc-mkey-face">
-              <svg
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.9"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true">
-                <line x1="4" x2="4" y1="21" y2="14" />
-                <line x1="4" x2="4" y1="10" y2="3" />
-                <line x1="12" x2="12" y1="21" y2="12" />
-                <line x1="12" x2="12" y1="8" y2="3" />
-                <line x1="20" x2="20" y1="21" y2="16" />
-                <line x1="20" x2="20" y1="12" y2="3" />
-                <line x1="2" x2="6" y1="14" y2="14" />
-                <line x1="10" x2="14" y1="8" y2="8" />
-                <line x1="18" x2="22" y1="16" y2="16" />
-              </svg>
-              <span>Configuration</span>
-            </span>
-          </button>
         </div>
 
         @if (showTelemetryRibbon()) {
@@ -419,6 +324,108 @@ const THEME_STYLE_ID = "pg-theme-customizer-styles";
           " />
       }
 
+      <div class="pg-dock-root" role="region" aria-label="Playground editor controls">
+        <div class="deck dock-bar">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="dock-sep dock-sep--lead" aria-hidden="true"></span>
+
+          <div class="dock-group" role="group" aria-label="Editor preset mode">
+            <button
+              type="button"
+              class="dock-btn"
+              data-testid="mode-classic-btn"
+              [class.is-on]="!state().notionMode"
+              [attr.aria-pressed]="!state().notionMode"
+              (click)="setNotionMode(false)">
+              Classic
+            </button>
+            <button
+              type="button"
+              class="dock-btn"
+              data-testid="mode-notion-btn"
+              [class.is-on]="state().notionMode"
+              [attr.aria-pressed]="state().notionMode"
+              (click)="setNotionMode(true)">
+              Notion
+            </button>
+          </div>
+
+          <div class="lang-wrap">
+            <button
+              type="button"
+              class="dock-btn lang-btn"
+              data-testid="playground-lang-trigger"
+              [class.is-on]="langMenuOpen()"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="langMenuOpen()"
+              [attr.aria-label]="'Editor language: ' + currentLanguageName()"
+              (click)="toggleLangMenu($event)">
+              {{ state().locale.toUpperCase() }}
+              <svg
+                viewBox="0 0 12 12"
+                width="10"
+                height="10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M3 7.5 6 4.5l3 3" />
+              </svg>
+            </button>
+
+            @if (langMenuOpen()) {
+              <div class="deck lang-menu" role="menu" aria-label="Editor language">
+                <span class="lang-caption">Editor &amp; sample in</span>
+                @for (lang of locales; track lang.code) {
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    class="lang-item"
+                    [attr.data-testid]="'playground-lang-' + lang.code"
+                    [attr.aria-checked]="state().locale === lang.code"
+                    (click)="pickLocale(lang.code)">
+                    <span
+                      class="lang-code"
+                      [class.is-on]="state().locale === lang.code"
+                      aria-hidden="true">
+                      {{ lang.code.toUpperCase() }}
+                    </span>
+                    <span>{{ lang.name }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          <span class="dock-sep" aria-hidden="true"></span>
+
+          <div class="dock-group" role="tablist" aria-label="Studio workspace view">
+            <button
+              type="button"
+              role="tab"
+              class="dock-btn"
+              data-testid="studio-tab-editor"
+              [class.is-on]="!showCodeView()"
+              [attr.aria-selected]="!showCodeView()"
+              (click)="showCodeView.set(false)">
+              Editor
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="dock-btn"
+              data-testid="studio-tab-code"
+              [class.is-on]="showCodeView()"
+              [attr.aria-selected]="showCodeView()"
+              (click)="openCodeView()">
+              Code &amp; Export
+            </button>
+          </div>
+        </div>
+      </div>
+
       <app-playground-toast-container [bottomOffset]="inspectorOpen()" />
     </main>
   `,
@@ -428,34 +435,34 @@ const THEME_STYLE_ID = "pg-theme-customizer-styles";
         --side-w: 320px;
         --inspector-h: 270px;
         width: 100%;
-        padding: 1.25rem 0 4rem;
+        padding: 1.25rem 0 6.5rem;
         transition: padding-bottom 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
       }
 
       .studio-page.has-inspector {
-        padding-bottom: calc(var(--inspector-h) + 2rem);
+        padding-bottom: calc(var(--inspector-h) + 5.5rem);
       }
 
-      /* One centered bar: theme on the left, view, mode, language, then the two panels */
+      /* Minimal top bar: drawer keys anchored left (Theme) and right (Inspector, Config) */
       .studio-bar {
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: space-between;
         flex-wrap: wrap;
-        gap: 6px 5px;
-        margin-bottom: 1.25rem;
+        gap: 8px;
+        margin-bottom: 1rem;
       }
 
       .studio-bar .doc-mkey-face {
-        padding: 0 8px;
+        gap: 5px;
+        padding: 0 9px;
         font-size: 12px;
       }
 
-      .bar-sep {
-        width: 1px;
-        height: 20px;
-        background: var(--doc-border);
-        flex-shrink: 0;
+      .drawer-keys {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
       }
 
       .panel-key .doc-mkey-face {
@@ -475,78 +482,214 @@ const THEME_STYLE_ID = "pg-theme-customizer-styles";
         box-shadow: inset 0 0 0 1px rgba(14, 26, 58, 0.25);
       }
 
-      /* Language dropdown */
+      /* Floating bottom dock matching the site's doc-control-bar */
+      .pg-dock-root {
+        position: fixed;
+        inset: auto 0 18px 0;
+        z-index: 48;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 0 12px;
+        pointer-events: none;
+        transition:
+          bottom 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+          padding 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+
+      .has-inspector .pg-dock-root {
+        bottom: calc(var(--inspector-h) + 14px);
+      }
+
+      .deck {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 100%;
+        padding: 6px 8px 6px 12px;
+        border-radius: 14px;
+        background: #0e1a3a;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.06),
+          0 16px 36px -12px rgba(14, 26, 58, 0.5);
+      }
+
+      :host-context(.dark) .deck {
+        background: #0b1224;
+        box-shadow:
+          0 0 0 1px #1e293b,
+          inset 0 1px 0 rgba(255, 255, 255, 0.04),
+          0 16px 36px -12px rgba(0, 0, 0, 0.72);
+      }
+
+      .live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        background: var(--doc-mark);
+        box-shadow: inset 0 0 0 1px rgba(14, 26, 58, 0.22);
+        flex-shrink: 0;
+      }
+
+      .dock-sep {
+        width: 1px;
+        height: 18px;
+        background: rgba(255, 255, 255, 0.14);
+        flex-shrink: 0;
+      }
+
+      .dock-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .dock-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: 30px;
+        padding: 0 10px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #c7d2ea;
+        font-family: var(--doc-font-sans);
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        transition:
+          background-color 140ms var(--ease-out),
+          color 140ms var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .dock-btn:not(.is-on):hover {
+          background: rgba(255, 255, 255, 0.08);
+          color: #ffffff;
+        }
+      }
+
+      .dock-btn.is-on {
+        background: #2563eb;
+        color: #ffffff;
+      }
+
+      .dock-btn:focus-visible {
+        outline: 2px solid #8ab2fa;
+        outline-offset: 2px;
+      }
+
+      /* Language dropdown opening upward from the dock */
       .lang-wrap {
         position: relative;
         display: inline-flex;
       }
 
-      .lang-key .doc-mkey-face {
-        gap: 5px;
-        padding: 0 8px 0 9px;
+      .dock-btn.lang-btn {
+        padding: 0 8px 0 10px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
       }
 
-      .lang-key svg {
+      @media (hover: hover) and (pointer: fine) {
+        .dock-btn.lang-btn:not(.is-on):hover {
+          background: rgba(255, 255, 255, 0.14);
+        }
+      }
+
+      .lang-btn svg {
         transition: transform 150ms var(--ease-out);
       }
 
-      .lang-key.is-on svg {
+      .lang-btn.is-on svg {
         transform: rotate(180deg);
       }
 
       .lang-menu {
         position: absolute;
-        top: calc(100% + 8px);
+        bottom: calc(100% + 12px);
         left: 50%;
-        transform: translateX(-50%);
-        z-index: 65;
-        display: flex;
         flex-direction: column;
+        align-items: stretch;
         gap: 2px;
         min-width: 174px;
         padding: 8px;
-        border-radius: 12px;
-        background: var(--doc-surface);
-        box-shadow:
-          0 0 0 1px var(--doc-border),
-          0 16px 36px -14px rgba(14, 26, 58, 0.28);
+        transform: translateX(-50%);
+        transform-origin: bottom center;
+        z-index: 65;
+        transition:
+          opacity 150ms var(--ease-out),
+          transform 150ms var(--ease-out);
+      }
+
+      @starting-style {
+        .lang-menu {
+          opacity: 0;
+          transform: translateX(-50%) translateY(4px) scale(0.97);
+        }
       }
 
       .lang-caption {
-        padding: 2px 6px 6px;
-        font-size: 11px;
+        padding: 2px 8px 6px;
+        font-size: 11.5px;
         font-weight: 600;
-        color: var(--doc-text-muted);
+        color: #8fa0c4;
       }
 
       .lang-item {
         display: flex;
         align-items: center;
         gap: 9px;
-        padding: 4px 8px 4px 4px;
+        padding: 5px 8px 5px 5px;
         border: none;
         border-radius: 8px;
         background: transparent;
-        color: var(--doc-text);
+        color: #e2e8f5;
+        font-family: var(--doc-font-sans);
         font-size: 13px;
-        font-weight: 500;
+        font-weight: 550;
         text-align: left;
         cursor: pointer;
       }
 
-      .lang-item .lang-code-key {
-        pointer-events: none;
+      .lang-code {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #c7d2ea;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+        flex-shrink: 0;
       }
 
-      .lang-item .doc-mkey-face {
-        min-width: 30px;
-        padding: 0 6px;
+      .lang-code.is-on {
+        background: #2563eb;
+        color: #ffffff;
       }
 
       @media (hover: hover) and (pointer: fine) {
         .lang-item:hover {
-          background: var(--doc-surface-subtle);
+          background: rgba(255, 255, 255, 0.07);
         }
+      }
+
+      .lang-item:focus-visible {
+        outline: 2px solid #8ab2fa;
+        outline-offset: 1px;
       }
 
       .studio-sub {
@@ -611,6 +754,12 @@ const THEME_STYLE_ID = "pg-theme-customizer-styles";
           transform: translateX(
             min(0px, calc((100vw - var(--stage-w)) / 2 - var(--side-w) - 1.5rem))
           );
+        }
+        .side-left .pg-dock-root {
+          padding-left: calc(var(--side-w) + 24px);
+        }
+        .side-right .pg-dock-root {
+          padding-right: calc(var(--side-w) + 24px);
         }
       }
 
@@ -802,11 +951,30 @@ const THEME_STYLE_ID = "pg-theme-customizer-styles";
         .studio-stage {
           --stage-w: min(960px, calc(100vw - 1.5rem));
         }
-        .bar-sep {
-          display: none;
-        }
         .studio-page {
           --inspector-h: 55vh;
+        }
+        .pg-dock-root {
+          bottom: 12px;
+        }
+        .has-inspector .pg-dock-root {
+          bottom: calc(var(--inspector-h) + 10px);
+        }
+        .dock-bar {
+          gap: 6px;
+          padding: 6px 8px;
+          border-radius: 13px;
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+        .live-dot,
+        .dock-sep--lead {
+          display: none;
+        }
+        .dock-bar .dock-btn {
+          height: 28px;
+          padding: 0 8px;
+          font-size: 12px;
         }
       }
 
@@ -814,7 +982,10 @@ const THEME_STYLE_ID = "pg-theme-customizer-styles";
         .studio-stage,
         .side-drawer,
         .bottom-drawer,
-        .bottom-drawer.open {
+        .bottom-drawer.open,
+        .pg-dock-root,
+        .lang-menu,
+        .lang-btn svg {
           transition: none;
         }
         .code-pane {
@@ -876,6 +1047,7 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
   );
 
   readonly hasCustomTheme = computed(() => hasThemeOverrides(this.themeState()));
+  readonly hasCustomConfig = computed(() => getConfigTabDirtyFlags(this.state()).any);
 
   readonly showTelemetryRibbon = computed(() => {
     const s = this.state();

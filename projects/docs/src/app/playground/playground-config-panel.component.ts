@@ -1,20 +1,34 @@
-import { Component, computed, ElementRef, model, output, signal, viewChild } from "@angular/core";
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  model,
+  output,
+  signal,
+  viewChild,
+} from "@angular/core";
 import { CommonModule } from "@angular/common";
+import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
 import {
   AteAutofocusMode,
   AteBlockControlsMode,
+  AteIconName,
   AtePasteMode,
   AteTocVariant,
 } from "angular-tiptap-editor";
 import {
   BUBBLE_MENU_ITEM_LIST,
   CELL_BUBBLE_MENU_ITEM_LIST,
+  getConfigTabDirtyFlags,
   IMAGE_BUBBLE_MENU_ITEM_LIST,
+  PlaygroundItemIcon,
   PlaygroundStudioState,
   SLASH_COMMAND_ITEM_LIST,
   TABLE_BUBBLE_MENU_ITEM_LIST,
   TOOLBAR_ITEM_LIST,
 } from "./playground-code-gen";
+import { getIconPreviewSvg } from "./playground-icons";
 
 type MenuDropdownKey =
   | "toolbar"
@@ -24,6 +38,17 @@ type MenuDropdownKey =
   | "cellBubble"
   | "slash";
 type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
+
+const EXTRA_ITEM_SVGS: Record<"fontFamily" | "fontSize" | "blockType" | "separator", string> = {
+  fontFamily:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h3m-1.5 0V4l6 16m-4.5-6h6"/><path d="M16 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm3 0v6"/></svg>',
+  fontSize:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h10v3"/><path d="M9 4v16"/><path d="M15 12h6"/><path d="M18 12v8"/></svg>',
+  blockType:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v16"/><path d="M17 4v16"/><path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"/></svg>',
+  separator:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="20"/></svg>',
+};
 
 @Component({
   selector: "app-playground-config-panel",
@@ -87,7 +112,10 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
             [class.active]="activeTab() === tab.key"
             [attr.aria-selected]="activeTab() === tab.key"
             (click)="setTab(tab.key)">
-            {{ tab.label }}
+            <span>{{ tab.label }}</span>
+            @if (dirtyTabs()[tab.key]) {
+              <span class="tab-dot" aria-hidden="true" title="Modified from defaults"></span>
+            }
           </button>
         }
       </div>
@@ -118,35 +146,67 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
                       aria-hidden="true">
                       <path d="M4.5 3 7.5 6l-3 3" />
                     </svg>
+                    <span class="menu-badge-icon" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="13"
+                        height="13"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect width="18" height="7" x="3" y="4" rx="2" />
+                        <path d="M7 15h10M7 19h6" />
+                      </svg>
+                    </span>
                     <span class="menu-name">Toolbar</span>
                     <span class="count-pill">{{ toolbarCount() }}</span>
                   </button>
-                  <input
-                    type="checkbox"
-                    aria-label="Show toolbar"
-                    data-testid="toggle-show-toolbar"
-                    [checked]="state().showToolbar"
-                    (change)="toggleBool('showToolbar')" />
+                  <span class="pg-switch" [class.is-on]="state().showToolbar">
+                    <input
+                      type="checkbox"
+                      aria-label="Show toolbar"
+                      data-testid="toggle-show-toolbar"
+                      [checked]="state().showToolbar"
+                      (change)="toggleBool('showToolbar')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </div>
 
                 @if (state().showToolbar) {
                   <label class="sub-toggle">
-                    <span>Floating toolbar</span>
-                    <input
-                      type="checkbox"
-                      [checked]="state().floatingToolbar"
-                      (change)="toggleBool('floatingToolbar')" />
+                    <span class="sub-toggle-copy">
+                      <span>Floating toolbar</span>
+                      <span class="micro-hint">Sticks above selection instead of top bar</span>
+                    </span>
+                    <span class="pg-switch" [class.is-on]="state().floatingToolbar">
+                      <input
+                        type="checkbox"
+                        [checked]="state().floatingToolbar"
+                        (change)="toggleBool('floatingToolbar')" />
+                      <span class="pg-switch-track" aria-hidden="true">
+                        <span class="pg-switch-thumb"></span>
+                      </span>
+                    </span>
                   </label>
 
                   @if (openMenus().toolbar) {
                     <div class="items-grid" data-testid="toolbar-items-grid">
                       @for (item of toolbarItems; track item.key) {
-                        <label class="item-check">
+                        <label class="item-chip" [class.is-on]="state().toolbar[item.key]">
                           <input
                             type="checkbox"
+                            class="sr-check"
                             [checked]="state().toolbar[item.key]"
                             (change)="toggleMapItem('toolbar', item.key)" />
-                          <span>{{ item.label }}</span>
+                          <span
+                            class="item-chip-icon"
+                            [innerHTML]="itemIconSvgs()[item.icon]"
+                            aria-hidden="true"></span>
+                          <span class="item-chip-label">{{ item.label }}</span>
                         </label>
                       }
                     </div>
@@ -176,34 +236,72 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
                       aria-hidden="true">
                       <path d="M4.5 3 7.5 6l-3 3" />
                     </svg>
+                    <span class="menu-badge-icon" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="13"
+                        height="13"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                      </svg>
+                    </span>
                     <span class="menu-name">Text Bubble Menu</span>
                     <span class="count-pill">{{ bubbleCount() }}</span>
                   </button>
-                  <input
-                    type="checkbox"
-                    aria-label="Show text bubble menu"
-                    data-testid="toggle-show-bubble"
-                    [checked]="state().showBubbleMenu"
-                    (change)="toggleBool('showBubbleMenu')" />
+                  <span class="pg-switch" [class.is-on]="state().showBubbleMenu">
+                    <input
+                      type="checkbox"
+                      aria-label="Show text bubble menu"
+                      data-testid="toggle-show-bubble"
+                      [checked]="state().showBubbleMenu"
+                      (change)="toggleBool('showBubbleMenu')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </div>
 
                 @if (state().showBubbleMenu && openMenus().bubble) {
                   <div class="items-grid" data-testid="bubble-items-grid">
                     @for (item of bubbleItems; track item.key) {
-                      <label class="item-check">
+                      <label class="item-chip" [class.is-on]="state().bubbleMenu[item.key]">
                         <input
                           type="checkbox"
+                          class="sr-check"
                           [checked]="state().bubbleMenu[item.key]"
                           (change)="toggleMapItem('bubbleMenu', item.key)" />
-                        <span>{{ item.label }}</span>
+                        <span
+                          class="item-chip-icon"
+                          [innerHTML]="itemIconSvgs()[item.icon]"
+                          aria-hidden="true"></span>
+                        <span class="item-chip-label">{{ item.label }}</span>
                       </label>
                     }
-                    <label class="item-check is-custom">
+                    <label
+                      class="item-chip is-custom"
+                      [class.is-on]="state().customBubbleWrapCallout">
                       <input
                         type="checkbox"
+                        class="sr-check"
                         [checked]="state().customBubbleWrapCallout"
                         (change)="toggleBool('customBubbleWrapCallout')" />
-                      <span>Wrap in Callout (custom)</span>
+                      <span class="item-chip-icon" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path
+                            d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+                        </svg>
+                      </span>
+                      <span class="item-chip-label">Wrap in Callout (custom)</span>
                     </label>
                   </div>
                 }
@@ -231,34 +329,64 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
                       aria-hidden="true">
                       <path d="M4.5 3 7.5 6l-3 3" />
                     </svg>
+                    <span class="menu-badge-icon" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="13"
+                        height="13"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="3" rx="2" />
+                        <circle cx="9" cy="9" r="2" />
+                        <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
+                      </svg>
+                    </span>
                     <span class="menu-name">Image Bubble Menu</span>
                     <span class="count-pill">{{ imageBubbleCount() }}</span>
                   </button>
-                  <input
-                    type="checkbox"
-                    aria-label="Show image bubble menu"
-                    data-testid="toggle-show-image-bubble"
-                    [checked]="state().showImageBubbleMenu"
-                    (change)="toggleBool('showImageBubbleMenu')" />
+                  <span class="pg-switch" [class.is-on]="state().showImageBubbleMenu">
+                    <input
+                      type="checkbox"
+                      aria-label="Show image bubble menu"
+                      data-testid="toggle-show-image-bubble"
+                      [checked]="state().showImageBubbleMenu"
+                      (change)="toggleBool('showImageBubbleMenu')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </div>
 
                 <label class="sub-toggle">
                   <span>Multi-select images</span>
-                  <input
-                    type="checkbox"
-                    [checked]="state().enableImageMultiSelect"
-                    (change)="toggleBool('enableImageMultiSelect')" />
+                  <span class="pg-switch" [class.is-on]="state().enableImageMultiSelect">
+                    <input
+                      type="checkbox"
+                      [checked]="state().enableImageMultiSelect"
+                      (change)="toggleBool('enableImageMultiSelect')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </label>
 
                 @if (state().showImageBubbleMenu && openMenus().imageBubble) {
                   <div class="items-grid" data-testid="image-bubble-items-grid">
                     @for (item of imageBubbleItems; track item.key) {
-                      <label class="item-check">
+                      <label class="item-chip" [class.is-on]="state().imageBubbleMenu[item.key]">
                         <input
                           type="checkbox"
+                          class="sr-check"
                           [checked]="state().imageBubbleMenu[item.key]"
                           (change)="toggleMapItem('imageBubbleMenu', item.key)" />
-                        <span>{{ item.label }}</span>
+                        <span
+                          class="item-chip-icon"
+                          [innerHTML]="itemIconSvgs()[item.icon]"
+                          aria-hidden="true"></span>
+                        <span class="item-chip-label">{{ item.label }}</span>
                       </label>
                     }
                   </div>
@@ -287,26 +415,50 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
                       aria-hidden="true">
                       <path d="M4.5 3 7.5 6l-3 3" />
                     </svg>
+                    <span class="menu-badge-icon" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="13"
+                        height="13"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="3" rx="2" />
+                        <path d="M3 9h18M9 21V9" />
+                      </svg>
+                    </span>
                     <span class="menu-name">Table Bubble Menu</span>
                     <span class="count-pill">{{ tableBubbleCount() }}</span>
                   </button>
-                  <input
-                    type="checkbox"
-                    aria-label="Show table bubble menu"
-                    data-testid="toggle-show-table-bubble"
-                    [checked]="state().showTableMenu"
-                    (change)="toggleBool('showTableMenu')" />
+                  <span class="pg-switch" [class.is-on]="state().showTableMenu">
+                    <input
+                      type="checkbox"
+                      aria-label="Show table bubble menu"
+                      data-testid="toggle-show-table-bubble"
+                      [checked]="state().showTableMenu"
+                      (change)="toggleBool('showTableMenu')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </div>
 
                 @if (state().showTableMenu && openMenus().tableBubble) {
                   <div class="items-grid" data-testid="table-bubble-items-grid">
                     @for (item of tableBubbleItems; track item.key) {
-                      <label class="item-check">
+                      <label class="item-chip" [class.is-on]="state().tableBubbleMenu[item.key]">
                         <input
                           type="checkbox"
+                          class="sr-check"
                           [checked]="state().tableBubbleMenu[item.key]"
                           (change)="toggleMapItem('tableBubbleMenu', item.key)" />
-                        <span>{{ item.label }}</span>
+                        <span
+                          class="item-chip-icon"
+                          [innerHTML]="itemIconSvgs()[item.icon]"
+                          aria-hidden="true"></span>
+                        <span class="item-chip-label">{{ item.label }}</span>
                       </label>
                     }
                   </div>
@@ -335,26 +487,50 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
                       aria-hidden="true">
                       <path d="M4.5 3 7.5 6l-3 3" />
                     </svg>
+                    <span class="menu-badge-icon" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="13"
+                        height="13"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M12 21v-6M12 9V3M3 15h18M3 9h18" />
+                        <rect width="18" height="18" x="3" y="3" rx="2" />
+                      </svg>
+                    </span>
                     <span class="menu-name">Cell Bubble Menu</span>
                     <span class="count-pill">{{ cellBubbleCount() }}</span>
                   </button>
-                  <input
-                    type="checkbox"
-                    aria-label="Show cell bubble menu"
-                    data-testid="toggle-show-cell-bubble"
-                    [checked]="state().showCellMenu"
-                    (change)="toggleBool('showCellMenu')" />
+                  <span class="pg-switch" [class.is-on]="state().showCellMenu">
+                    <input
+                      type="checkbox"
+                      aria-label="Show cell bubble menu"
+                      data-testid="toggle-show-cell-bubble"
+                      [checked]="state().showCellMenu"
+                      (change)="toggleBool('showCellMenu')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </div>
 
                 @if (state().showCellMenu && openMenus().cellBubble) {
                   <div class="items-grid" data-testid="cell-bubble-items-grid">
                     @for (item of cellBubbleItems; track item.key) {
-                      <label class="item-check">
+                      <label class="item-chip" [class.is-on]="state().cellBubbleMenu[item.key]">
                         <input
                           type="checkbox"
+                          class="sr-check"
                           [checked]="state().cellBubbleMenu[item.key]"
                           (change)="toggleMapItem('cellBubbleMenu', item.key)" />
-                        <span>{{ item.label }}</span>
+                        <span
+                          class="item-chip-icon"
+                          [innerHTML]="itemIconSvgs()[item.icon]"
+                          aria-hidden="true"></span>
+                        <span class="item-chip-label">{{ item.label }}</span>
                       </label>
                     }
                   </div>
@@ -383,42 +559,79 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
                       aria-hidden="true">
                       <path d="M4.5 3 7.5 6l-3 3" />
                     </svg>
-                    <span class="menu-name">Slash Commands ( / )</span>
+                    <kbd class="mini-kbd" aria-hidden="true">/</kbd>
+                    <span class="menu-name">Slash Commands</span>
                     <span class="count-pill">{{ slashCount() }}</span>
                   </button>
-                  <input
-                    type="checkbox"
-                    aria-label="Enable slash commands"
-                    data-testid="toggle-slash-commands"
-                    [checked]="state().enableSlashCommands"
-                    (change)="toggleBool('enableSlashCommands')" />
+                  <span class="pg-switch" [class.is-on]="state().enableSlashCommands">
+                    <input
+                      type="checkbox"
+                      aria-label="Enable slash commands"
+                      data-testid="toggle-slash-commands"
+                      [checked]="state().enableSlashCommands"
+                      (change)="toggleBool('enableSlashCommands')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </div>
 
                 @if (state().enableSlashCommands && openMenus().slash) {
                   <div class="items-grid" data-testid="slash-items-grid">
                     @for (item of slashItems; track item.key) {
-                      <label class="item-check">
+                      <label class="item-chip" [class.is-on]="state().slashCommands[item.key]">
                         <input
                           type="checkbox"
+                          class="sr-check"
                           [checked]="state().slashCommands[item.key]"
                           (change)="toggleMapItem('slashCommands', item.key)" />
-                        <span>{{ item.label }}</span>
+                        <span
+                          class="item-chip-icon"
+                          [innerHTML]="itemIconSvgs()[item.icon]"
+                          aria-hidden="true"></span>
+                        <span class="item-chip-label">{{ item.label }}</span>
                       </label>
                     }
-                    <label class="item-check is-custom">
+                    <label class="item-chip is-custom" [class.is-on]="state().customSlashDocs">
                       <input
                         type="checkbox"
+                        class="sr-check"
                         [checked]="state().customSlashDocs"
                         (change)="toggleBool('customSlashDocs')" />
-                      <span>Docs blocks (/callout, /card…)</span>
+                      <span class="item-chip-icon" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <rect width="18" height="18" x="3" y="3" rx="3" />
+                          <path d="M3 9h18" />
+                        </svg>
+                      </span>
+                      <span class="item-chip-label">Docs blocks (/callout, /card…)</span>
                     </label>
-                    <label class="item-check is-custom">
+                    <label class="item-chip is-custom" [class.is-on]="state().customSlashMagic">
                       <input
                         type="checkbox"
+                        class="sr-check"
                         data-testid="toggle-magic-slash"
                         [checked]="state().customSlashMagic"
                         (change)="toggleBool('customSlashMagic')" />
-                      <span>Magic Command (custom)</span>
+                      <span class="item-chip-icon" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path
+                            d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+                        </svg>
+                      </span>
+                      <span class="item-chip-label">Magic Command (custom)</span>
                     </label>
                   </div>
 
@@ -463,18 +676,39 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
 
               <div class="switch-list" [class.is-disabled]="!state().editable">
                 <label class="toggle-row">
-                  <span>Block shortcuts (Mod+D, Mod+Shift+↑/↓)</span>
-                  <input
-                    type="checkbox"
-                    [checked]="state().enableBlockShortcuts"
-                    (change)="toggleBool('enableBlockShortcuts')" />
+                  <span class="toggle-copy">
+                    <span class="toggle-title">Block shortcuts</span>
+                    <span class="micro-hint">
+                      Duplicate <kbd>⌘D</kbd>, move <kbd>⇧↑</kbd> <kbd>⇧↓</kbd>
+                    </span>
+                  </span>
+                  <span class="pg-switch" [class.is-on]="state().enableBlockShortcuts">
+                    <input
+                      type="checkbox"
+                      [checked]="state().enableBlockShortcuts"
+                      (change)="toggleBool('enableBlockShortcuts')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </label>
+
                 <label class="toggle-row">
-                  <span>Multi-column layout (/2col – /4col)</span>
-                  <input
-                    type="checkbox"
-                    [checked]="state().enableColumns"
-                    (change)="toggleBool('enableColumns')" />
+                  <span class="toggle-copy">
+                    <span class="toggle-title">Multi-column layout</span>
+                    <span class="micro-hint">
+                      Type <kbd>/2col</kbd>–<kbd>/4col</kbd> or drag blocks side-by-side
+                    </span>
+                  </span>
+                  <span class="pg-switch" [class.is-on]="state().enableColumns">
+                    <input
+                      type="checkbox"
+                      [checked]="state().enableColumns"
+                      (change)="toggleBool('enableColumns')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </label>
               </div>
 
@@ -482,24 +716,39 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
                 <div class="sub-box-title">Tables</div>
                 <label class="toggle-row">
                   <span>Sort by column</span>
-                  <input
-                    type="checkbox"
-                    [checked]="state().enableTableSort"
-                    (change)="toggleBool('enableTableSort')" />
+                  <span class="pg-switch" [class.is-on]="state().enableTableSort">
+                    <input
+                      type="checkbox"
+                      [checked]="state().enableTableSort"
+                      (change)="toggleBool('enableTableSort')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </label>
                 <label class="toggle-row">
                   <span>Filter by column</span>
-                  <input
-                    type="checkbox"
-                    [checked]="state().enableTableFilter"
-                    (change)="toggleBool('enableTableFilter')" />
+                  <span class="pg-switch" [class.is-on]="state().enableTableFilter">
+                    <input
+                      type="checkbox"
+                      [checked]="state().enableTableFilter"
+                      (change)="toggleBool('enableTableFilter')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </label>
                 <label class="toggle-row">
                   <span>Row &amp; column handles</span>
-                  <input
-                    type="checkbox"
-                    [checked]="state().enableTableHandles"
-                    (change)="toggleBool('enableTableHandles')" />
+                  <span class="pg-switch" [class.is-on]="state().enableTableHandles">
+                    <input
+                      type="checkbox"
+                      [checked]="state().enableTableHandles"
+                      (change)="toggleBool('enableTableHandles')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </label>
               </div>
 
@@ -535,46 +784,71 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
                 </div>
                 <label class="toggle-row">
                   <span>Markdown clipboard paste</span>
-                  <input
-                    type="checkbox"
-                    [checked]="state().pasteMarkdown"
-                    (change)="toggleBool('pasteMarkdown')" />
+                  <span class="pg-switch" [class.is-on]="state().pasteMarkdown">
+                    <input
+                      type="checkbox"
+                      [checked]="state().pasteMarkdown"
+                      (change)="toggleBool('pasteMarkdown')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </label>
               </div>
 
               <div class="sub-box">
                 <div class="sub-box-head">
                   <span class="sub-box-title">Table of Contents</span>
-                  <input
-                    type="checkbox"
-                    aria-label="Enable table of contents"
-                    [checked]="state().toc.enabled"
-                    (change)="patchToc('enabled', !state().toc.enabled)" />
+                  <span class="pg-switch" [class.is-on]="state().toc.enabled">
+                    <input
+                      type="checkbox"
+                      aria-label="Enable table of contents"
+                      [checked]="state().toc.enabled"
+                      (change)="patchToc('enabled', !state().toc.enabled)" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </div>
 
                 @if (state().toc.enabled) {
                   <label class="toggle-row">
                     <span>Floating rail</span>
-                    <input
-                      type="checkbox"
-                      [checked]="state().toc.floating"
-                      (change)="patchToc('floating', !state().toc.floating)" />
+                    <span class="pg-switch" [class.is-on]="state().toc.floating">
+                      <input
+                        type="checkbox"
+                        [checked]="state().toc.floating"
+                        (change)="patchToc('floating', !state().toc.floating)" />
+                      <span class="pg-switch-track" aria-hidden="true">
+                        <span class="pg-switch-thumb"></span>
+                      </span>
+                    </span>
                   </label>
                   <label class="toggle-row">
                     <span>Show header title</span>
-                    <input
-                      type="checkbox"
-                      [checked]="state().toc.showTitle"
-                      (change)="patchToc('showTitle', !state().toc.showTitle)" />
+                    <span class="pg-switch" [class.is-on]="state().toc.showTitle">
+                      <input
+                        type="checkbox"
+                        [checked]="state().toc.showTitle"
+                        (change)="patchToc('showTitle', !state().toc.showTitle)" />
+                      <span class="pg-switch-track" aria-hidden="true">
+                        <span class="pg-switch-thumb"></span>
+                      </span>
+                    </span>
                   </label>
 
                   @if (state().toc.floating) {
                     <label class="toggle-row">
                       <span>Hover expand</span>
-                      <input
-                        type="checkbox"
-                        [checked]="state().toc.hoverExpand"
-                        (change)="patchToc('hoverExpand', !state().toc.hoverExpand)" />
+                      <span class="pg-switch" [class.is-on]="state().toc.hoverExpand">
+                        <input
+                          type="checkbox"
+                          [checked]="state().toc.hoverExpand"
+                          (change)="patchToc('hoverExpand', !state().toc.hoverExpand)" />
+                        <span class="pg-switch-track" aria-hidden="true">
+                          <span class="pg-switch-thumb"></span>
+                        </span>
+                      </span>
                     </label>
 
                     <div class="field-block">
@@ -656,20 +930,37 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
             <div class="tab-stack" [class.is-disabled]="state().disabled">
               <div class="switch-list">
                 <label class="toggle-row">
-                  <span>Seamless mode</span>
-                  <input
-                    type="checkbox"
-                    data-testid="toggle-seamless"
-                    [checked]="state().seamless"
-                    (change)="toggleSeamless()" />
+                  <span class="toggle-copy">
+                    <span class="toggle-title">Seamless mode</span>
+                    <span class="micro-hint">Removes outer border and surface chrome</span>
+                  </span>
+                  <span class="pg-switch" [class.is-on]="state().seamless">
+                    <input
+                      type="checkbox"
+                      data-testid="toggle-seamless"
+                      [checked]="state().seamless"
+                      (change)="toggleSeamless()" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </label>
+
                 <label class="toggle-row">
-                  <span>Fill container</span>
-                  <input
-                    type="checkbox"
-                    data-testid="toggle-fill-container"
-                    [checked]="state().fillContainer"
-                    (change)="toggleBool('fillContainer')" />
+                  <span class="toggle-copy">
+                    <span class="toggle-title">Fill container</span>
+                    <span class="micro-hint">Stretches editor to parent container height</span>
+                  </span>
+                  <span class="pg-switch" [class.is-on]="state().fillContainer">
+                    <input
+                      type="checkbox"
+                      data-testid="toggle-fill-container"
+                      [checked]="state().fillContainer"
+                      (change)="toggleBool('fillContainer')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </label>
               </div>
 
@@ -684,25 +975,32 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
 
                 <!-- Fixed height -->
                 <div class="height-row" [class.is-disabled]="state().fillContainer">
-                  <label class="height-head">
-                    <span class="height-check">
-                      <input
-                        type="checkbox"
-                        [disabled]="state().fillContainer"
-                        [checked]="state().height !== undefined"
-                        (change)="toggleHeight('height', 320)" />
+                  <div class="height-head">
+                    <label class="height-check">
+                      <span class="pg-switch" [class.is-on]="state().height !== undefined">
+                        <input
+                          type="checkbox"
+                          [disabled]="state().fillContainer"
+                          [checked]="state().height !== undefined"
+                          (change)="toggleHeight('height', 320)" />
+                        <span class="pg-switch-track" aria-hidden="true">
+                          <span class="pg-switch-thumb"></span>
+                        </span>
+                      </span>
                       <span>Fixed height</span>
-                    </span>
+                    </label>
                     <span class="slider-val">
                       {{ state().height !== undefined ? state().height + "px" : "auto" }}
                     </span>
-                  </label>
+                  </div>
                   @if (state().height !== undefined) {
                     <input
                       type="range"
+                      class="pg-range"
                       min="150"
                       max="600"
                       step="10"
+                      [style.--range-pct]="rangePct(state().height!, 150, 600)"
                       [disabled]="state().fillContainer"
                       [value]="state().height"
                       (input)="onHeightInput('height', $event)" />
@@ -711,24 +1009,31 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
 
                 <!-- Min height -->
                 <div class="height-row">
-                  <label class="height-head">
-                    <span class="height-check">
-                      <input
-                        type="checkbox"
-                        [checked]="state().minHeight !== undefined"
-                        (change)="toggleHeight('minHeight', 240)" />
+                  <div class="height-head">
+                    <label class="height-check">
+                      <span class="pg-switch" [class.is-on]="state().minHeight !== undefined">
+                        <input
+                          type="checkbox"
+                          [checked]="state().minHeight !== undefined"
+                          (change)="toggleHeight('minHeight', 240)" />
+                        <span class="pg-switch-track" aria-hidden="true">
+                          <span class="pg-switch-thumb"></span>
+                        </span>
+                      </span>
                       <span>Min height</span>
-                    </span>
+                    </label>
                     <span class="slider-val">
                       {{ state().minHeight !== undefined ? state().minHeight + "px" : "default" }}
                     </span>
-                  </label>
+                  </div>
                   @if (state().minHeight !== undefined) {
                     <input
                       type="range"
+                      class="pg-range"
                       min="120"
                       max="500"
                       step="10"
+                      [style.--range-pct]="rangePct(state().minHeight!, 120, 500)"
                       [value]="state().minHeight"
                       (input)="onHeightInput('minHeight', $event)" />
                   }
@@ -736,24 +1041,31 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
 
                 <!-- Max height -->
                 <div class="height-row">
-                  <label class="height-head">
-                    <span class="height-check">
-                      <input
-                        type="checkbox"
-                        [checked]="state().maxHeight !== undefined"
-                        (change)="toggleHeight('maxHeight', 420)" />
+                  <div class="height-head">
+                    <label class="height-check">
+                      <span class="pg-switch" [class.is-on]="state().maxHeight !== undefined">
+                        <input
+                          type="checkbox"
+                          [checked]="state().maxHeight !== undefined"
+                          (change)="toggleHeight('maxHeight', 420)" />
+                        <span class="pg-switch-track" aria-hidden="true">
+                          <span class="pg-switch-thumb"></span>
+                        </span>
+                      </span>
                       <span>Max height</span>
-                    </span>
+                    </label>
                     <span class="slider-val">
                       {{ state().maxHeight !== undefined ? state().maxHeight + "px" : "none" }}
                     </span>
-                  </label>
+                  </div>
                   @if (state().maxHeight !== undefined) {
                     <input
                       type="range"
+                      class="pg-range"
                       min="200"
                       max="800"
                       step="10"
+                      [style.--range-pct]="rangePct(state().maxHeight!, 200, 800)"
                       [value]="state().maxHeight"
                       (input)="onHeightInput('maxHeight', $event)" />
                   }
@@ -763,28 +1075,43 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
               <div class="sub-box" [class.is-disabled]="!state().editable">
                 <div class="sub-box-head">
                   <span class="sub-box-title">Footer &amp; Counters</span>
-                  <input
-                    type="checkbox"
-                    aria-label="Show editor footer"
-                    data-testid="toggle-show-footer"
-                    [checked]="state().showFooter"
-                    (change)="toggleBool('showFooter')" />
+                  <span class="pg-switch" [class.is-on]="state().showFooter">
+                    <input
+                      type="checkbox"
+                      aria-label="Show editor footer"
+                      data-testid="toggle-show-footer"
+                      [checked]="state().showFooter"
+                      (change)="toggleBool('showFooter')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </div>
 
                 @if (state().showFooter) {
                   <label class="toggle-row">
                     <span>Word count</span>
-                    <input
-                      type="checkbox"
-                      [checked]="state().showWordCount"
-                      (change)="toggleBool('showWordCount')" />
+                    <span class="pg-switch" [class.is-on]="state().showWordCount">
+                      <input
+                        type="checkbox"
+                        [checked]="state().showWordCount"
+                        (change)="toggleBool('showWordCount')" />
+                      <span class="pg-switch-track" aria-hidden="true">
+                        <span class="pg-switch-thumb"></span>
+                      </span>
+                    </span>
                   </label>
                   <label class="toggle-row">
                     <span>Character count</span>
-                    <input
-                      type="checkbox"
-                      [checked]="state().showCharacterCount"
-                      (change)="toggleBool('showCharacterCount')" />
+                    <span class="pg-switch" [class.is-on]="state().showCharacterCount">
+                      <input
+                        type="checkbox"
+                        [checked]="state().showCharacterCount"
+                        (change)="toggleBool('showCharacterCount')" />
+                      <span class="pg-switch-track" aria-hidden="true">
+                        <span class="pg-switch-thumb"></span>
+                      </span>
+                    </span>
                   </label>
                   @if (state().showCharacterCount) {
                     <div class="number-row">
@@ -810,39 +1137,67 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
               <div class="switch-list">
                 <label class="toggle-row">
                   <span>Editable</span>
-                  <input
-                    type="checkbox"
-                    data-testid="toggle-editable"
-                    [checked]="state().editable"
-                    (change)="toggleBool('editable')" />
+                  <span class="pg-switch" [class.is-on]="state().editable">
+                    <input
+                      type="checkbox"
+                      data-testid="toggle-editable"
+                      [checked]="state().editable"
+                      (change)="toggleBool('editable')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </label>
+
                 <label class="toggle-row">
-                  <span>Show edit toggle button</span>
-                  <input
-                    type="checkbox"
-                    data-testid="toggle-show-edit-toggle"
-                    [checked]="state().showEditToggle"
-                    (change)="toggleBool('showEditToggle')" />
+                  <span class="toggle-copy">
+                    <span class="toggle-title">Show edit toggle button</span>
+                    <span class="micro-hint">Adds a quick read/edit button in the editor</span>
+                  </span>
+                  <span class="pg-switch" [class.is-on]="state().showEditToggle">
+                    <input
+                      type="checkbox"
+                      data-testid="toggle-show-edit-toggle"
+                      [checked]="state().showEditToggle"
+                      (change)="toggleBool('showEditToggle')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </label>
+
                 <label class="toggle-row">
-                  <span>Disabled</span>
-                  <input
-                    type="checkbox"
-                    data-testid="toggle-disabled"
-                    [checked]="state().disabled"
-                    (change)="toggleBool('disabled')" />
+                  <span class="toggle-copy">
+                    <span class="toggle-title">Disabled</span>
+                    <span class="micro-hint">Locks all editing and toolbar controls</span>
+                  </span>
+                  <span class="pg-switch" [class.is-on]="state().disabled">
+                    <input
+                      type="checkbox"
+                      data-testid="toggle-disabled"
+                      [checked]="state().disabled"
+                      (change)="toggleBool('disabled')" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </label>
               </div>
 
               <div class="sub-box" [class.is-disabled]="state().disabled">
                 <div class="sub-box-head">
                   <span class="sub-box-title">Autofocus</span>
-                  <input
-                    type="checkbox"
-                    aria-label="Enable autofocus"
-                    data-testid="toggle-autofocus"
-                    [checked]="state().autofocus !== false"
-                    (change)="toggleAutofocus()" />
+                  <span class="pg-switch" [class.is-on]="state().autofocus !== false">
+                    <input
+                      type="checkbox"
+                      aria-label="Enable autofocus"
+                      data-testid="toggle-autofocus"
+                      [checked]="state().autofocus !== false"
+                      (change)="toggleAutofocus()" />
+                    <span class="pg-switch-track" aria-hidden="true">
+                      <span class="pg-switch-thumb"></span>
+                    </span>
+                  </span>
                 </div>
 
                 @if (state().autofocus !== false) {
@@ -874,11 +1229,19 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
               </div>
 
               <label class="toggle-row" [class.is-disabled]="state().disabled">
-                <span>Reactive Form (CVA) bar</span>
-                <input
-                  type="checkbox"
-                  [checked]="state().reactiveForm"
-                  (change)="toggleBool('reactiveForm')" />
+                <span class="toggle-copy">
+                  <span class="toggle-title">Reactive Form (CVA) bar</span>
+                  <span class="micro-hint">Shows FormControl validity &amp; dirty state</span>
+                </span>
+                <span class="pg-switch" [class.is-on]="state().reactiveForm">
+                  <input
+                    type="checkbox"
+                    [checked]="state().reactiveForm"
+                    (change)="toggleBool('reactiveForm')" />
+                  <span class="pg-switch-track" aria-hidden="true">
+                    <span class="pg-switch-thumb"></span>
+                  </span>
+                </span>
               </label>
             </div>
           }
@@ -965,6 +1328,7 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
       }
 
       .drawer-tab {
+        position: relative;
         height: 26px;
         padding: 0 4px;
         border: none;
@@ -974,12 +1338,25 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
         font-size: 11.5px;
         font-weight: 500;
         cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
         transition:
           background-color 140ms var(--ease-out),
           color 140ms var(--ease-out);
+      }
+
+      .tab-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 1.5px;
+        background: var(--doc-mark);
+        box-shadow: inset 0 0 0 1px rgba(14, 26, 58, 0.25);
+        flex-shrink: 0;
       }
 
       @media (hover: hover) and (pointer: fine) {
@@ -1025,6 +1402,64 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
         flex-shrink: 0;
       }
 
+      /* ===== Tactile /ATE Switch ===== */
+      .pg-switch {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        width: 32px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+
+      .pg-switch input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        z-index: 2;
+      }
+
+      .pg-switch-track {
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--doc-border-strong);
+        box-shadow: inset 0 1px 2px rgba(14, 26, 58, 0.16);
+        padding: 2px;
+        display: flex;
+        align-items: center;
+        transition: background-color 150ms var(--ease-out);
+      }
+
+      .pg-switch.is-on .pg-switch-track {
+        background: var(--doc-primary);
+      }
+
+      .pg-switch-thumb {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow:
+          0 1px 2px rgba(14, 26, 58, 0.25),
+          0 1px 0 rgba(14, 26, 58, 0.08);
+        transform: translateX(0);
+        transition: transform 150ms var(--ease-out);
+      }
+
+      .pg-switch.is-on .pg-switch-thumb {
+        transform: translateX(14px);
+      }
+
+      .pg-switch:has(:focus-visible) .pg-switch-track {
+        outline: 2px solid var(--doc-primary);
+        outline-offset: 2px;
+      }
+
       .chevron {
         transition: transform 160ms var(--ease-out);
         color: var(--doc-text-muted);
@@ -1038,9 +1473,12 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
       .menu-card {
         flex-shrink: 0;
         border: 1px solid var(--doc-border);
-        border-radius: 8px;
+        border-radius: 9px;
         padding: 6px 8px;
         background: var(--doc-surface);
+        transition:
+          border-color 150ms var(--ease-out),
+          background-color 150ms var(--ease-out);
       }
 
       .menu-card-head {
@@ -1071,6 +1509,31 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
         cursor: default;
       }
 
+      .menu-badge-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+        background: var(--doc-surface-subtle);
+        color: var(--doc-text-secondary);
+        flex-shrink: 0;
+      }
+
+      .menu-card.enabled .menu-badge-icon {
+        background: var(--doc-primary-soft);
+        color: var(--doc-primary);
+      }
+
+      .mini-kbd {
+        font-size: 10.5px;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 4px;
+        flex-shrink: 0;
+      }
+
       .menu-name {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1093,49 +1556,109 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
         justify-content: space-between;
         gap: 8px;
         margin-top: 6px;
-        padding: 5px 6px 2px;
+        padding: 6px 4px 2px;
         border-top: 1px dashed var(--doc-border);
         font-size: 11.5px;
         color: var(--doc-text-secondary);
         cursor: pointer;
       }
 
-      .items-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 4px 6px;
-        margin-top: 7px;
-        padding-top: 7px;
-        border-top: 1px solid var(--doc-border);
-      }
-
-      .item-check {
+      .sub-toggle-copy {
         display: flex;
-        align-items: center;
-        gap: 5px;
-        padding: 3px 4px;
-        border-radius: 5px;
-        font-size: 11px;
-        color: var(--doc-text-secondary);
-        cursor: pointer;
+        flex-direction: column;
+        gap: 1px;
         min-width: 0;
       }
 
-      .item-check span {
+      /* ===== Keycap Icon Chips ===== */
+      .items-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+        margin-top: 7px;
+        padding-top: 8px;
+        border-top: 1px solid var(--doc-border);
+      }
+
+      .sr-check {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        pointer-events: none;
+      }
+
+      .item-chip {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 7px;
+        border-radius: 7px;
+        background: var(--doc-surface-subtle);
+        box-shadow:
+          inset 0 0 0 1px var(--doc-border),
+          0 1px 0 var(--doc-border-strong);
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--doc-text-secondary);
+        cursor: pointer;
+        min-width: 0;
+        user-select: none;
+        transition:
+          background-color 120ms var(--ease-out),
+          color 120ms var(--ease-out),
+          box-shadow 120ms var(--ease-out),
+          transform 80ms var(--ease-out);
+      }
+
+      .item-chip:active {
+        transform: translateY(1px);
+      }
+
+      .item-chip.is-on {
+        background: var(--doc-primary-soft);
+        color: var(--doc-primary);
+        font-weight: 600;
+        box-shadow:
+          inset 0 0 0 1px color-mix(in srgb, var(--doc-primary) 45%, transparent),
+          0 1px 0 color-mix(in srgb, var(--doc-primary) 25%, transparent);
+      }
+
+      .item-chip:has(:focus-visible) {
+        outline: 2px solid var(--doc-primary);
+        outline-offset: 1px;
+      }
+
+      .item-chip-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+      }
+
+      .item-chip-icon ::ng-deep svg {
+        width: 13px;
+        height: 13px;
+        display: block;
+      }
+
+      .item-chip-label {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
 
-      .item-check.is-custom {
+      .item-chip.is-custom {
         grid-column: 1 / -1;
-        color: var(--doc-primary);
       }
 
       @media (hover: hover) and (pointer: fine) {
-        .item-check:hover {
-          background: var(--doc-surface-subtle);
+        .item-chip:not(.is-on):hover {
           color: var(--doc-text);
+          background: var(--doc-surface);
         }
       }
 
@@ -1174,34 +1697,51 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 5px 6px;
-        border-radius: 6px;
+        padding: 6px;
+        border-radius: 7px;
         font-size: 12px;
-        color: var(--doc-text-secondary);
+        color: var(--doc-text);
         cursor: pointer;
         transition: background-color 140ms var(--ease-out);
+      }
+
+      .toggle-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .toggle-title {
+        font-weight: 500;
+        color: var(--doc-text);
+      }
+
+      .micro-hint {
+        font-size: 10.5px;
+        line-height: 1.35;
+        color: var(--doc-text-muted);
+      }
+
+      .micro-hint kbd {
+        font-size: 9.5px;
+        height: 1.55em;
+        min-width: 1.5em;
+        padding: 0 0.35em;
+        margin: 0 1px;
       }
 
       @media (hover: hover) and (pointer: fine) {
         .toggle-row:hover {
           background: var(--doc-surface-subtle);
-          color: var(--doc-text);
         }
-      }
-
-      input[type="checkbox"] {
-        accent-color: var(--doc-primary);
-        width: 14px;
-        height: 14px;
-        cursor: pointer;
-        flex-shrink: 0;
       }
 
       .sub-box {
         flex-shrink: 0;
         border: 1px solid var(--doc-border);
-        border-radius: 8px;
-        padding: 8px;
+        border-radius: 9px;
+        padding: 9px;
         display: flex;
         flex-direction: column;
         gap: 6px;
@@ -1262,6 +1802,50 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
       }
 
+      /* ===== Styled Range Slider ===== */
+      .pg-range {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 5px;
+        border-radius: 999px;
+        background: linear-gradient(
+          to right,
+          var(--doc-primary) var(--range-pct, 50%),
+          var(--doc-border-strong) var(--range-pct, 50%)
+        );
+        outline: none;
+        cursor: pointer;
+        margin: 4px 0 2px;
+      }
+
+      .pg-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--doc-surface);
+        border: 2px solid var(--doc-primary);
+        box-shadow: 0 1px 3px rgba(14, 26, 58, 0.25);
+        cursor: pointer;
+        transition: transform 100ms var(--ease-out);
+      }
+
+      .pg-range::-webkit-slider-thumb:hover {
+        transform: scale(1.12);
+      }
+
+      .pg-range::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--doc-surface);
+        border: 2px solid var(--doc-primary);
+        box-shadow: 0 1px 3px rgba(14, 26, 58, 0.25);
+        cursor: pointer;
+      }
+
       .height-row {
         display: flex;
         flex-direction: column;
@@ -1276,13 +1860,13 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
         gap: 8px;
         font-size: 11.5px;
         color: var(--doc-text-secondary);
-        cursor: pointer;
       }
 
       .height-check {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
+        cursor: pointer;
       }
 
       .slider-val {
@@ -1344,6 +1928,8 @@ type ConfigTabKey = "menus" | "extensions" | "layout" | "behavior";
   ],
 })
 export class PlaygroundConfigPanelComponent {
+  private readonly sanitizer = inject(DomSanitizer);
+
   readonly state = model.required<PlaygroundStudioState>();
   readonly closed = output<void>();
   readonly resetConfig = output<void>();
@@ -1368,6 +1954,32 @@ export class PlaygroundConfigPanelComponent {
   readonly activeTabLabel = computed(
     () => this.tabs.find(t => t.key === this.activeTab())?.label ?? "Menus"
   );
+
+  readonly dirtyTabs = computed(() => getConfigTabDirtyFlags(this.state()));
+
+  readonly itemIconSvgs = computed<Record<PlaygroundItemIcon, SafeHtml>>(() => {
+    const iconSet = this.state().iconSet;
+    const allItems = [
+      ...this.toolbarItems,
+      ...this.bubbleItems,
+      ...this.imageBubbleItems,
+      ...this.tableBubbleItems,
+      ...this.cellBubbleItems,
+      ...this.slashItems,
+    ];
+    const map = {} as Record<PlaygroundItemIcon, SafeHtml>;
+    for (const item of allItems) {
+      if (item.icon in map) {
+        continue;
+      }
+      const raw =
+        item.icon in EXTRA_ITEM_SVGS
+          ? EXTRA_ITEM_SVGS[item.icon as keyof typeof EXTRA_ITEM_SVGS]
+          : getIconPreviewSvg(iconSet, item.icon as AteIconName);
+      map[item.icon] = this.sanitizer.bypassSecurityTrustHtml(raw);
+    }
+    return map;
+  });
 
   readonly blockControlModes: AteBlockControlsMode[] = ["none", "inside", "outside"];
   readonly pasteModes: AtePasteMode[] = ["merge", "clean", "prompt"];
@@ -1409,6 +2021,11 @@ export class PlaygroundConfigPanelComponent {
       (this.state().customSlashDocs ? 1 : 0) +
       (this.state().customSlashMagic ? 1 : 0)
   );
+
+  rangePct(val: number, min: number, max: number): string {
+    const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+    return `${pct}%`;
+  }
 
   setTab(tab: ConfigTabKey) {
     this.activeTab.set(tab);

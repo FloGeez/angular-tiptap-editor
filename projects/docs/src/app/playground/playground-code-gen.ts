@@ -16,6 +16,7 @@ import {
   AteBlockControlsMode,
   AteBubbleMenuKey,
   AteCellBubbleMenuKey,
+  AteIconName,
   AteImageBubbleMenuKey,
   AtePasteMode,
   AteSlashCommandKey,
@@ -277,112 +278,120 @@ export const ADVANCED_CSS_VARIABLES = [
   "--ate-focus-color",
 ] as const;
 
+export type PlaygroundItemIcon =
+  | AteIconName
+  | "fontFamily"
+  | "fontSize"
+  | "blockType"
+  | "separator";
+
 export interface PlaygroundItemMeta<K extends string = string> {
   key: K;
   label: string;
+  icon: PlaygroundItemIcon;
 }
 
 export const TOOLBAR_ITEM_LIST: PlaygroundItemMeta<AteToolbarKey>[] = [
-  { key: "bold", label: "Bold" },
-  { key: "italic", label: "Italic" },
-  { key: "underline", label: "Underline" },
-  { key: "strike", label: "Strike" },
-  { key: "code", label: "Inline code" },
-  { key: "codeBlock", label: "Code block" },
-  { key: "superscript", label: "Superscript" },
-  { key: "subscript", label: "Subscript" },
-  { key: "highlight", label: "Highlight" },
-  { key: "highlightPicker", label: "Background color" },
-  { key: "textColor", label: "Text color" },
-  { key: "fontFamily", label: "Font family" },
-  { key: "fontSize", label: "Font size" },
-  { key: "heading1", label: "Heading 1" },
-  { key: "heading2", label: "Heading 2" },
-  { key: "heading3", label: "Heading 3" },
-  { key: "bulletList", label: "Bullet list" },
-  { key: "orderedList", label: "Ordered list" },
-  { key: "taskList", label: "Task list" },
-  { key: "blockquote", label: "Blockquote" },
-  { key: "alignLeft", label: "Align left" },
-  { key: "alignCenter", label: "Align center" },
-  { key: "alignRight", label: "Align right" },
-  { key: "alignJustify", label: "Justify" },
-  { key: "link", label: "Link" },
-  { key: "image", label: "Image" },
-  { key: "horizontalRule", label: "Horizontal rule" },
-  { key: "table", label: "Table" },
-  { key: "undo", label: "Undo" },
-  { key: "redo", label: "Redo" },
-  { key: "clear", label: "Clear content" },
-  { key: "separator", label: "Separators" },
+  { key: "bold", label: "Bold", icon: "bold" },
+  { key: "italic", label: "Italic", icon: "italic" },
+  { key: "underline", label: "Underline", icon: "underline" },
+  { key: "strike", label: "Strike", icon: "strike" },
+  { key: "code", label: "Inline code", icon: "code" },
+  { key: "codeBlock", label: "Code block", icon: "codeBlock" },
+  { key: "superscript", label: "Superscript", icon: "superscript" },
+  { key: "subscript", label: "Subscript", icon: "subscript" },
+  { key: "highlight", label: "Highlight", icon: "highlight" },
+  { key: "highlightPicker", label: "Background color", icon: "highlightColor" },
+  { key: "textColor", label: "Text color", icon: "textColor" },
+  { key: "fontFamily", label: "Font family", icon: "fontFamily" },
+  { key: "fontSize", label: "Font size", icon: "fontSize" },
+  { key: "heading1", label: "Heading 1", icon: "heading1" },
+  { key: "heading2", label: "Heading 2", icon: "heading2" },
+  { key: "heading3", label: "Heading 3", icon: "heading3" },
+  { key: "bulletList", label: "Bullet list", icon: "bulletList" },
+  { key: "orderedList", label: "Ordered list", icon: "orderedList" },
+  { key: "taskList", label: "Task list", icon: "taskList" },
+  { key: "blockquote", label: "Blockquote", icon: "blockquote" },
+  { key: "alignLeft", label: "Align left", icon: "alignLeft" },
+  { key: "alignCenter", label: "Align center", icon: "alignCenter" },
+  { key: "alignRight", label: "Align right", icon: "alignRight" },
+  { key: "alignJustify", label: "Justify", icon: "alignJustify" },
+  { key: "link", label: "Link", icon: "link" },
+  { key: "image", label: "Image", icon: "image" },
+  { key: "horizontalRule", label: "Horizontal rule", icon: "horizontalRule" },
+  { key: "table", label: "Table", icon: "table" },
+  { key: "undo", label: "Undo", icon: "undo" },
+  { key: "redo", label: "Redo", icon: "redo" },
+  { key: "clear", label: "Clear content", icon: "clearContent" },
+  { key: "separator", label: "Separators", icon: "separator" },
 ];
 
 export const BUBBLE_MENU_ITEM_LIST: PlaygroundItemMeta<AteBubbleMenuKey>[] = [
-  { key: "blockType", label: "Turn into" },
-  { key: "bold", label: "Bold" },
-  { key: "italic", label: "Italic" },
-  { key: "underline", label: "Underline" },
-  { key: "strike", label: "Strike" },
-  { key: "code", label: "Inline code" },
-  { key: "superscript", label: "Superscript" },
-  { key: "subscript", label: "Subscript" },
-  { key: "highlight", label: "Highlight" },
-  { key: "highlightPicker", label: "Background color" },
-  { key: "textColor", label: "Text color" },
-  { key: "fontFamily", label: "Font family" },
-  { key: "fontSize", label: "Font size" },
-  { key: "link", label: "Link" },
-  { key: "separator", label: "Separators" },
+  { key: "blockType", label: "Turn into", icon: "blockType" },
+  { key: "bold", label: "Bold", icon: "bold" },
+  { key: "italic", label: "Italic", icon: "italic" },
+  { key: "underline", label: "Underline", icon: "underline" },
+  { key: "strike", label: "Strike", icon: "strike" },
+  { key: "code", label: "Inline code", icon: "code" },
+  { key: "superscript", label: "Superscript", icon: "superscript" },
+  { key: "subscript", label: "Subscript", icon: "subscript" },
+  { key: "highlight", label: "Highlight", icon: "highlight" },
+  { key: "highlightPicker", label: "Background color", icon: "highlightColor" },
+  { key: "textColor", label: "Text color", icon: "textColor" },
+  { key: "fontFamily", label: "Font family", icon: "fontFamily" },
+  { key: "fontSize", label: "Font size", icon: "fontSize" },
+  { key: "link", label: "Link", icon: "link" },
+  { key: "separator", label: "Separators", icon: "separator" },
 ];
 
 export const IMAGE_BUBBLE_MENU_ITEM_LIST: PlaygroundItemMeta<AteImageBubbleMenuKey>[] = [
-  { key: "changeImage", label: "Replace image" },
-  { key: "downloadImage", label: "Download" },
-  { key: "resizeSmall", label: "Size: Small" },
-  { key: "resizeMedium", label: "Size: Medium" },
-  { key: "resizeLarge", label: "Size: Large" },
-  { key: "resizeOriginal", label: "Size: Original" },
-  { key: "alignLeft", label: "Align left" },
-  { key: "alignCenter", label: "Align center" },
-  { key: "alignRight", label: "Align right" },
-  { key: "deleteImage", label: "Delete image" },
-  { key: "separator", label: "Separators" },
+  { key: "changeImage", label: "Replace image", icon: "changeImage" },
+  { key: "downloadImage", label: "Download", icon: "downloadImage" },
+  { key: "resizeSmall", label: "Size: Small", icon: "resizeSmall" },
+  { key: "resizeMedium", label: "Size: Medium", icon: "resizeMedium" },
+  { key: "resizeLarge", label: "Size: Large", icon: "resizeLarge" },
+  { key: "resizeOriginal", label: "Size: Original", icon: "resizeOriginal" },
+  { key: "alignLeft", label: "Align left", icon: "alignLeft" },
+  { key: "alignCenter", label: "Align center", icon: "alignCenter" },
+  { key: "alignRight", label: "Align right", icon: "alignRight" },
+  { key: "deleteImage", label: "Delete image", icon: "deleteImage" },
+  { key: "separator", label: "Separators", icon: "separator" },
 ];
 
 export const TABLE_BUBBLE_MENU_ITEM_LIST: PlaygroundItemMeta<AteTableBubbleMenuKey>[] = [
-  { key: "addRowBefore", label: "Add row above" },
-  { key: "addRowAfter", label: "Add row below" },
-  { key: "deleteRow", label: "Delete row" },
-  { key: "addColumnBefore", label: "Add column left" },
-  { key: "addColumnAfter", label: "Add column right" },
-  { key: "deleteColumn", label: "Delete column" },
-  { key: "toggleHeaderRow", label: "Header row" },
-  { key: "toggleHeaderColumn", label: "Header column" },
-  { key: "deleteTable", label: "Delete table" },
-  { key: "separator", label: "Separators" },
+  { key: "addRowBefore", label: "Add row above", icon: "addRowBefore" },
+  { key: "addRowAfter", label: "Add row below", icon: "addRowAfter" },
+  { key: "deleteRow", label: "Delete row", icon: "deleteRow" },
+  { key: "addColumnBefore", label: "Add column left", icon: "addColumnBefore" },
+  { key: "addColumnAfter", label: "Add column right", icon: "addColumnAfter" },
+  { key: "deleteColumn", label: "Delete column", icon: "deleteColumn" },
+  { key: "toggleHeaderRow", label: "Header row", icon: "toggleHeaderRow" },
+  { key: "toggleHeaderColumn", label: "Header column", icon: "toggleHeaderColumn" },
+  { key: "deleteTable", label: "Delete table", icon: "deleteTable" },
+  { key: "separator", label: "Separators", icon: "separator" },
 ];
 
 export const CELL_BUBBLE_MENU_ITEM_LIST: PlaygroundItemMeta<AteCellBubbleMenuKey>[] = [
-  { key: "mergeCells", label: "Merge cells" },
-  { key: "splitCell", label: "Split cell" },
+  { key: "mergeCells", label: "Merge cells", icon: "mergeCells" },
+  { key: "splitCell", label: "Split cell", icon: "splitCell" },
 ];
 
 export const SLASH_COMMAND_ITEM_LIST: PlaygroundItemMeta<AteSlashCommandKey>[] = [
-  { key: "heading1", label: "Heading 1" },
-  { key: "heading2", label: "Heading 2" },
-  { key: "heading3", label: "Heading 3" },
-  { key: "bulletList", label: "Bullet list" },
-  { key: "orderedList", label: "Ordered list" },
-  { key: "taskList", label: "Task list" },
-  { key: "blockquote", label: "Blockquote" },
-  { key: "code", label: "Code block" },
-  { key: "image", label: "Image" },
-  { key: "horizontalRule", label: "Horizontal rule" },
-  { key: "table", label: "Table" },
-  { key: "columns2", label: "2 Columns" },
-  { key: "columns3", label: "3 Columns" },
-  { key: "columns4", label: "4 Columns" },
-  { key: "tableOfContents", label: "Table of contents" },
+  { key: "heading1", label: "Heading 1", icon: "heading1" },
+  { key: "heading2", label: "Heading 2", icon: "heading2" },
+  { key: "heading3", label: "Heading 3", icon: "heading3" },
+  { key: "bulletList", label: "Bullet list", icon: "bulletList" },
+  { key: "orderedList", label: "Ordered list", icon: "orderedList" },
+  { key: "taskList", label: "Task list", icon: "taskList" },
+  { key: "blockquote", label: "Blockquote", icon: "blockquote" },
+  { key: "code", label: "Code block", icon: "codeBlock" },
+  { key: "image", label: "Image", icon: "image" },
+  { key: "horizontalRule", label: "Horizontal rule", icon: "horizontalRule" },
+  { key: "table", label: "Table", icon: "table" },
+  { key: "columns2", label: "2 Columns", icon: "columns" },
+  { key: "columns3", label: "3 Columns", icon: "columns" },
+  { key: "columns4", label: "4 Columns", icon: "columns" },
+  { key: "tableOfContents", label: "Table of contents", icon: "tableOfContents" },
 ];
 
 export interface PlaygroundStudioState {
@@ -529,6 +538,90 @@ export function createDefaultStudioState(): PlaygroundStudioState {
     autofocus: false,
     placeholder: "",
     reactiveForm: false,
+  };
+}
+
+const BASELINE_STUDIO_STATE = createDefaultStudioState();
+
+function mapsDiffer<K extends string>(a: Record<K, boolean>, b: Record<K, boolean>): boolean {
+  return (Object.keys(b) as K[]).some(k => Boolean(a[k]) !== Boolean(b[k]));
+}
+
+export interface ConfigTabDirtyFlags {
+  menus: boolean;
+  extensions: boolean;
+  layout: boolean;
+  behavior: boolean;
+  any: boolean;
+}
+
+export function getConfigTabDirtyFlags(state: PlaygroundStudioState): ConfigTabDirtyFlags {
+  const d = BASELINE_STUDIO_STATE;
+
+  const menus =
+    state.showToolbar !== d.showToolbar ||
+    state.floatingToolbar !== d.floatingToolbar ||
+    mapsDiffer(state.toolbar, d.toolbar) ||
+    state.showBubbleMenu !== d.showBubbleMenu ||
+    mapsDiffer(state.bubbleMenu, d.bubbleMenu) ||
+    state.customBubbleWrapCallout !== d.customBubbleWrapCallout ||
+    state.showImageBubbleMenu !== d.showImageBubbleMenu ||
+    mapsDiffer(state.imageBubbleMenu, d.imageBubbleMenu) ||
+    state.enableImageMultiSelect !== d.enableImageMultiSelect ||
+    state.showTableMenu !== d.showTableMenu ||
+    mapsDiffer(state.tableBubbleMenu, d.tableBubbleMenu) ||
+    state.showCellMenu !== d.showCellMenu ||
+    mapsDiffer(state.cellBubbleMenu, d.cellBubbleMenu) ||
+    state.enableSlashCommands !== d.enableSlashCommands ||
+    mapsDiffer(state.slashCommands, d.slashCommands) ||
+    state.customSlashMagic !== d.customSlashMagic ||
+    (state.customSlashMagic && state.magicCommandTitle !== d.magicCommandTitle) ||
+    state.customSlashDocs !== d.customSlashDocs;
+
+  const extensions =
+    state.blockControls !== d.blockControls ||
+    state.enableBlockShortcuts !== d.enableBlockShortcuts ||
+    state.enableColumns !== d.enableColumns ||
+    state.enableTableSort !== d.enableTableSort ||
+    state.enableTableFilter !== d.enableTableFilter ||
+    state.enableTableHandles !== d.enableTableHandles ||
+    state.pasteOffice !== d.pasteOffice ||
+    state.pasteExternal !== d.pasteExternal ||
+    state.pasteMarkdown !== d.pasteMarkdown ||
+    state.toc.enabled !== d.toc.enabled ||
+    state.toc.floating !== d.toc.floating ||
+    state.toc.showTitle !== d.toc.showTitle ||
+    state.toc.hoverExpand !== d.toc.hoverExpand ||
+    state.toc.positionMode !== d.toc.positionMode ||
+    state.toc.position !== d.toc.position ||
+    state.toc.variant !== d.toc.variant ||
+    state.toc.maxDepth !== d.toc.maxDepth;
+
+  const layout =
+    state.seamless !== d.seamless ||
+    state.fillContainer !== d.fillContainer ||
+    state.height !== d.height ||
+    state.minHeight !== d.minHeight ||
+    state.maxHeight !== d.maxHeight ||
+    state.showFooter !== d.showFooter ||
+    state.showWordCount !== d.showWordCount ||
+    state.showCharacterCount !== d.showCharacterCount ||
+    state.maxCharacters !== d.maxCharacters;
+
+  const behavior =
+    state.editable !== d.editable ||
+    state.showEditToggle !== d.showEditToggle ||
+    state.disabled !== d.disabled ||
+    state.autofocus !== d.autofocus ||
+    state.placeholder !== d.placeholder ||
+    state.reactiveForm !== d.reactiveForm;
+
+  return {
+    menus,
+    extensions,
+    layout,
+    behavior,
+    any: menus || extensions || layout || behavior,
   };
 }
 

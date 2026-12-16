@@ -23,6 +23,10 @@ import { AteIconComponent } from "../ui/ate-icon.component";
 import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
 
 // Default command definitions are now centralized in src/lib/config/slash-commands.config.ts
+const SLASH_MENU_MAX_HEIGHT_PX = 320;
+const SLASH_MENU_MIN_BELOW_HEIGHT_PX = 180;
+const SLASH_MENU_VIEWPORT_MARGIN_PX = 20;
+const SLASH_MENU_MIN_HEIGHT_PX = 120;
 
 @Component({
   selector: "ate-slash-commands",
@@ -36,7 +40,7 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
           class="slash-command-item"
           [class.selected]="$index === selectedIndex()"
           (mousedown)="executeCommand(command); $event.preventDefault(); $event.stopPropagation()"
-          (mouseenter)="selectedIndex.set($index)">
+          (mousemove)="onItemMouseMove($index, $event)">
           <div class="slash-command-icon">
             <ate-icon [name]="command.icon" />
           </div>
@@ -51,6 +55,7 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
   styles: [
     `
       .slash-commands-menu {
+        box-sizing: border-box;
         background: var(--ate-menu-bg);
         border: 1px solid var(--ate-menu-border);
         border-radius: var(--ate-menu-border-radius, 12px);
@@ -184,6 +189,8 @@ export class AteSlashCommandsComponent implements AfterViewInit, OnDestroy {
   private currentQuery = signal("");
   private menuVersion = signal(0);
   private slashRange: { from: number; to: number } | null = null;
+  private pointerMovedSinceOpen = false;
+  private openPointerPos: { x: number; y: number } | null = null;
 
   // Signal for selected index
   selectedIndex = signal(0);
@@ -404,11 +411,56 @@ export class AteSlashCommandsComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private showTippy() {
-    if (this.tippyInstance && this.filteredCommands().length > 0) {
-      this.tippyInstance.setProps({ sticky: "reference" });
-      this.tippyInstance.show();
+  onItemMouseMove(index: number, event: MouseEvent) {
+    if (!this.pointerMovedSinceOpen) {
+      if (!this.openPointerPos) {
+        this.openPointerPos = { x: event.clientX, y: event.clientY };
+        return;
+      }
+      if (
+        Math.abs(event.clientX - this.openPointerPos.x) < 3 &&
+        Math.abs(event.clientY - this.openPointerPos.y) < 3
+      ) {
+        return;
+      }
+      this.pointerMovedSinceOpen = true;
     }
+    if (this.selectedIndex() !== index) {
+      this.selectedIndex.set(index);
+    }
+  }
+
+  private showTippy() {
+    if (!this.tippyInstance || this.filteredCommands().length === 0) {
+      return;
+    }
+    if (!this.tippyInstance.state.isVisible) {
+      this.pointerMovedSinceOpen = false;
+      this.openPointerPos = null;
+    }
+
+    const menuEl = this.menuRef()?.nativeElement;
+    if (menuEl && typeof window !== "undefined") {
+      const rect = this.getSlashRect();
+      const vv = window.visualViewport;
+      const viewportTop = vv ? vv.offsetTop : 0;
+      const viewportBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      const spaceBelow = viewportBottom - rect.bottom - SLASH_MENU_VIEWPORT_MARGIN_PX;
+      const spaceAbove = rect.top - viewportTop - SLASH_MENU_VIEWPORT_MARGIN_PX;
+      const available =
+        spaceBelow >= SLASH_MENU_MIN_BELOW_HEIGHT_PX || spaceBelow >= spaceAbove
+          ? spaceBelow
+          : spaceAbove;
+      const maxHeight = Math.max(
+        SLASH_MENU_MIN_HEIGHT_PX,
+        Math.min(SLASH_MENU_MAX_HEIGHT_PX, Math.floor(available))
+      );
+      menuEl.style.maxHeight = `${maxHeight}px`;
+    }
+
+    this.tippyInstance.setProps({ sticky: "reference" });
+    this.tippyInstance.show();
+    this.tippyInstance.popperInstance?.forceUpdate();
   }
 
   private hideTippy() {

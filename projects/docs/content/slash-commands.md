@@ -58,6 +58,8 @@ config: AteEditorConfig = {
 };
 ```
 
+When set to `"outside"`, the editor automatically falls back to `"inside"` if there is not enough clearance on the left (such as near the viewport edge, inside an `overflow: hidden` container, or with a scrollable `height` / `maxHeight` / `fillContainer`).
+
 - `+` opens the slash menu on a new line below the block.
 - Dragging `⋮⋮` moves the whole block. When several blocks are selected, they move together and keep their order.
 - A click on `⋮⋮` without dragging opens Turn into.

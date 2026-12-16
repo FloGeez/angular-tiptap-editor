@@ -581,4 +581,273 @@ test.describe("Block drag handle", () => {
     const rightHandleBox = (await handle.boundingBox())!;
     expect(rightHandleBox.x).toBeLessThan(rightPBox.x + 20);
   });
+
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    test(`moves the controls to the next hovered block (reduced motion: ${reducedMotion})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion });
+      await handleBesides(page, block(page, "one"));
+
+      // Record every frame how far the controls are drawn from their block
+      await page.evaluate(() => {
+        const win = window as unknown as { glideSamples: string[]; stopGlideSamples: () => void };
+        win.glideSamples = [];
+        let frame = 0;
+        const sample = () => {
+          const controls = document.querySelector<HTMLElement>(".ate-block-controls");
+          win.glideSamples.push(controls?.style.transform ?? "");
+          frame = requestAnimationFrame(sample);
+        };
+        frame = requestAnimationFrame(sample);
+        win.stopGlideSamples = () => cancelAnimationFrame(frame);
+      });
+
+      const target = block(page, "four");
+      const targetBox = (await target.boundingBox())!;
+      await page.mouse.move(targetBox.x + 24, targetBox.y + 4);
+
+      // The controls end on the new block, drawn exactly against it
+      const handle = page.locator(".ate-block-drag");
+      await expect
+        .poll(async () => {
+          const handleBox = await handle.boundingBox();
+          const center = handleBox ? handleBox.y + handleBox.height / 2 : -1;
+          const transform = await page
+            .locator(".ate-block-controls")
+            .evaluate(el => el.style.transform);
+          return (
+            center >= targetBox.y && center <= targetBox.y + targetBox.height && transform === ""
+          );
+        })
+        .toBe(true);
+
+      const samples = await page.evaluate(() => {
+        const win = window as unknown as { glideSamples: string[]; stopGlideSamples: () => void };
+        win.stopGlideSamples();
+        return win.glideSamples;
+      });
+      const glided = samples.some(transform => transform.startsWith("translate"));
+      // Gliding from block to block, or a plain jump when the reader asks for less motion
+      expect(glided).toBe(reducedMotion === "no-preference");
+    });
+  }
+});
+
+async function configureOutsideBlockControls(
+  page: Page,
+  extraConfig: Record<string, unknown> = {}
+) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const win = window as DebugWindow;
+        const host = document.querySelector("angular-tiptap-editor");
+        const component = win.ng?.getComponent(host!) as
+          | { editorFullyInitialized: () => boolean }
+          | undefined;
+        return component?.editorFullyInitialized() ?? false;
+      })
+    )
+    .toBe(true);
+
+  await page.evaluate(extra => {
+    const win = window as DebugWindow;
+    const host = document.querySelector("angular-tiptap-editor");
+    if (!win.ng || !host) {
+      throw new Error("Angular debug API or editor host not available.");
+    }
+    const app = win.ng.getOwningComponent(host);
+    const config = { ...app.editorConfig(), blockControls: "outside", ...extra };
+    app.editorConfig = () => config;
+    win.ng.applyChanges(app);
+  }, extraConfig);
+
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const win = window as DebugWindow;
+          const host = document.querySelector("angular-tiptap-editor");
+          const editor = win.ng?.getComponent(host!)?.getEditor();
+          return (
+            editor?.extensionManager.extensions.some(
+              extension => extension.name === "ateBlockControls"
+            ) ?? false
+          );
+        }),
+      { timeout: 20000 }
+    )
+    .toBe(true);
+}
+
+test.describe("Block controls outside fallback", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await expect(page.locator(".ate-editor")).toBeVisible();
+    await configureOutsideBlockControls(page);
+    await setContent(page, BLOCKS, ["one", "two", "three", "four", "five"]);
+  });
+
+  test("renders outside when there is enough left clearance", async ({ page }) => {
+    const host = page.locator("angular-tiptap-editor");
+    await expect(host).toHaveClass(/ate-blocks-outside/);
+    await expect(host).not.toHaveClass(/ate-blocks-inside/);
+
+    await handleBesides(page, block(page, "two"));
+    const controlsBox = (await page.locator(".ate-block-controls").boundingBox())!;
+    const editorBox = (await page.locator(".ate-editor").boundingBox())!;
+    const blockBox = (await block(page, "two").boundingBox())!;
+
+    expect(controlsBox.x).toBeGreaterThanOrEqual(0);
+    expect(controlsBox.x).toBeLessThan(editorBox.x);
+    expect(controlsBox.x + controlsBox.width).toBeLessThanOrEqual(blockBox.x);
+  });
+
+  test("falls back to inside on narrow viewport without recreating editor and restores on widen", async ({
+    page,
+  }) => {
+    const host = page.locator("angular-tiptap-editor");
+    await expect(host).toHaveClass(/ate-blocks-outside/);
+
+    await page.evaluate(() => {
+      const win = window as DebugWindow & { __initialEditor?: unknown };
+      const hostEl = document.querySelector("angular-tiptap-editor")!;
+      win.__initialEditor = win.ng!.getComponent(hostEl).getEditor();
+    });
+
+    await page.setViewportSize({ width: 820, height: 900 });
+    await expect(host).toHaveClass(/ate-blocks-inside/);
+    await expect(host).not.toHaveClass(/ate-blocks-outside/);
+
+    const sameInstance = await page.evaluate(() => {
+      const win = window as DebugWindow & { __initialEditor?: unknown };
+      const hostEl = document.querySelector("angular-tiptap-editor")!;
+      return win.ng!.getComponent(hostEl).getEditor() === win.__initialEditor;
+    });
+    expect(sameInstance).toBe(true);
+
+    await handleBesides(page, block(page, "two"));
+    const controlsBox = (await page.locator(".ate-block-controls").boundingBox())!;
+    const contentBox = (await page.locator(".ate-content").boundingBox())!;
+    expect(controlsBox.x).toBeGreaterThanOrEqual(0);
+    expect(controlsBox.x).toBeGreaterThanOrEqual(contentBox.x);
+
+    const paddings = await page.locator(".ProseMirror").evaluate(el => {
+      const cs = getComputedStyle(el);
+      return { left: parseFloat(cs.paddingLeft), right: parseFloat(cs.paddingRight) };
+    });
+    expect(paddings.left).toBeGreaterThan(paddings.right);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(host).toHaveClass(/ate-blocks-outside/);
+    await expect(host).not.toHaveClass(/ate-blocks-inside/);
+  });
+
+  test("falls back to inside when clipped by an overflow-hidden ancestor or scrollable height", async ({
+    page,
+  }) => {
+    const host = page.locator("angular-tiptap-editor");
+    await expect(host).toHaveClass(/ate-blocks-outside/);
+
+    // Clipping ancestor around the editor on a wide viewport
+    await page.evaluate(() => {
+      const pane = document.querySelector<HTMLElement>(".editor-pane");
+      if (pane) {
+        pane.style.setProperty("overflow", "hidden", "important");
+      }
+    });
+    await page.mouse.move(0, 0);
+    await block(page, "two").hover();
+
+    await expect(host).toHaveClass(/ate-blocks-inside/);
+    await handleBesides(page, block(page, "two"));
+    const clippedControlsBox = (await page.locator(".ate-block-controls").boundingBox())!;
+    const clippedContentBox = (await page.locator(".ate-content").boundingBox())!;
+    expect(clippedControlsBox.x).toBeGreaterThanOrEqual(0);
+    expect(clippedControlsBox.x).toBeGreaterThanOrEqual(clippedContentBox.x);
+
+    // Restore ancestor overflow and switch to fixed scrollable height
+    await page.evaluate(() => {
+      const pane = document.querySelector<HTMLElement>(".editor-pane");
+      if (pane) {
+        pane.style.removeProperty("overflow");
+      }
+      window.dispatchEvent(new Event("resize"));
+    });
+    await expect(host).toHaveClass(/ate-blocks-outside/);
+
+    await configureOutsideBlockControls(page, { height: "300px" });
+    await expect(host).toHaveClass(/ate-blocks-inside/);
+    await handleBesides(page, block(page, "two"));
+    const scrollControlsBox = (await page.locator(".ate-block-controls").boundingBox())!;
+    const scrollContentBox = (await page.locator(".ate-content").boundingBox())!;
+    expect(scrollControlsBox.x).toBeGreaterThanOrEqual(0);
+    expect(scrollControlsBox.x).toBeGreaterThanOrEqual(scrollContentBox.x);
+  });
+
+  test("keeps controls unclipped when --ate-content-padding-inline is 0px", async ({ page }) => {
+    const host = page.locator("angular-tiptap-editor");
+    await page.evaluate(() => {
+      const hostEl = document.querySelector<HTMLElement>("angular-tiptap-editor");
+      hostEl?.style.setProperty("--ate-content-padding-inline", "0px");
+    });
+
+    await page.setViewportSize({ width: 820, height: 900 });
+    await expect(host).toHaveClass(/ate-blocks-inside/);
+
+    await handleBesides(page, block(page, "two"));
+    const controlsBox = (await page.locator(".ate-block-controls").boundingBox())!;
+    const contentBox = (await page.locator(".ate-content").boundingBox())!;
+    expect(controlsBox.x).toBeGreaterThanOrEqual(0);
+    expect(controlsBox.x).toBeGreaterThanOrEqual(contentBox.x);
+
+    const paddings = await page.locator(".ProseMirror").evaluate(el => {
+      const cs = getComputedStyle(el);
+      return { left: parseFloat(cs.paddingLeft), right: parseFloat(cs.paddingRight) };
+    });
+    expect(paddings.left).toBeGreaterThan(paddings.right);
+  });
+
+  test("never overlaps block text when inside mode has forced 0px gutter and no left room", async ({
+    page,
+  }) => {
+    const host = page.locator("angular-tiptap-editor");
+    await page.evaluate(() => {
+      const win = window as DebugWindow;
+      const hostEl = document.querySelector<HTMLElement>("angular-tiptap-editor")!;
+      const app = win.ng!.getOwningComponent(hostEl);
+      const config = { ...app.editorConfig(), blockControls: "inside" };
+      app.editorConfig = () => config;
+      win.ng!.applyChanges(app);
+
+      hostEl.style.setProperty("--ate-content-padding-inline", "0px");
+      hostEl.style.setProperty("--ate-content-gutter", "0px");
+
+      const pane = document.querySelector<HTMLElement>(".editor-pane");
+      if (pane) {
+        pane.style.setProperty("overflow", "hidden", "important");
+      }
+    });
+
+    await expect(host).toHaveClass(/ate-blocks-inside/);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const win = window as DebugWindow;
+          const hostEl = document.querySelector("angular-tiptap-editor");
+          const component = win.ng?.getComponent(hostEl!) as
+            | { editorFullyInitialized: () => boolean }
+            | undefined;
+          return component?.editorFullyInitialized() ?? false;
+        })
+      )
+      .toBe(true);
+
+    await setContent(page, BLOCKS, ["one", "two", "three", "four", "five"]);
+    await block(page, "two").hover();
+    await page.waitForTimeout(200);
+    await expect(page.locator(".ate-block-controls")).not.toBeVisible();
+  });
 });

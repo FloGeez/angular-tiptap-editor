@@ -20,13 +20,20 @@ import { AteIconComponent } from "../ui/ate-icon.component";
 import { AteBlockTypeService } from "../../services/ate-block-type.service";
 import { ateCanTurnInto } from "../../utils/ate-block-type.utils";
 import {
+  ATE_BLOCK_CONTROLS_MIN_VISIBLE_LEFT_SPACE_PX,
+  findLeftClipBoundary,
+} from "../../utils/ate-block-controls-space.utils";
+import {
   ATE_BLOCK_DRAG_MIME,
   ateMultiBlockSelection,
   endAteBlockDrag,
 } from "../../extensions/ate-block-controls.extension";
 
-// Glides from block to block; the strong ease-out covers most of the way at once, so it never trails the pointer
-const BLOCK_CONTROLS_MOVE_TRANSITION = "transform 200ms cubic-bezier(0.23, 1, 0.32, 1)";
+// Share of the remaining glide kept after one 60 Hz frame: the controls follow their block like the docs source view
+const GLIDE_KEEP_PER_FRAME = 0.78;
+const FRAME_MS = 1000 / 60;
+// Below this distance (px) the glide snaps onto its block
+const GLIDE_SETTLE_PX = 0.5;
 
 function prefersReducedMotion(): boolean {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -153,7 +160,13 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
   private lastOffsetDistance = 8;
   private tippyInstance: TippyInstance | null = null;
   private updateTimeout: ReturnType<typeof setTimeout> | null = null;
+  /** Block the controls are placed against; it only changes in showTippy, so tippy's sticky loop never moves them first */
+  private anchor: { node: PMNode; element: HTMLElement; pos: number } | null = null;
+  /** Offset (px) between where the controls are drawn and their block, eased to 0 every frame */
+  private glideX = 0;
+  private glideY = 0;
   private glideFrame: number | null = null;
+  private glideLastTime: number | null = null;
   private wasTurnIntoOpen = false;
 
   constructor() {
@@ -185,9 +198,7 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
     if (this.updateTimeout) {
       clearTimeout(this.updateTimeout);
     }
-    if (this.glideFrame !== null) {
-      cancelAnimationFrame(this.glideFrame);
-    }
+    this.stopGlide();
     if (this.tippyInstance) {
       this.tippyInstance.destroy();
       this.tippyInstance = null;
@@ -214,8 +225,8 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
       zIndex: 99,
       plugins: [sticky],
       sticky: "reference",
-      // The glide keeps the handle visibly the same one moving with the pointer (see withoutGlide for when it is skipped)
-      moveTransition: prefersReducedMotion() ? "" : BLOCK_CONTROLS_MOVE_TRANSITION,
+      // Popper places the controls on their block at once; glideBy() draws the move from block to block
+      moveTransition: "",
       getReferenceClientRect: () => this.getSelectionRect(),
       popperOptions: {
         modifiers: [
@@ -225,12 +236,7 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
           },
           {
             name: "preventOverflow",
-            options: {
-              boundary: (this.editor()?.options?.element as HTMLElement) || document.body,
-              padding: 4,
-              mainAxis: false,
-              altAxis: true,
-            },
+            enabled: false,
           },
         ],
       },
@@ -254,62 +260,112 @@ export class AteBlockControlsComponent implements AfterViewInit, OnDestroy {
   /** While scrolling, the controls follow their block every frame: a glide would make them trail behind it */
   private onScroll = () => {
     if (this.tippyInstance?.state.isVisible) {
-      this.withoutGlide();
+      this.stopGlide();
     }
   };
 
-  /**
-   * Moves the controls without gliding until the position settles (two frames after the last call).
-   * Tippy only skips the move transition on its very first show: the controls are never unmounted
-   * afterwards, so they would otherwise glide in from wherever they were last shown.
-   */
-  private withoutGlide() {
-    const popper = this.tippyInstance?.popper;
-    if (!popper) {
+  private showTippy() {
+    const instance = this.tippyInstance;
+    if (!instance) {
       return;
     }
-    popper.style.transition = "none";
-    if (this.glideFrame !== null) {
-      cancelAnimationFrame(this.glideFrame);
-    }
-    this.glideFrame = requestAnimationFrame(() => {
-      this.glideFrame = requestAnimationFrame(() => {
-        this.glideFrame = null;
-        popper.style.transition = this.tippyInstance?.props.moveTransition ?? "";
-      });
-    });
-  }
+    const menu = this.menuRef().nativeElement;
+    // Appearing: show the controls in place, the glide is only for moving between blocks
+    const from =
+      instance.state.isVisible && !prefersReducedMotion() ? menu.getBoundingClientRect() : null;
 
-  private showTippy() {
-    if (this.tippyInstance) {
-      // Appearing: show the controls in place, the glide is only for moving between blocks
-      if (!this.tippyInstance.state.isVisible) {
-        this.withoutGlide();
-      }
-      const nextOffset = this.isInNestedColumn() ? 4 : 8;
-      if (nextOffset !== this.lastOffsetDistance) {
-        this.lastOffsetDistance = nextOffset;
-        this.tippyInstance.setProps({
-          offset: [0, nextOffset],
-          getReferenceClientRect: () => this.getSelectionRect(),
-        });
-      } else {
-        this.tippyInstance.setProps({
-          getReferenceClientRect: () => this.getSelectionRect(),
-        });
-      }
-      this.tippyInstance.show();
+    this.anchor = this.hoveredData();
+    if (!this.isInNestedColumn() && !this.hasLeftClearance()) {
+      this.hideTippy();
+      return;
     }
+
+    const nextOffset = this.isInNestedColumn() ? 4 : 8;
+    if (nextOffset !== this.lastOffsetDistance) {
+      this.lastOffsetDistance = nextOffset;
+      instance.setProps({ offset: [0, nextOffset] });
+    }
+
+    if (!from) {
+      this.stopGlide();
+      if (instance.state.isVisible) {
+        instance.popperInstance?.forceUpdate();
+      }
+      instance.show();
+      return;
+    }
+    // Place the controls on their new block now, then draw them back where they were and ease them there
+    instance.popperInstance?.forceUpdate();
+    const to = menu.getBoundingClientRect();
+    this.glideBy(from.left - to.left, from.top - to.top);
   }
 
   private hideTippy() {
-    if (this.tippyInstance) {
-      this.tippyInstance.hide();
+    this.stopGlide();
+    this.tippyInstance?.hide();
+  }
+
+  private hasLeftClearance(): boolean {
+    const refRect = this.getSelectionRect();
+    const contentEl = this.editor()?.options?.element as HTMLElement | undefined;
+    const clipLeft = contentEl ? findLeftClipBoundary(contentEl) : 0;
+    return refRect.left - clipLeft >= ATE_BLOCK_CONTROLS_MIN_VISIBLE_LEFT_SPACE_PX;
+  }
+
+  /**
+   * Adds a distance to the glide still under way, so a new block taken mid-glide carries on from where
+   * the controls are drawn instead of starting over.
+   */
+  private glideBy(dx: number, dy: number) {
+    this.glideX += dx;
+    this.glideY += dy;
+    if (Math.abs(this.glideX) < GLIDE_SETTLE_PX && Math.abs(this.glideY) < GLIDE_SETTLE_PX) {
+      this.stopGlide();
+      return;
+    }
+    this.applyGlide();
+    if (this.glideFrame === null) {
+      this.glideLastTime = null;
+      this.glideFrame = requestAnimationFrame(this.glideStep);
     }
   }
 
+  private glideStep = (time: number) => {
+    // Time based, so the glide lasts as long on a 120 Hz screen as on a 60 Hz one
+    const elapsed = this.glideLastTime === null ? FRAME_MS : Math.max(0, time - this.glideLastTime);
+    this.glideLastTime = time;
+    const keep = Math.pow(GLIDE_KEEP_PER_FRAME, elapsed / FRAME_MS);
+    this.glideX *= keep;
+    this.glideY *= keep;
+    if (Math.abs(this.glideX) < GLIDE_SETTLE_PX && Math.abs(this.glideY) < GLIDE_SETTLE_PX) {
+      this.glideFrame = null;
+      this.stopGlide();
+      return;
+    }
+    this.applyGlide();
+    this.glideFrame = requestAnimationFrame(this.glideStep);
+  };
+
+  private applyGlide() {
+    const menu = this.menuRef().nativeElement;
+    menu.style.transform =
+      this.glideX || this.glideY ? `translate3d(${this.glideX}px, ${this.glideY}px, 0)` : "";
+  }
+
+  /** Puts the controls exactly on their block at once */
+  private stopGlide() {
+    if (this.glideFrame !== null) {
+      cancelAnimationFrame(this.glideFrame);
+      this.glideFrame = null;
+    }
+    this.glideX = 0;
+    this.glideY = 0;
+    this.glideLastTime = null;
+    this.applyGlide();
+  }
+
   private getSelectionRect(): DOMRect {
-    const data = this.hoveredData();
+    const data = this.anchor;
     // A block removed by an edit is detached: its rect is (0, 0), which would send the controls to the editor's corner
     if (data?.element?.isConnected) {
       const rect = data.element.getBoundingClientRect();

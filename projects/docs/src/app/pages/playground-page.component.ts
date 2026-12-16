@@ -1260,7 +1260,7 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
       showWordCount: !isNotion,
       seamless: isNotion,
       floatingToolbar: false,
-      blockControls: isNotion ? "inside" : "none",
+      blockControls: isNotion ? "outside" : "none",
     }));
   }
 

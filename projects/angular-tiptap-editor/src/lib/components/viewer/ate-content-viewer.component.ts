@@ -36,7 +36,8 @@ import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
       :host ::ng-deep .ate-content-viewer {
         max-width: var(--ate-content-max-width, none);
         margin-inline: auto;
-        padding-inline: calc(var(--ate-content-padding-inline, 0px) + var(--ate-content-gutter, 0px));
+        padding-inline-start: calc(var(--ate-content-padding-inline, 0px) + var(--ate-content-gutter, 0px));
+        padding-inline-end: var(--ate-content-padding-inline, 0px);
         padding-block: var(--ate-content-padding-block, 0px);
       }
 

@@ -153,6 +153,7 @@ import {
   getExtensionName,
 } from "../../utils/ate-extensions.utils";
 import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
+import { shouldFallbackBlockControlsInside } from "../../utils/ate-block-controls-space.utils";
 
 // Slash commands configuration is handled dynamically via slashCommandsConfigComputed
 
@@ -181,8 +182,8 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
     "[style.--ate-counter-background]": "finalSeamless() ? 'transparent' : null",
     "[style.--ate-counter-border-color]": "finalSeamless() ? 'transparent' : null",
     "[class.dark]": "config().theme === 'dark'",
-    "[class.ate-blocks-inside]": "finalBlockControls() === 'inside'",
-    "[class.ate-blocks-outside]": "finalBlockControls() === 'outside'",
+    "[class.ate-blocks-inside]": "effectiveBlockControls() === 'inside'",
+    "[class.ate-blocks-outside]": "effectiveBlockControls() === 'outside'",
     "[attr.data-theme]": "config().theme",
   },
   imports: [
@@ -721,7 +722,7 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
       }
 
       :host.ate-blocks-inside {
-        --ate-content-gutter: 54px;
+        --ate-content-gutter: max(54px, calc(70px - var(--ate-content-padding-inline, 16px)));
       }
 
       @media (max-width: 768px) {
@@ -738,7 +739,8 @@ import { ATE_EFFECT_OPTIONS } from "../../utils/ate-effect.utils";
       :host ::ng-deep .ProseMirror {
         max-width: var(--ate-content-max-width, none);
         margin-inline: auto;
-        padding-inline: calc(var(--ate-content-padding-inline, 16px) + var(--ate-content-gutter, 0px));
+        padding-inline-start: calc(var(--ate-content-padding-inline, 16px) + var(--ate-content-gutter, 0px));
+        padding-inline-end: var(--ate-content-padding-inline, 16px);
         padding-block: var(--ate-content-padding-block, 16px);
         outline: none;
         line-height: var(--ate-line-height, 1.6);
@@ -1810,6 +1812,14 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   readonly finalBlockControls = computed(
     () => this.blockControls() ?? this.effectiveConfig().blockControls ?? "none"
   );
+  private readonly _blockControlsFallbackInside = signal(false);
+  readonly effectiveBlockControls = computed<AteBlockControlsMode>(() => {
+    const mode = this.finalBlockControls();
+    if (mode === "outside" && this._blockControlsFallbackInside()) {
+      return "inside";
+    }
+    return mode;
+  });
   readonly finalShowCharacterCount = computed(
     () => this.showCharacterCount() ?? this.effectiveConfig().showCharacterCount ?? true
   );
@@ -1927,6 +1937,7 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
   readonly registeredId = this._registeredId.asReadonly();
 
   private injector = inject(Injector);
+  private hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
   private platformId = inject(PLATFORM_ID);
   private sanitizer = inject(DomSanitizer);
   private globalConfig = inject(ATE_GLOBAL_CONFIG, { optional: true });
@@ -1995,6 +2006,78 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
         element.style.setProperty("--editor-max-height", maxHeight ?? "none");
         element.style.setProperty("--editor-overflow", needsScroll ? "auto" : "visible");
       }
+    }, ATE_EFFECT_OPTIONS);
+
+    // Effect to automatically fall back blockControls="outside" -> "inside" when left space is insufficient
+    effect(onCleanup => {
+      const mode = this.finalBlockControls();
+      this.editor();
+      this.finalHeight();
+      this.finalMaxHeight();
+      this.finalFillContainer();
+      this.finalSeamless();
+
+      if (mode !== "outside" || !isPlatformBrowser(this.platformId)) {
+        this._blockControlsFallbackInside.set(false);
+        return;
+      }
+
+      const contentEl = this.editorElement()?.nativeElement as HTMLElement | undefined;
+      const hostEl = this.hostElement.nativeElement;
+      if (!contentEl) {
+        return;
+      }
+
+      let rafId: number | null = null;
+      const updateSpace = () => {
+        const current = untracked(() => this._blockControlsFallbackInside());
+        const next = shouldFallbackBlockControlsInside(contentEl, current);
+        if (next !== current) {
+          this._blockControlsFallbackInside.set(next);
+        }
+      };
+
+      const scheduleUpdate = () => {
+        if (rafId !== null) {
+          return;
+        }
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          updateSpace();
+        });
+      };
+
+      scheduleUpdate();
+
+      const resizeObserver =
+        typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleUpdate);
+      if (resizeObserver) {
+        resizeObserver.observe(hostEl);
+        resizeObserver.observe(contentEl);
+        if (hostEl.parentElement) {
+          resizeObserver.observe(hostEl.parentElement);
+        }
+      }
+
+      const onTransitionEnd = (event: TransitionEvent) => {
+        if (event.target instanceof globalThis.Node && event.target.contains(hostEl)) {
+          scheduleUpdate();
+        }
+      };
+
+      window.addEventListener("resize", scheduleUpdate, { passive: true });
+      window.addEventListener("transitionend", onTransitionEnd, { passive: true });
+      contentEl.addEventListener("pointerenter", scheduleUpdate, { passive: true });
+
+      onCleanup(() => {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+        }
+        resizeObserver?.disconnect();
+        window.removeEventListener("resize", scheduleUpdate);
+        window.removeEventListener("transitionend", onTransitionEnd);
+        contentEl.removeEventListener("pointerenter", scheduleUpdate);
+      });
     }, ATE_EFFECT_OPTIONS);
 
     // Effect to monitor editability changes

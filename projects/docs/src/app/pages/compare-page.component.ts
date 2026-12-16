@@ -357,7 +357,7 @@ export class ComparePageComponent implements OnInit {
         ...ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
         custom: this.customSlash,
       },
-      blockControls: isNotion ? "inside" : "none",
+      blockControls: isNotion ? "outside" : "none",
       enableColumns: true,
       enableTableHandles: true,
       enableTableSort: true,

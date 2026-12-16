@@ -377,7 +377,7 @@ export class HomePageComponent implements OnInit {
         tableOfContents: true,
         custom: this.customSlash,
       },
-      blockControls: isNotion ? "inside" : "none",
+      blockControls: isNotion ? "outside" : "none",
       enableColumns: true,
       enableTableHandles: true,
       enableTableSort: true,

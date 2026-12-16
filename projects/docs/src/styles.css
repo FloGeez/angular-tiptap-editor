@@ -462,7 +462,8 @@ kbd {
 }
 
 .docs-seamless-editor.with-gutter .ProseMirror {
-  padding-inline: calc(var(--ate-content-padding-inline) + var(--ate-content-gutter)) !important;
+  padding-inline-start: calc(var(--ate-content-padding-inline) + var(--ate-content-gutter)) !important;
+  padding-inline-end: var(--ate-content-padding-inline) !important;
 }
 
 /* Shared Living /ATE Document Shell (Home, Compare, Playground) */
@@ -488,23 +489,12 @@ kbd {
   --ate-background: transparent;
   --ate-content-padding-inline: 0px;
   --ate-content-padding-block: 4.5rem 7rem;
-  --ate-content-gutter: 0px;
 }
 
 .living-shell.mode-notion .ate-editor {
   border: none;
   box-shadow: none;
   background: transparent;
-}
-
-/* Keep text aligned with header/footer on wide viewports while leaving room inside .ate-editor on the left for + ⋮⋮ block controls (58px + 8px offset + 8px boundary pad = 74px <= 80px) */
-@media (min-width: 1280px) {
-  .living-shell.mode-notion {
-    max-width: calc(var(--doc-max-width) + 160px);
-  }
-  .living-shell.mode-notion angular-tiptap-editor.ate-blocks-inside {
-    --ate-content-gutter: 80px;
-  }
 }
 
 /* ===== DOCUMENT TYPOGRAPHY =====

@@ -851,3 +851,175 @@ test.describe("Block controls outside fallback", () => {
     await expect(page.locator(".ate-block-controls")).not.toBeVisible();
   });
 });
+
+test.describe("Mobile block action bar", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.locator(".ate-editor")).toBeVisible();
+    await configureOutsideBlockControls(page);
+    await setContent(page, BLOCKS, ["one", "two", "three", "four", "five"]);
+  });
+
+  test("shows on mobile when focused, hides floating text bubble menu, clears gutter, and hides on blur/desktop", async ({
+    page,
+  }) => {
+    const bar = page.locator(".ate-mobile-block-bar");
+    await expect(bar).not.toBeVisible();
+
+    await block(page, "two").click();
+    await expect(bar).toBeVisible();
+    await expect(page.locator(".ate-block-controls")).not.toBeVisible();
+
+    // Selecting text on mobile must NOT show the floating text bubble menu
+    await selectBlocks(page, 1, 1);
+    await page.waitForTimeout(200);
+    await expect(page.locator("ate-bubble-menu .bubble-menu")).not.toBeVisible();
+
+    const paddings = await page.locator(".ProseMirror").evaluate(el => {
+      const cs = getComputedStyle(el);
+      return { left: parseFloat(cs.paddingLeft), right: parseFloat(cs.paddingRight) };
+    });
+    expect(paddings.left).toBe(paddings.right);
+
+    // Desktop hides the mobile bar even while focused
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(bar).not.toBeVisible();
+
+    // Back to mobile -> visible again, then hides on blur
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(bar).toBeVisible();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await expect(bar).not.toBeVisible();
+  });
+
+  test("formats inline text and supports undo/redo from the mobile bar", async ({ page }) => {
+    await block(page, "two").click();
+    await page.evaluate(() => {
+      const win = window as DebugWindow;
+      const host = document.querySelector("angular-tiptap-editor")!;
+      const ed = win.ng!.getComponent(host).getEditor()!;
+      let offset = 0;
+      let index = 0;
+      ed.state.doc.forEach(node => {
+        const size = node.textContent.length + 2;
+        if (index === 1) {
+          ed.commands.setTextSelection({ from: offset + 1, to: offset + size - 1 });
+        }
+        offset += size;
+        index++;
+      });
+    });
+
+    const boldBtn = page.locator(".ate-mobile-fmt-bold");
+    await boldBtn.click();
+    await expect(page.locator(".ProseMirror strong")).toHaveText("two");
+    await expect(boldBtn).toHaveClass(/is-active/);
+
+    await page.locator(".ate-mobile-undo").click();
+    await expect(page.locator(".ProseMirror strong")).toHaveCount(0);
+
+    await page.locator(".ate-mobile-redo").click();
+    await expect(page.locator(".ProseMirror strong")).toHaveText("two");
+  });
+
+  test("shows mobile bar without block-actions menu when blockControls is none", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const win = window as DebugWindow;
+      const host = document.querySelector("angular-tiptap-editor")!;
+      const app = win.ng!.getOwningComponent(host);
+      const config = { ...app.editorConfig(), blockControls: "none", showToolbar: false };
+      app.editorConfig = () => config;
+      win.ng!.applyChanges(app);
+    });
+
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const win = window as DebugWindow;
+          const host = document.querySelector("angular-tiptap-editor");
+          const component = win.ng?.getComponent(host!) as
+            | { editorFullyInitialized: () => boolean }
+            | undefined;
+          return component?.editorFullyInitialized() ?? false;
+        })
+      )
+      .toBe(true);
+
+    await setContent(page, BLOCKS, ["one", "two", "three", "four", "five"]);
+    await block(page, "two").click();
+
+    await expect(page.locator(".ate-mobile-block-bar")).toBeVisible();
+    await expect(page.locator(".ate-mobile-add")).toBeVisible();
+    await expect(page.locator(".ate-mobile-fmt-bold")).toBeVisible();
+    await expect(page.locator(".ate-mobile-undo")).toBeVisible();
+    await expect(page.locator(".ate-mobile-more-trigger")).toHaveCount(0);
+  });
+
+  test("moves, duplicates and deletes blocks from the More (⋯) menu", async ({ page }) => {
+    const moreBtn = page.locator(".ate-mobile-more-trigger");
+    const moreMenu = page.locator(".ate-mobile-more-menu");
+    const upBtn = page.locator(".ate-mobile-move-up");
+    const downBtn = page.locator(".ate-mobile-move-down");
+
+    await block(page, "one").click();
+    await moreBtn.click();
+    await expect(moreMenu).toBeVisible();
+
+    const barBox = (await page.locator(".ate-mobile-block-bar").boundingBox())!;
+    const menuBox = (await moreMenu.boundingBox())!;
+    expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(barBox.y);
+
+    await expect(upBtn).toBeDisabled();
+    await expect(downBtn).toBeEnabled();
+
+    await downBtn.click();
+    await expect.poll(() => topLevelBlocks(page)).toEqual(["two", "one", "three", "four", "five"]);
+    await expect(upBtn).toBeEnabled();
+
+    await upBtn.click();
+    await expect.poll(() => topLevelBlocks(page)).toEqual(["one", "two", "three", "four", "five"]);
+    await expect(upBtn).toBeDisabled();
+
+    // Duplicate and delete block "two"
+    await block(page, "two").click();
+    await moreBtn.click();
+    await page.locator(".ate-mobile-duplicate").click();
+    await expect
+      .poll(() => topLevelBlocks(page))
+      .toEqual(["one", "two", "two", "three", "four", "five"]);
+
+    await moreBtn.click();
+    await page.locator(".ate-mobile-delete").click();
+    await expect.poll(() => topLevelBlocks(page)).toEqual(["one", "two", "three", "four", "five"]);
+
+    // Deleting the sole remaining block leaves a valid empty paragraph
+    await setContent(page, "<p>only</p>", ["only"]);
+    await page.locator(".ProseMirror > p").first().click();
+    await moreBtn.click();
+    await page.locator(".ate-mobile-delete").click();
+    await expect.poll(() => topLevelBlocks(page)).toEqual([]);
+    await expect(page.locator(".ProseMirror > p")).toHaveCount(1);
+  });
+
+  test("opens Turn Into upward and inserts slash command with +", async ({ page }) => {
+    await block(page, "two").click();
+    await page.locator(".ate-mobile-turn-into-trigger").click();
+
+    const menu = page.locator(".ate-mobile-turn-into-menu");
+    await expect(menu).toBeVisible();
+
+    const barBox = (await page.locator(".ate-mobile-block-bar").boundingBox())!;
+    const menuBox = (await menu.boundingBox())!;
+    expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(barBox.y);
+
+    await menu.locator('[data-block-type="heading2"]').click();
+    await expect(page.locator(".ProseMirror > h2", { hasText: "two" })).toBeVisible();
+    await expect(menu).not.toBeVisible();
+
+    await page.locator(".ate-mobile-add").click();
+    await expect(page.locator(".ProseMirror > p", { hasText: "/" })).toBeVisible();
+  });
+});

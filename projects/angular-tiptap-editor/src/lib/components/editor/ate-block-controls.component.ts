@@ -127,7 +127,7 @@ function prefersReducedMotion(): boolean {
         font-size: 18px;
       }
 
-      @media (max-width: 768px) {
+      @media (max-width: 768px), (hover: none) and (pointer: coarse) {
         :host {
           display: none !important;
         }

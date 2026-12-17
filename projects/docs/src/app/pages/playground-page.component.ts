@@ -495,7 +495,10 @@ const THEME_STYLE_ID = "pg-theme-customizer-styles";
         pointer-events: none;
         transition:
           bottom 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
-          padding 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+          padding 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+          opacity 160ms var(--ease-out),
+          transform 160ms var(--ease-out),
+          visibility 160ms;
       }
 
       .has-inspector .pg-dock-root {

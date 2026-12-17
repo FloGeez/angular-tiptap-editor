@@ -156,6 +156,10 @@ interface DocLanguage {
         gap: 10px;
         padding: 0 12px;
         pointer-events: none;
+        transition:
+          opacity 160ms var(--ease-out),
+          transform 160ms var(--ease-out),
+          visibility 160ms;
       }
 
       /* Floating surface dock with classic flat high-contrast buttons */
@@ -376,6 +380,7 @@ interface DocLanguage {
       }
 
       @media (prefers-reduced-motion: reduce) {
+        .dock-root,
         .lang-menu,
         .lang-btn svg {
           transition: none;

@@ -285,6 +285,11 @@ export const ITALIAN_TRANSLATIONS: AteTranslations = {
     viewMode: "Passa alla modalità di lettura",
     blockAdd: "Clicca per aggiungere un blocco",
     blockDrag: "Trascina per spostare questo blocco",
+    blockMoveUp: "Sposta blocco in alto",
+    blockMoveDown: "Sposta blocco in basso",
+    blockDuplicate: "Duplica blocco",
+    blockDelete: "Elimina blocco",
+    blockActions: "Azioni del blocco",
     tableOfContents: "Indice dei contenuti",
   },
   paste: {

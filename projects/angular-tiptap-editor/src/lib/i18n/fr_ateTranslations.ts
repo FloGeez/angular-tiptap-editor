@@ -240,6 +240,11 @@ export const FRENCH_TRANSLATIONS: AteTranslations = {
     viewMode: "Passer en mode affichage",
     blockAdd: "Cliquer pour ajouter un bloc",
     blockDrag: "Faire glisser pour déplacer ce bloc",
+    blockMoveUp: "Monter le bloc",
+    blockMoveDown: "Descendre le bloc",
+    blockDuplicate: "Dupliquer le bloc",
+    blockDelete: "Supprimer le bloc",
+    blockActions: "Actions du bloc",
     tableOfContents: "Sommaire",
   },
   paste: {

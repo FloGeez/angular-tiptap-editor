@@ -30,6 +30,15 @@ import { ateCanTurnInto } from "../../../utils/ate-block-type.utils";
     AteFontSizeWheelComponent,
     AteBlockTypeButtonComponent,
   ],
+  styles: [
+    `
+      @media (max-width: 768px), (hover: none) and (pointer: coarse) {
+        .bubble-menu {
+          display: none !important;
+        }
+      }
+    `,
+  ],
   template: `
     <div #menuRef class="bubble-menu" (mousedown)="$event.preventDefault()">
       @if (bubbleMenuConfig().blockType && canTurnInto()) {
@@ -179,7 +188,18 @@ export class AteBubbleMenuComponent extends AteBaseBubbleMenu implements OnInit,
     ...this.config(),
   }));
 
+  private isMobileViewport(): boolean {
+    return (
+      typeof matchMedia === "function" &&
+      matchMedia("(max-width: 768px), (hover: none) and (pointer: coarse)").matches
+    );
+  }
+
   override shouldShow(): boolean {
+    if (this.isMobileViewport()) {
+      return false;
+    }
+
     const { selection, nodes, isEditable, isFocused } = this.state();
 
     if (!isEditable) {

@@ -235,6 +235,11 @@ export const ENGLISH_TRANSLATIONS: AteTranslations = {
     viewMode: "Switch to View Mode",
     blockAdd: "Click to add a block",
     blockDrag: "Drag to move this block",
+    blockMoveUp: "Move block up",
+    blockMoveDown: "Move block down",
+    blockDuplicate: "Duplicate block",
+    blockDelete: "Delete block",
+    blockActions: "Block actions",
     tableOfContents: "Table of Contents",
   },
   paste: {

@@ -260,6 +260,11 @@ export const PORTUGUESE_TRANSLATIONS: AteTranslations = {
     viewMode: "Mudar para o modo de leitura",
     blockAdd: "Clique para adicionar um bloco",
     blockDrag: "Arraste para mover este bloco",
+    blockMoveUp: "Mover bloco para cima",
+    blockMoveDown: "Mover bloco para baixo",
+    blockDuplicate: "Duplicar bloco",
+    blockDelete: "Excluir bloco",
+    blockActions: "Ações do bloco",
     tableOfContents: "Sumário",
   },
   paste: {

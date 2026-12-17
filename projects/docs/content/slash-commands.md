@@ -58,7 +58,7 @@ config: AteEditorConfig = {
 };
 ```
 
-When set to `"outside"`, the editor automatically falls back to `"inside"` if there is not enough clearance on the left (such as near the viewport edge, inside an `overflow: hidden` container, or with a scrollable `height` / `maxHeight` / `fillContainer`).
+When set to `"outside"`, the editor automatically falls back to `"inside"` if there is not enough clearance on the left (such as near the viewport edge, inside an `overflow: hidden` container, or with a scrollable `height` / `maxHeight` / `fillContainer`). On mobile and touch screens (`<= 768px` or coarse pointer), the floating text bubble menu and block handles switch to a keyboard-docked editing bar (`+`, Turn into, inline formatting, Undo/Redo, and a `⋯` menu for move up/down, duplicate, delete when `blockControls` is enabled).
 
 - `+` opens the slash menu on a new line below the block.
 - Dragging `⋮⋮` moves the whole block. When several blocks are selected, they move together and keep their order.

@@ -497,6 +497,20 @@ kbd {
   background: transparent;
 }
 
+/* Step aside while the editor's mobile block bar is open so the floating dock never overlaps it */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  body:has(.ate-mobile-block-bar) :is(.dock-root, .pg-dock-root) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
+    pointer-events: none;
+  }
+
+  body:has(.ate-mobile-block-bar) :is(.dock-root, .pg-dock-root) .deck {
+    pointer-events: none;
+  }
+}
+
 /* ===== DOCUMENT TYPOGRAPHY =====
    Every page is a document: headings in the grotesque, reading text in the serif,
    lines kept under 68 characters, figures (tables, demos, cards) at full width. */

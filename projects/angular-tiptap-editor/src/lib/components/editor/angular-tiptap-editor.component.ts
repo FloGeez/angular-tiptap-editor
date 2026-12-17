@@ -76,6 +76,7 @@ import { AteFontSizeShortcuts } from "../../extensions/ate-font-size-shortcuts.e
 import { currentFontSizePx } from "../../utils/ate-font.utils";
 import { AteSlashCommandsComponent } from "../slash-commands/ate-slash-commands.component";
 import { AteBlockControlsComponent } from "./ate-block-controls.component";
+import { AteMobileBlockBarComponent } from "./ate-mobile-block-bar.component";
 import { AteCustomSlashCommands } from "../../models/ate-slash-command.model";
 import { AteEditToggleComponent } from "../edit-toggle/ate-edit-toggle.component";
 import { AteImageService } from "../../services/ate-image.service";
@@ -203,6 +204,7 @@ import { shouldFallbackBlockControlsInside } from "../../utils/ate-block-control
     AtePasteBubbleMenuComponent,
     AteEditToggleComponent,
     AteBlockControlsComponent,
+    AteMobileBlockBarComponent,
   ],
   providers: [
     AteEditorCommandsService,
@@ -261,6 +263,22 @@ import { shouldFallbackBlockControlsInside } from "../../utils/ate-block-control
           [hoveredData]="hoveredBlock()"
           [turnInto]="!!finalBubbleMenuConfig().blockType"
           [style.display]="editorFullyInitialized() ? 'block' : 'none'"></ate-block-controls>
+      }
+
+      <!-- Mobile Editing Bar -->
+      @if (
+        editorFullyInitialized() &&
+        finalEditable() &&
+        !mergedDisabled() &&
+        editor() &&
+        (finalBlockControls() !== "none" || !finalShowToolbar() || finalShowBubbleMenu())
+      ) {
+        <ate-mobile-block-bar
+          [editor]="editor()!"
+          [bubbleMenuConfig]="finalBubbleMenuConfig()"
+          [showFormatting]="finalShowBubbleMenu() || !finalShowToolbar()"
+          [showAdd]="finalEnableSlashCommands()"
+          [showBlockActions]="finalBlockControls() !== 'none'" />
       }
 
       <!-- Text Bubble Menu -->
@@ -725,7 +743,7 @@ import { shouldFallbackBlockControlsInside } from "../../utils/ate-block-control
         --ate-content-gutter: max(54px, calc(70px - var(--ate-content-padding-inline, 16px)));
       }
 
-      @media (max-width: 768px) {
+      @media (max-width: 768px), (hover: none) and (pointer: coarse) {
         :host.ate-blocks-inside {
           --ate-content-gutter: 0px;
         }

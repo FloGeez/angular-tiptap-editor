@@ -1,6 +1,12 @@
 import { Extension } from "@tiptap/core";
 import { Node as ProseMirrorNode } from "@tiptap/pm/model";
-import { EditorState, NodeSelection, Selection, Transaction } from "@tiptap/pm/state";
+import {
+  EditorState,
+  NodeSelection,
+  Selection,
+  TextSelection,
+  Transaction,
+} from "@tiptap/pm/state";
 
 const LIST_ITEM_NODE_NAMES = new Set(["listItem", "taskItem"]);
 
@@ -84,6 +90,33 @@ export function moveBlockDown(state: EditorState): Transaction | null {
   return state.tr
     .delete(end, end + next.nodeSize)
     .insert(block.pos, next)
+    .scrollIntoView();
+}
+
+/** Deletes the current block, keeping an empty paragraph if it was the sole top-level block */
+export function deleteBlock(state: EditorState): Transaction | null {
+  const block = findBlockAtSelection(state.selection);
+  if (!block) {
+    return null;
+  }
+  const end = block.pos + block.node.nodeSize;
+  const paragraphType = state.schema.nodes["paragraph"];
+  if (block.parent === state.doc && block.parent.childCount === 1 && paragraphType) {
+    const tr = state.tr.replaceWith(block.pos, end, paragraphType.create());
+    return tr
+      .setSelection(
+        TextSelection.near(tr.doc.resolve(Math.min(block.pos + 1, tr.doc.content.size)))
+      )
+      .scrollIntoView();
+  }
+  const tr = state.tr.deleteRange(block.pos, end);
+  if (tr.doc.childCount === 0 && paragraphType) {
+    tr.insert(0, paragraphType.create());
+  }
+  return tr
+    .setSelection(
+      TextSelection.near(tr.doc.resolve(Math.max(0, Math.min(block.pos, tr.doc.content.size))))
+    )
     .scrollIntoView();
 }
 

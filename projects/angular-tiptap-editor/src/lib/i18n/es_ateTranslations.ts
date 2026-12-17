@@ -282,6 +282,11 @@ export const SPANISH_TRANSLATIONS: AteTranslations = {
     viewMode: "Cambiar al modo de lectura",
     blockAdd: "Haz clic para añadir un bloque",
     blockDrag: "Arrastra para mover este bloque",
+    blockMoveUp: "Subir bloque",
+    blockMoveDown: "Bajar bloque",
+    blockDuplicate: "Duplicar bloque",
+    blockDelete: "Eliminar bloque",
+    blockActions: "Acciones del bloque",
     tableOfContents: "Índice",
   },
   paste: {

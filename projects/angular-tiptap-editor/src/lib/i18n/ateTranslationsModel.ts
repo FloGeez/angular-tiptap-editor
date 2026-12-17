@@ -258,6 +258,11 @@ export interface AteTranslations {
     viewMode: string;
     blockAdd: string;
     blockDrag: string;
+    blockMoveUp?: string;
+    blockMoveDown?: string;
+    blockDuplicate?: string;
+    blockDelete?: string;
+    blockActions?: string;
     tableOfContents: string;
   };
 

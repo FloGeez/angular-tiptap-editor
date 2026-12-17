@@ -253,6 +253,11 @@ export const GERMAN_TRANSLATIONS: AteTranslations = {
     viewMode: "In den Ansichtsmodus wechseln",
     blockAdd: "Klicken, um einen Block hinzuzufügen",
     blockDrag: "Ziehen, um diesen Block zu verschieben",
+    blockMoveUp: "Block nach oben verschieben",
+    blockMoveDown: "Block nach unten verschieben",
+    blockDuplicate: "Block duplizieren",
+    blockDelete: "Block löschen",
+    blockActions: "Block-Aktionen",
     tableOfContents: "Inhaltsverzeichnis",
   },
 

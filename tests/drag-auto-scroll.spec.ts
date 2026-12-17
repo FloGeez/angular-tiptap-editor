@@ -82,16 +82,23 @@ async function center(target: Locator) {
 async function grabHandleBesideImage(page: Page) {
   const image = page.locator(".ProseMirror img");
   const handle = page.locator(".ate-block-drag");
-  await expect(async () => {
-    await page.locator(".ProseMirror p").first().hover();
-    await image.hover();
-    await expect(handle).toBeVisible({ timeout: 1500 });
-    const imgBox = await image.boundingBox();
-    const hBox = await handle.boundingBox();
-    expect(imgBox).not.toBeNull();
-    expect(hBox).not.toBeNull();
-    expect(Math.abs(hBox!.y + hBox!.height / 2 - (imgBox!.y + imgBox!.height / 2))).toBeLessThan(20);
-  }).toPass();
+  await page.locator(".ProseMirror p").first().hover();
+  await image.hover();
+  await expect(handle).toBeVisible();
+  let previous = "";
+  await expect
+    .poll(async () => {
+      const [imgBox, hBox] = await Promise.all([image.boundingBox(), handle.boundingBox()]);
+      const aligned =
+        !!imgBox &&
+        !!hBox &&
+        Math.abs(hBox.y + hBox.height / 2 - (imgBox.y + imgBox.height / 2)) < 20;
+      const current = JSON.stringify(hBox);
+      const settled = aligned && current === previous;
+      previous = current;
+      return settled;
+    })
+    .toBe(true);
   return center(handle);
 }
 

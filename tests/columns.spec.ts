@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import { clearEditor } from "./helpers";
 
 type DebugWindow = Window & {
@@ -32,6 +32,24 @@ async function waitForEditorReady(page: Page) {
       })
     )
     .toBe(true);
+}
+
+/** The handle box once the controls have glided onto `block` and stopped moving */
+async function settledHandleBox(page: Page, block: Locator) {
+  const handle = page.locator(".ate-block-drag");
+  let previous = "";
+  await expect
+    .poll(async () => {
+      const [handleBox, blockBox] = await Promise.all([handle.boundingBox(), block.boundingBox()]);
+      const center = handleBox ? handleBox.y + handleBox.height / 2 : -1;
+      const aligned = !!blockBox && center >= blockBox.y && center <= blockBox.y + blockBox.height;
+      const current = JSON.stringify(handleBox);
+      const settled = aligned && current === previous;
+      previous = current;
+      return settled;
+    })
+    .toBe(true);
+  return (await handle.boundingBox())!;
 }
 
 async function enableColumnsMode(page: Page, options?: { withBlockControls?: boolean }) {
@@ -341,7 +359,7 @@ test.describe("Multi-Column Layout", () => {
     await col1P.hover();
     const handle = page.locator(".ate-block-drag");
     await expect(handle).toBeVisible();
-    const hBox = (await handle.boundingBox())!;
+    const hBox = await settledHandleBox(page, col1P);
     await page.mouse.move(hBox.x + hBox.width / 2, hBox.y + hBox.height / 2);
     await page.mouse.down();
 
@@ -370,7 +388,7 @@ test.describe("Multi-Column Layout", () => {
     const oneCol = page.locator(".ProseMirror [data-ate-column]").nth(0);
     await fourP.hover();
     await expect(handle).toBeVisible();
-    const hBox4 = (await handle.boundingBox())!;
+    const hBox4 = await settledHandleBox(page, fourP);
     await page.mouse.move(hBox4.x + hBox4.width / 2, hBox4.y + hBox4.height / 2);
     await page.mouse.down();
 

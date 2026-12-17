@@ -443,8 +443,6 @@ export class DocControlBarComponent {
   ];
 
   readonly resetDoc = output<void>();
-  /** A language was picked from the list (not emitted when the same one is picked again). */
-  readonly localePicked = output<DocLocale>();
 
   readonly langOpen = signal(false);
   readonly mobileMenuOpen = signal(false);
@@ -463,7 +461,6 @@ export class DocControlBarComponent {
       return;
     }
     this.locale.set(code);
-    this.localePicked.emit(code);
   }
 
   onDocumentClick(event: MouseEvent) {

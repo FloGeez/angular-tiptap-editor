@@ -1,9 +1,7 @@
 import {
-  afterNextRender,
   Component,
   computed,
   inject,
-  Injector,
   OnInit,
   signal,
   viewChild,
@@ -35,7 +33,6 @@ import {
   createDocsSlashCommands,
 } from "../utils/docs-editor-extensions";
 import { LivingAngularShell } from "../utils/living-source.utils";
-import { openSlashMenuBelowIntro } from "../utils/docs-slash.utils";
 import { DocSourceSwapComponent } from "../components/doc-source-swap.component";
 
 const COMPARE_LIVING_HTML = `
@@ -255,7 +252,6 @@ const COMPARE_SSR_HTML = `
         [(mode)]="editorMode"
         [(locale)]="editorLocale"
         [(outputView)]="outputView"
-        (localePicked)="showTranslatedMenu()"
         (resetDoc)="resetDocument()" />
 
       <app-doc-source-swap
@@ -317,7 +313,6 @@ const COMPARE_SSR_HTML = `
 export class ComparePageComponent implements OnInit {
   private theme = inject(DocsThemeService);
   private seo = inject(SeoService);
-  private injector = inject(Injector);
 
   readonly compareEditor = viewChild<AngularTiptapEditorComponent>("compareEditor");
 
@@ -398,20 +393,6 @@ export class ComparePageComponent implements OnInit {
     if (this.initialJsonSnapshot) {
       this.isDirty.set(JSON.stringify(editor.getJSON()) !== this.initialJsonSnapshot);
     }
-  }
-
-  /** After a language change, open the block menu so the translated labels show at once. */
-  showTranslatedMenu() {
-    this.outputView.set("none");
-    afterNextRender(
-      () => {
-        const editor = this.compareEditor()?.editor();
-        if (editor) {
-          openSlashMenuBelowIntro(editor);
-        }
-      },
-      { injector: this.injector }
-    );
   }
 
   resetDocument() {

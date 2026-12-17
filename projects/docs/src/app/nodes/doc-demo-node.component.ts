@@ -252,6 +252,7 @@ const DEMO_CONTENTS: Record<string, string> = {
 
       .locale-pills {
         display: inline-flex;
+        flex-wrap: wrap;
         gap: 4px;
       }
 
@@ -335,8 +336,8 @@ export class DocDemoNodeComponent extends AteAngularNodeView {
 
   readonly copiedSample = signal(false);
   readonly liveMarkdown = signal("");
-  readonly locales = ["en", "fr", "de", "es"] as const;
-  readonly demoLocale = signal<"en" | "fr" | "de" | "es">("fr");
+  readonly locales = ["en", "fr", "de", "es", "it", "pt"] as const;
+  readonly demoLocale = signal<(typeof this.locales)[number]>("fr");
 
   readonly demoConfig = computed<AteEditorConfig>(() => {
     const feat = this.feature();

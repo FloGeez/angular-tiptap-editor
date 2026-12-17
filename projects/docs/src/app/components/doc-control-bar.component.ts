@@ -2,7 +2,7 @@ import { Component, ElementRef, inject, input, model, output, signal } from "@an
 import { NgTemplateOutlet } from "@angular/common";
 
 export type DocEditorMode = "notion" | "classic";
-export type DocLocale = "en" | "fr" | "de" | "es";
+export type DocLocale = "en" | "fr" | "de" | "es" | "it" | "pt";
 export type DocOutputView = "none" | "markdown" | "json" | "html" | "angular";
 
 interface DocLanguage {
@@ -423,6 +423,8 @@ export class DocControlBarComponent {
     { code: "fr", name: "Français" },
     { code: "de", name: "Deutsch" },
     { code: "es", name: "Español" },
+    { code: "it", name: "Italiano" },
+    { code: "pt", name: "Português" },
   ];
 
   readonly hint = input<string>("This page is a live editor");

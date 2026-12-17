@@ -5,6 +5,12 @@ All notable changes to `@flogeez/angular-tiptap-editor` will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), with the exception that the major version is specifically aligned with the major version of [Tiptap](https://tiptap.dev).
 
+## [3.16.2] - 2026-12-17
+
+### Fixed
+
+- **Slash Commands Plugin Registered Once**: The slash commands component registered its keyboard plugin from an effect that also tracked every signal read while the editor state was reconfigured. With a plugin whose view dispatches when it is created, like the sync plugin of a Yjs collaboration, moving the pointer over a table with `enableTableHandles` ran the effect again, so each move added one more copy of the plugin and reconfigured the editor. The collaboration binding then re-rendered the whole document, which dropped a selected image. The plugin is now registered once per editor and removed when the slash commands are turned off or the component is destroyed. (#161)
+
 ## [3.16.1] - 2026-12-07
 
 ### Fixed

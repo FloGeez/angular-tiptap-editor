@@ -1,7 +1,8 @@
-import { Component, signal } from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { RouterLink } from "@angular/router";
 import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
+import { DocsLocaleService } from "../pages/home-content";
 
 @Component({
   selector: "app-home-hero-actions-node",
@@ -14,13 +15,13 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
           routerLink="/docs/getting-started"
           class="doc-key doc-key-primary"
           (mousedown)="$event.stopPropagation()">
-          <span class="doc-key-face">Read the docs</span>
+          <span class="doc-key-face">{{ copy().readDocs }}</span>
         </a>
         <a
           routerLink="/playground"
           class="doc-key doc-key-plain"
           (mousedown)="$event.stopPropagation()">
-          <span class="doc-key-face">Open playground</span>
+          <span class="doc-key-face">{{ copy().openPlayground }}</span>
         </a>
 
         <button
@@ -29,7 +30,7 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
           (mousedown)="$event.stopPropagation()"
           (click)="copyInstall($event)"
           [class.copied]="copied()"
-          aria-label="Copy npm install command">
+          [attr.aria-label]="copy().copyInstallAria">
           <span class="install-prompt" aria-hidden="true">$</span>
           <span class="install-cmd">npm i &#64;flogeez/angular-tiptap-editor</span>
           <span class="copy-state" [class.is-copied]="copied()">
@@ -170,6 +171,8 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
   ],
 })
 export class HomeHeroActionsNodeComponent extends AteAngularNodeView {
+  private readonly docsLocale = inject(DocsLocaleService);
+  protected readonly copy = computed(() => this.docsLocale.homeCopy().heroActions);
   readonly copied = signal(false);
 
   copyInstall(event: MouseEvent) {

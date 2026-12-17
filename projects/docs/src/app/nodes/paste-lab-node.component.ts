@@ -1,8 +1,9 @@
-import { Component, signal } from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { RouterLink } from "@angular/router";
 import { mergeAttributes } from "@tiptap/core";
 import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
+import { DocsLocaleService } from "../pages/home-content";
 
 @Component({
   selector: "app-paste-lab-node",
@@ -12,7 +13,7 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
     <div class="paste-lab">
       <div class="paste-bar" contenteditable="false">
         <div class="paste-bar-left">
-          <span class="paste-kicker">Word sample</span>
+          <span class="paste-kicker">{{ copy().kicker }}</span>
           <code class="paste-snippet"
             >&lt;p class="MsoNormal" style="mso-margin-top-alt:auto"&gt;Q2 Revenue…&lt;/p&gt;</code
           >
@@ -25,13 +26,13 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
             [class.copied]="copied()"
             (mousedown)="$event.stopPropagation()"
             (click)="copyWordHtml($event)">
-            {{ copied() ? "Copied, now paste below" : "Copy sample" }}
+            {{ copied() ? copy().copied : copy().copy }}
           </button>
           <a
             routerLink="/docs/paste"
             class="paste-docs-link"
             (mousedown)="$event.stopPropagation()">
-            Paste guide
+            {{ copy().guide }}
           </a>
         </div>
       </div>
@@ -157,6 +158,8 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
   ],
 })
 export class PasteLabNodeComponent extends AteAngularNodeView {
+  private readonly docsLocale = inject(DocsLocaleService);
+  protected readonly copy = computed(() => this.docsLocale.homeCopy().pasteLab);
   readonly copied = signal(false);
 
   async copyWordHtml(event: MouseEvent) {

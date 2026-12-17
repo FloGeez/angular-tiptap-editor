@@ -1,48 +1,9 @@
-import { Component, computed } from "@angular/core";
+import { Component, computed, inject } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { RouterLink } from "@angular/router";
 import { mergeAttributes } from "@tiptap/core";
 import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
-
-type LaneId = "paste" | "nodes" | "markdown" | "ssr";
-
-interface LaneInfo {
-  id: LaneId;
-  label: string;
-  detail: string;
-  route: string;
-}
-
-const LANES: LaneInfo[] = [
-  {
-    id: "paste",
-    label: "Paste",
-    detail:
-      "A paste from Word, Excel or Google Docs is recognized. You keep its formatting, keep part of it or clean it up, and one Ctrl+Z undoes the paste.",
-    route: "/docs/paste",
-  },
-  {
-    id: "nodes",
-    label: "Your components",
-    detail:
-      "Standalone Angular components become blocks of the document, with their signals and injected services. Part of their template can hold editable text.",
-    route: "/docs/angular-nodes",
-  },
-  {
-    id: "markdown",
-    label: "Markdown",
-    detail:
-      "Markdown loads into the editor and comes back out. What Markdown cannot write, like colored text or a component, is kept as HTML.",
-    route: "/docs/markdown",
-  },
-  {
-    id: "ssr",
-    label: "Display",
-    detail:
-      "Saved HTML is shown with <ate-content-viewer>: same styles as the editor, rendered on the server, without loading the editor.",
-    route: "/docs/ssr-viewer",
-  },
-];
+import { DocsLocaleService, PipelineLaneId } from "../pages/home-content";
 
 @Component({
   selector: "app-architecture-pipeline-node",
@@ -53,8 +14,8 @@ const LANES: LaneInfo[] = [
       <!-- Interactive Pipeline Diagram -->
       <div class="pipeline-card">
         <div class="pipeline-top">
-          <div class="lane-tabs" role="tablist" aria-label="Pipeline stage">
-            @for (lane of lanes; track lane.id) {
+          <div class="lane-tabs" role="tablist" [attr.aria-label]="pipeline().tablistAria">
+            @for (lane of lanes(); track lane.id) {
               <button
                 type="button"
                 role="tab"
@@ -72,7 +33,7 @@ const LANES: LaneInfo[] = [
             [routerLink]="currentLane().route"
             class="lane-link"
             (mousedown)="$event.stopPropagation()">
-            Read the guide
+            {{ pipeline().readGuide }}
           </a>
         </div>
 
@@ -85,7 +46,7 @@ const LANES: LaneInfo[] = [
             rx="7"
             class="pipe-box"
             [class.is-active]="activeLane() === 'paste'" />
-          <text x="75" y="30" text-anchor="middle" class="pipe-text">Paste from Word</text>
+          <text x="75" y="30" text-anchor="middle" class="pipe-text">{{ pipeline().pasteBox }}</text>
 
           <rect
             x="10"
@@ -95,7 +56,7 @@ const LANES: LaneInfo[] = [
             rx="7"
             class="pipe-box"
             [class.is-active]="activeLane() === 'nodes'" />
-          <text x="75" y="66" text-anchor="middle" class="pipe-text">Your components</text>
+          <text x="75" y="66" text-anchor="middle" class="pipe-text">{{ pipeline().nodesBox }}</text>
 
           <rect
             x="10"
@@ -105,7 +66,7 @@ const LANES: LaneInfo[] = [
             rx="7"
             class="pipe-box"
             [class.is-active]="activeLane() === 'markdown'" />
-          <text x="75" y="102" text-anchor="middle" class="pipe-text">Markdown in</text>
+          <text x="75" y="102" text-anchor="middle" class="pipe-text">{{ pipeline().markdownInBox }}</text>
 
           <path d="M140 26 H204 C228 26 228 62 258 62" class="pipe-track" />
           <path d="M140 62 H258" class="pipe-track" />
@@ -117,7 +78,7 @@ const LANES: LaneInfo[] = [
 
           <rect x="258" y="36" width="164" height="52" rx="10" class="pipe-hub" />
           <text x="340" y="59" text-anchor="middle" class="pipe-hub-title">/ATE</text>
-          <text x="340" y="76" text-anchor="middle" class="pipe-hub-sub">Tiptap 3 and signals</text>
+          <text x="340" y="76" text-anchor="middle" class="pipe-hub-sub">{{ pipeline().hubSub }}</text>
 
           <path d="M422 62 C452 62 452 26 482 26 H540" class="pipe-track" />
           <path d="M422 62 H540" class="pipe-track" />
@@ -135,7 +96,7 @@ const LANES: LaneInfo[] = [
             rx="7"
             class="pipe-box"
             [class.is-active]="activeLane() === 'paste' || activeLane() === 'nodes'" />
-          <text x="605" y="30" text-anchor="middle" class="pipe-text">HTML and JSON</text>
+          <text x="605" y="30" text-anchor="middle" class="pipe-text">{{ pipeline().htmlJsonBox }}</text>
 
           <rect
             x="540"
@@ -145,7 +106,7 @@ const LANES: LaneInfo[] = [
             rx="7"
             class="pipe-box"
             [class.is-active]="activeLane() === 'ssr'" />
-          <text x="605" y="66" text-anchor="middle" class="pipe-text">Content viewer</text>
+          <text x="605" y="66" text-anchor="middle" class="pipe-text">{{ pipeline().viewerBox }}</text>
 
           <rect
             x="540"
@@ -155,7 +116,7 @@ const LANES: LaneInfo[] = [
             rx="7"
             class="pipe-box"
             [class.is-active]="activeLane() === 'markdown'" />
-          <text x="605" y="102" text-anchor="middle" class="pipe-text">Markdown out</text>
+          <text x="605" y="102" text-anchor="middle" class="pipe-text">{{ pipeline().markdownOutBox }}</text>
         </svg>
 
         <p class="lane-detail">{{ currentLane().detail }}</p>
@@ -338,16 +299,21 @@ const LANES: LaneInfo[] = [
   ],
 })
 export class ArchitecturePipelineNodeComponent extends AteAngularNodeView {
-  readonly lanes = LANES;
+  private readonly docsLocale = inject(DocsLocaleService);
+  protected readonly pipeline = computed(() => this.docsLocale.homeCopy().pipeline);
+  readonly lanes = computed(() => this.pipeline().lanes);
 
-  readonly activeLane = computed<LaneId>(() => {
+  readonly activeLane = computed<PipelineLaneId>(() => {
     const raw = this.attributes()["activeLane"] as string;
     return raw === "paste" || raw === "markdown" || raw === "ssr" ? raw : "nodes";
   });
 
-  readonly currentLane = computed(() => LANES.find(l => l.id === this.activeLane()) ?? LANES[1]);
+  readonly currentLane = computed(() => {
+    const list = this.lanes();
+    return list.find(l => l.id === this.activeLane()) ?? list[1] ?? list[0];
+  });
 
-  selectLane(id: LaneId, event: MouseEvent) {
+  selectLane(id: PipelineLaneId, event: MouseEvent) {
     event.preventDefault();
     event.stopPropagation();
     if (!this.editor().isEditable) {

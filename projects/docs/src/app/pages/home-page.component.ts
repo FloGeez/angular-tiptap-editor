@@ -40,149 +40,7 @@ import {
 import { LivingAngularShell } from "../utils/living-source.utils";
 import { DocsCodeHighlightExtension } from "../utils/docs-code-highlight.extension";
 import { DocSourceSwapComponent } from "../components/doc-source-swap.component";
-
-const HOME_LIVING_HTML = `
-<h1>A rich-text editor for Angular, in one component.</h1>
-<p>Tables you can sort and filter, clean paste from Word, Markdown in and out, and your own Angular components inside the text. Built on Tiptap 3 for Angular 18 and later, MIT licensed, no API key.</p>
-<div data-component="homeHeroActions"></div>
-<div data-component="homeSlashKey"></div>
-
-<h2>Your components, inside the text</h2>
-<p>The card below is an Angular component. It keeps its signals and its injected services, and the text inside it is part of the document: edit it, add a task, switch its color in the corner. Undo works on all of it, and it is saved with the HTML.</p>
-<div data-component="editableCard" data-kicker="Angular component" data-tone="dark" data-route="/docs/angular-nodes" data-link-label="How to build one">
-  <h3>Launch checklist</h3>
-  <p>Everything in this card can be edited, like the rest of the page.</p>
-  <ul data-type="taskList">
-    <li data-type="taskItem" data-checked="true"><p>Write the release notes</p></li>
-    <li data-type="taskItem" data-checked="true"><p>Switch the card color from its corner</p></li>
-    <li data-type="taskItem" data-checked="false"><p>Type <code>/</code> here to add a block inside the card</p></li>
-  </ul>
-</div>
-
-<h2>Tables that sort and filter</h2>
-<p>Open a column menu to sort by date, number or text, or to filter rows: try keeping only the confirmed events. Filters only hide rows on screen, the saved document does not change. Hover the edge of a row or a column to move it, insert next to it or delete it.</p>
-<p>Other editors often sell these table tools as a paid plugin. Here they come with the MIT package.</p>
-<table>
-  <tr>
-    <th>Event</th>
-    <th>City</th>
-    <th>Date</th>
-    <th>Seats</th>
-    <th>Status</th>
-  </tr>
-  <tr><td>Angular Day</td><td>Lyon</td><td>2026-03-12</td><td>420</td><td>Confirmed</td></tr>
-  <tr><td>Frontend Summit</td><td>Berlin</td><td>2026-01-28</td><td>1 200</td><td>Confirmed</td></tr>
-  <tr><td>Web Craft</td><td>Lisbon</td><td>2026-05-07</td><td>650</td><td>Pending</td></tr>
-  <tr><td>Signals Meetup</td><td>Paris</td><td>2026-02-03</td><td>80</td><td>Confirmed</td></tr>
-  <tr><td>Editor Camp</td><td>Madrid</td><td>2026-04-19</td><td>300</td><td>Pending</td></tr>
-</table>
-
-<h2>Blocks side by side</h2>
-<p>Type <code>/2col</code> on an empty line, or drag a block to the edge of another one. Drag the line between the two columns below to resize them, and double-click it to make them equal again. On a phone, they stack.</p>
-<div data-ate-columns>
-  <div data-ate-column>
-    <h3>Classic</h3>
-    <p>A toolbar above the text, for forms and back offices.</p>
-    <p><img src="/assets/ate-preview-light.svg" alt="The editor in Classic mode, with its toolbar, in the light theme" /></p>
-  </div>
-  <div data-ate-column>
-    <h3>Notion</h3>
-    <p>No toolbar, a <code>/</code> menu instead, for long documents.</p>
-    <p><img src="/assets/ate-preview-dark.svg" alt="The editor in Notion mode, without a toolbar, in the dark theme" /></p>
-  </div>
-</div>
-<p>Hold Ctrl (Cmd on a Mac) and click both images: they resize together, in one step you can undo.</p>
-
-<h2>Paste from Word without the mess</h2>
-<p>Word, Excel and Google Docs bring their own fonts, colors and spacing. The editor cleans up Office markup, then keeps what you choose. It can also ask after each paste, without taking the focus away from the writer.</p>
-<div data-component="pasteLab">
-  <p>Copy the sample from the bar above, click on this line and paste.</p>
-</div>
-
-<h2>How it works</h2>
-<p>Everything goes through one document. Content comes in from a paste, your components or Markdown, and leaves as HTML, JSON, Markdown, or a page rendered on the server. Pick a step to see what happens.</p>
-<div data-component="architecturePipeline" data-active-lane="paste"></div>
-
-<h2>Set up in three steps</h2>
-<h3>1. Install the package</h3>
-<pre><code class="language-bash">npm install @flogeez/angular-tiptap-editor</code></pre>
-<h3>2. Add the stylesheet and the provider</h3>
-<p>The stylesheet goes in <code>angular.json</code>:</p>
-<pre><code class="language-json">"styles": ["node_modules/@flogeez/angular-tiptap-editor/styles/index.css"]</code></pre>
-<p>The provider goes in <code>app.config.ts</code>:</p>
-<pre><code class="language-typescript">export const appConfig: ApplicationConfig = {
-  providers: [provideAteEditor()],
-};</code></pre>
-<h3>3. Put the editor in a component</h3>
-<pre><code class="language-typescript">import { Component, signal } from "@angular/core";
-import { AngularTiptapEditorComponent } from "@flogeez/angular-tiptap-editor";
-
-@Component({
-  selector: "app-note",
-  standalone: true,
-  imports: [AngularTiptapEditorComponent],
-  template: \`&lt;angular-tiptap-editor [content]="html()" (contentChange)="html.set($event)" /&gt;\`,
-})
-export class NoteComponent {
-  readonly html = signal("&lt;p&gt;Hello&lt;/p&gt;");
-}</code></pre>
-<p>The <a href="/docs/getting-started">installation guide</a> covers icons and options, and the <a href="/playground">playground</a> writes the config for you.</p>
-
-<h2>Fits in your Angular app</h2>
-<h3>A form control</h3>
-<p>Bind the editor like any input, with validators and the disabled state.</p>
-<pre><code class="language-typescript">content = new FormControl("", Validators.required);</code></pre>
-<pre><code class="language-html">&lt;angular-tiptap-editor [formControl]="content" /&gt;</code></pre>
-<h3>Images on your server</h3>
-<p>Give the editor an upload function, and images are saved as URLs instead of base64. It can return a Promise or an Observable, so <code>HttpClient</code> works as is.</p>
-<pre><code class="language-typescript">private http = inject(HttpClient);
-
-uploadHandler: AteImageUploadHandler = ctx =&gt; {
-  const body = new FormData();
-  body.append("image", ctx.file);
-  return this.http
-    .post&lt;{ url: string }&gt;("/api/upload", body)
-    .pipe(map(res =&gt; ({ src: res.url })));
-};</code></pre>
-<pre><code class="language-html">&lt;angular-tiptap-editor [imageUploadHandler]="uploadHandler" /&gt;</code></pre>
-<h3>Your own commands in the / menu</h3>
-<p>An item of the <code>/</code> menu gets the Tiptap editor, so it can insert a template, call your API or open a dialog.</p>
-<pre><code class="language-typescript">config: AteEditorConfig = {
-  slashCommands: {
-    ...ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
-    custom: [
-      {
-        title: "Meeting notes",
-        description: "Insert a meeting template",
-        icon: "description",
-        keywords: ["meeting", "notes"],
-        command: editor =&gt;
-          editor.chain().focus()
-            .insertContent("&lt;h2&gt;Meeting notes&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Agenda&lt;/li&gt;&lt;/ul&gt;")
-            .run(),
-      },
-    ],
-  },
-};</code></pre>
-
-<h3>Your own toolbar</h3>
-<p>The editor exposes its state as a signal: the block under the caret, the marks, what can be undone. Select a few words of this paragraph, some <strong>bold</strong>, some <em>italic</em> or the <a href="/docs/programmatic-control">link</a>, and the line below follows.</p>
-<div data-component="homeStateLine"></div>
-<pre><code class="language-typescript">private registry = inject(AteEditorRegistry);
-
-state = computed(() =&gt; this.registry.get("notes")?.stateSignal());
-// state()?.marks.bold, state()?.selection.from, state()?.can.undo</code></pre>
-
-<h2>Also in the box</h2>
-<ul>
-  <li><p><a href="/docs/markdown">Markdown</a>: load and export without losing colors or image sizes.</p></li>
-  <li><p><a href="/docs/images">Images</a>: resize several at once, limit file types and sizes, load images behind a token.</p></li>
-  <li><p><a href="/docs/ssr-viewer">Saved content</a>: display HTML on the server without loading the editor.</p></li>
-  <li><p><a href="/docs/theming-i18n">Theming and languages</a>: CSS variables, dark mode and 6 languages.</p></li>
-</ul>
-<p>Choosing between editors? See <a href="/compare">how /ATE compares</a> with ngx-tiptap, CKEditor 5 and TinyMCE.</p>
-<p>Every page of this site is written in Markdown and displayed by /ATE, the guides included.</p>
-`;
+import { DocsLocaleService, getHomeLivingHtml } from "./home-content";
 
 const HOME_SSR_HTML = `
 <h1>A rich-text editor for Angular, in one component.</h1>
@@ -234,7 +92,8 @@ const HOME_SSR_HTML = `
         hint="This page is a live editor"
         [isDirty]="isDirty()"
         [(mode)]="editorMode"
-        [(locale)]="editorLocale"
+        [locale]="editorLocale()"
+        (localeChange)="onLocaleChange($event)"
         [(outputView)]="outputView"
         (resetDoc)="resetDocument()" />
 
@@ -321,10 +180,11 @@ const HOME_SSR_HTML = `
 export class HomePageComponent implements OnInit {
   private theme = inject(DocsThemeService);
   private seo = inject(SeoService);
+  private docsLocale = inject(DocsLocaleService);
 
   readonly liveEditor = viewChild<AngularTiptapEditorComponent>("liveEditor");
 
-  readonly livingDocHtml = HOME_LIVING_HTML;
+  readonly livingDocHtml = getHomeLivingHtml("en");
   readonly staticSsrHtml = HOME_SSR_HTML;
 
   readonly editorMode = signal<DocEditorMode>("notion");
@@ -402,10 +262,26 @@ export class HomePageComponent implements OnInit {
   }));
 
   ngOnInit() {
+    this.docsLocale.setLocale(this.editorLocale());
     this.seo.update(
       "/ATE — Angular Tiptap Editor",
       "A rich-text editor for Angular 18+, built on Tiptap 3: sortable tables, clean paste from Word, Markdown and your own Angular components in the text. MIT licensed."
     );
+  }
+
+  onLocaleChange(locale: DocLocale) {
+    if (locale === this.editorLocale()) {
+      return;
+    }
+    this.editorLocale.set(locale);
+    this.docsLocale.setLocale(locale);
+    const cmp = this.liveEditor();
+    const editor = cmp?.editor();
+    if (cmp && editor) {
+      cmp.setContent(getHomeLivingHtml(locale), { resetHistory: true });
+      this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
+      this.isDirty.set(false);
+    }
   }
 
   onEditorCreated() {
@@ -432,7 +308,7 @@ export class HomePageComponent implements OnInit {
     if (!editor) {
       return;
     }
-    editor.commands.setContent(this.livingDocHtml);
+    editor.commands.setContent(getHomeLivingHtml(this.editorLocale()));
     this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
     this.isDirty.set(false);
   }

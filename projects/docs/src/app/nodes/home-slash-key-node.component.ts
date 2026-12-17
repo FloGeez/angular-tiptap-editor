@@ -1,6 +1,7 @@
-import { Component } from "@angular/core";
+import { Component, computed, inject } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
+import { DocsLocaleService } from "../pages/home-content";
 
 /**
  * The "/" key of the home page: pressing it (or the / key of the keyboard outside a field)
@@ -16,14 +17,13 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
       <button
         type="button"
         class="doc-key doc-key-square slash-key"
-        aria-label="Open the block menu, as if you typed /"
+        [attr.aria-label]="copy().ariaLabel"
         (mousedown)="$event.stopPropagation()"
         (click)="openSlashMenu($event)">
         <span class="doc-key-face" aria-hidden="true">/</span>
       </button>
       <p class="slash-caption">
-        This page is the editor. Press <kbd>/</kbd> or this key to open the block menu, or click any
-        text to change it.
+        {{ copy().beforeKey }} <kbd>/</kbd> {{ copy().afterKey }}
       </p>
     </div>
   `,
@@ -72,6 +72,9 @@ import { AteAngularNode, AteAngularNodeView } from "angular-tiptap-editor";
   ],
 })
 export class HomeSlashKeyNodeComponent extends AteAngularNodeView {
+  private readonly docsLocale = inject(DocsLocaleService);
+  protected readonly copy = computed(() => this.docsLocale.homeCopy().slashKey);
+
   onDocumentKeydown(event: KeyboardEvent) {
     if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) {
       return;

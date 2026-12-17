@@ -57,7 +57,7 @@ interface DocLanguage {
             [class.is-on]="langOpen()"
             aria-haspopup="menu"
             [attr.aria-expanded]="langOpen()"
-            [attr.aria-label]="'Language of the editor menus: ' + currentLanguage().name"
+            [attr.aria-label]="'Language: ' + currentLanguage().name"
             (click)="langOpen.set(!langOpen())">
             {{ locale().toUpperCase() }}
             <svg
@@ -75,8 +75,8 @@ interface DocLanguage {
           </button>
 
           @if (langOpen()) {
-            <div class="deck lang-menu" role="menu" aria-label="Language of the editor menus">
-              <span class="lang-caption">Editor menus in</span>
+            <div class="deck lang-menu" role="menu" aria-label="Language">
+              <span class="lang-caption">Language</span>
               @for (lang of languages; track lang.code) {
                 <button
                   type="button"

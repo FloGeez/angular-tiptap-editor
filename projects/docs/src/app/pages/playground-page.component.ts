@@ -29,6 +29,7 @@ import {
 import { EditorStateViewComponent } from "../components/editor-state-view.component";
 import { DocsThemeService } from "../services/docs-theme.service";
 import { SeoService } from "../services/seo.service";
+import { DocsLocaleService } from "./home-content";
 import { DOC_CALLOUT_NODE } from "../nodes/doc-callout-node.component";
 import { HOME_METRIC_NODE } from "../nodes/home-metric-node.component";
 import { INLINE_PILL_NODE } from "../nodes/inline-pill-node.component";
@@ -1004,6 +1005,7 @@ const THEME_STYLE_ID = "pg-theme-customizer-styles";
 export class PlaygroundPageComponent implements OnInit, OnDestroy {
   readonly theme = inject(DocsThemeService);
   private seo = inject(SeoService);
+  private docsLocale = inject(DocsLocaleService);
   private iconRegistry = inject(AteIconRegistry);
   private registry = inject(AteEditorRegistry);
   private toast = inject(PlaygroundToastService);
@@ -1188,6 +1190,7 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.docsLocale.setLocale(this.state().locale);
     this.seo.update(
       "Playground",
       "Try every setting of the /ATE Angular editor live, then copy the matching Angular code."
@@ -1240,6 +1243,7 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
       return;
     }
     this.patchState("locale", locale);
+    this.docsLocale.setLocale(locale);
     const cmp = this.pgEditor();
     const editor = cmp?.editor();
     if (cmp && editor) {
@@ -1285,6 +1289,7 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
   resetConfig() {
     const defaults = createDefaultStudioState();
     this.state.set(defaults);
+    this.docsLocale.setLocale(defaults.locale);
     const cmp = this.pgEditor();
     const editor = cmp?.editor();
     if (cmp && editor) {
@@ -1501,6 +1506,7 @@ export class PlaygroundPageComponent implements OnInit, OnDestroy {
         const validIconSet =
           s.iconSet && s.iconSet in PLAYGROUND_ICON_SETS ? s.iconSet : defaults.iconSet;
 
+        this.docsLocale.setLocale(validLocale);
         this.state.set({
           ...defaults,
           ...s,

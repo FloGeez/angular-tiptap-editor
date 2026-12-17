@@ -1,11 +1,4 @@
-import {
-  Component,
-  computed,
-  inject,
-  OnInit,
-  signal,
-  viewChild,
-} from "@angular/core";
+import { Component, computed, inject, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import {
   AngularTiptapEditorComponent,
@@ -16,12 +9,6 @@ import {
   ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
   ATE_DEFAULT_TOOLBAR_CONFIG,
 } from "angular-tiptap-editor";
-import {
-  DocControlBarComponent,
-  DocEditorMode,
-  DocLocale,
-  DocOutputView,
-} from "../components/doc-control-bar.component";
 import { DocsThemeService } from "../services/docs-theme.service";
 import { SeoService } from "../services/seo.service";
 import { DOC_CALLOUT_NODE } from "../nodes/doc-callout-node.component";
@@ -32,8 +19,6 @@ import {
   createDocsBubbleMenuCustomItems,
   createDocsSlashCommands,
 } from "../utils/docs-editor-extensions";
-import { LivingAngularShell } from "../utils/living-source.utils";
-import { DocSourceSwapComponent } from "../components/doc-source-swap.component";
 
 const COMPARE_LIVING_HTML = `
 <h1>Compare editors</h1>
@@ -241,46 +226,24 @@ const COMPARE_SSR_HTML = `
     AngularTiptapEditorComponent,
     AteContentViewerComponent,
     AteTableOfContentsComponent,
-    DocControlBarComponent,
-    DocSourceSwapComponent,
   ],
   template: `
     <main class="living-page">
-      <app-doc-control-bar
-        hint="This page is a live editor"
-        [isDirty]="isDirty()"
-        [(mode)]="editorMode"
-        [(locale)]="editorLocale"
-        [(outputView)]="outputView"
-        (resetDoc)="resetDocument()" />
-
-      <app-doc-source-swap
-        [view]="outputView()"
-        [angularShell]="angularShell()"
-        [editor]="compareEditor()?.editor() ?? null">
-        <div
-          class="living-shell compare-shell"
-          [class.mode-notion]="editorMode() === 'notion'"
-          [class.mode-classic]="editorMode() === 'classic'">
-          @defer (on immediate) {
-            <angular-tiptap-editor
-              #compareEditor
-              id="compare-living-doc"
-              editorId="compare-living-doc"
-              [content]="compareDocHtml"
-              [config]="editorConfig()"
-              (editorCreated)="onEditorCreated()"
-              (contentChange)="onContentChange()" />
-          } @placeholder {
-            <div class="ssr-fallback">
-              <ate-content-viewer [html]="staticSsrHtml" [trusted]="true" />
-            </div>
-          }
-        </div>
-      </app-doc-source-swap>
+      <div class="living-shell compare-shell mode-notion">
+        @defer (on immediate) {
+          <angular-tiptap-editor
+            id="compare-living-doc"
+            editorId="compare-living-doc"
+            [content]="compareDocHtml"
+            [config]="editorConfig()" />
+        } @placeholder {
+          <div class="ssr-fallback">
+            <ate-content-viewer [html]="staticSsrHtml" [trusted]="true" />
+          </div>
+        }
+      </div>
 
       <ate-table-of-contents
-        [class.toc-away]="outputView() !== 'none'"
         editor="compare-living-doc"
         [floating]="true"
         positionMode="fixed"
@@ -298,10 +261,6 @@ const COMPARE_SSR_HTML = `
         padding-bottom: 1rem;
       }
 
-      ate-table-of-contents.toc-away {
-        display: none !important;
-      }
-
       @media (max-width: 1360px) {
         ate-table-of-contents {
           display: none !important;
@@ -314,59 +273,41 @@ export class ComparePageComponent implements OnInit {
   private theme = inject(DocsThemeService);
   private seo = inject(SeoService);
 
-  readonly compareEditor = viewChild<AngularTiptapEditorComponent>("compareEditor");
-
   readonly compareDocHtml = COMPARE_LIVING_HTML;
   readonly staticSsrHtml = COMPARE_SSR_HTML;
 
-  readonly editorMode = signal<DocEditorMode>("notion");
-  readonly editorLocale = signal<DocLocale>("en");
-  readonly outputView = signal<DocOutputView>("none");
-  readonly isDirty = signal(false);
-
-  private initialJsonSnapshot = "";
   private readonly customSlash = createDocsSlashCommands();
   private readonly customBubble = createDocsBubbleMenuCustomItems();
 
-  readonly editorConfig = computed<AteEditorConfig>(() => {
-    const isNotion = this.editorMode() === "notion";
-    return {
-      theme: this.theme.darkMode() ? "dark" : "light",
-      locale: this.editorLocale(),
-      mode: isNotion ? "seamless" : "classic",
-      showToolbar: !isNotion,
-      toolbar: {
-        ...ATE_DEFAULT_TOOLBAR_CONFIG,
-        highlight: true,
-        table: true,
-      },
-      showBubbleMenu: true,
-      bubbleMenu: {
-        ...ATE_DEFAULT_BUBBLE_MENU_CONFIG,
-        blockType: true,
-        highlight: true,
-        custom: this.customBubble,
-      },
-      enableSlashCommands: true,
-      slashCommands: {
-        ...ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
-        custom: this.customSlash,
-      },
-      blockControls: isNotion ? "outside" : "none",
-      enableColumns: true,
-      enableTableHandles: true,
-      enableTableSort: true,
-      enableTableFilter: true,
-      paste: { office: "prompt", external: "prompt", markdown: true },
-      angularNodes: [DOC_CALLOUT_NODE, HOME_METRIC_NODE, INLINE_PILL_NODE, EDITABLE_CARD_NODE],
-    };
-  });
-
-  /** The Angular view writes out this page's component, with the config its editor runs. */
-  readonly angularShell = computed<LivingAngularShell>(() => ({
-    selector: "app-compare",
-    className: "CompareComponent",
-    config: this.editorConfig(),
+  readonly editorConfig = computed<AteEditorConfig>(() => ({
+    theme: this.theme.darkMode() ? "dark" : "light",
+    locale: "en",
+    mode: "seamless",
+    showToolbar: false,
+    toolbar: {
+      ...ATE_DEFAULT_TOOLBAR_CONFIG,
+      highlight: true,
+      table: true,
+    },
+    showBubbleMenu: true,
+    bubbleMenu: {
+      ...ATE_DEFAULT_BUBBLE_MENU_CONFIG,
+      blockType: true,
+      highlight: true,
+      custom: this.customBubble,
+    },
+    enableSlashCommands: true,
+    slashCommands: {
+      ...ATE_DEFAULT_SLASH_COMMANDS_CONFIG,
+      custom: this.customSlash,
+    },
+    blockControls: "outside",
+    enableColumns: true,
+    enableTableHandles: true,
+    enableTableSort: true,
+    enableTableFilter: true,
+    paste: { office: "prompt", external: "prompt", markdown: true },
+    angularNodes: [DOC_CALLOUT_NODE, HOME_METRIC_NODE, INLINE_PILL_NODE, EDITABLE_CARD_NODE],
   }));
 
   ngOnInit() {
@@ -374,34 +315,5 @@ export class ComparePageComponent implements OnInit {
       "Compare",
       "How /ATE compares with ngx-tiptap, CKEditor 5 and TinyMCE for Angular rich-text editing."
     );
-  }
-
-  onEditorCreated() {
-    const editor = this.compareEditor()?.editor();
-    if (!editor) {
-      return;
-    }
-    this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
-    this.isDirty.set(false);
-  }
-
-  onContentChange() {
-    const editor = this.compareEditor()?.editor();
-    if (!editor) {
-      return;
-    }
-    if (this.initialJsonSnapshot) {
-      this.isDirty.set(JSON.stringify(editor.getJSON()) !== this.initialJsonSnapshot);
-    }
-  }
-
-  resetDocument() {
-    const editor = this.compareEditor()?.editor();
-    if (!editor) {
-      return;
-    }
-    editor.commands.setContent(this.compareDocHtml);
-    this.initialJsonSnapshot = JSON.stringify(editor.getJSON());
-    this.isDirty.set(false);
   }
 }

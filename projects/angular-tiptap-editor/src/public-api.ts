@@ -93,6 +93,14 @@ export type {
   AteTableSortDirection,
   AteTableFilter,
 } from "./lib/extensions/ate-table-sort.extension";
+export {
+  ATE_TABLE_BORDER_STYLES,
+  ATE_TABLE_CELL_BG_PRESETS,
+  ATE_TABLE_BORDER_COLOR_PRESETS,
+  type AteTableBorderStyle,
+  type AteTableCellBgPreset,
+  type AteTableBorderColorPreset,
+} from "./lib/extensions/ate-table.extension";
 
 // Types and interfaces for configuration
 export * from "./lib/models/ate-toolbar.model";

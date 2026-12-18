@@ -241,6 +241,15 @@ export const ITALIAN_TRANSLATIONS: AteTranslations = {
     moveColumn: "Sposta colonna",
     filteredMove:
       "Con un filtro attivo righe e colonne non possono essere spostate: cancella i filtri.",
+    cellBackground: "Sfondo",
+    cellBackgroundDefault: "Sfondo predefinito",
+    tableBorders: "Bordi",
+    borderStyleAll: "Tutti i bordi",
+    borderStyleHorizontal: "Linee orizzontali",
+    borderStyleOuter: "Bordo esterno",
+    borderStyleNone: "Senza bordi",
+    borderColor: "Colore bordo",
+    borderColorDefault: "Colore bordo predefinito",
   },
   imageUpload: {
     selectImage: "Seleziona immagine",

@@ -40,10 +40,13 @@ import {
   type AteTableHandleActionState,
   type AteTableHandleKind,
   type AteTableHandleTarget,
+  getTableTargetBackgroundColor,
   runTableHandleAction,
   runTableHandleMove,
   selectTableHandleTarget,
   selectionTableCell,
+  setTableStyleAt,
+  setTableTargetBackgroundColor,
   tableCellAtDOM,
   tableHandleActionState,
   tableHandleMoveState,
@@ -51,6 +54,14 @@ import {
   tableMoveBoundaries,
   tableRowPos,
 } from "../../../extensions/ate-table-handles.extension";
+import {
+  type AteTableBorderStyle,
+  isTableBorderStyle,
+} from "../../../extensions/ate-table.extension";
+import {
+  AteCellBgPaletteComponent,
+  AteTableBorderControlsComponent,
+} from "./ate-table-style-controls.component";
 import {
   type AteTableSortDirection,
   canSortTable,
@@ -342,7 +353,12 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
   selector: "ate-table-handles",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AteIconComponent, AteTooltipDirective],
+  imports: [
+    AteIconComponent,
+    AteTooltipDirective,
+    AteCellBgPaletteComponent,
+    AteTableBorderControlsComponent,
+  ],
   host: {
     "(focusout)": "onFocusOut($event)",
   },
@@ -557,6 +573,22 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
             }}</span>
           }
         </button>
+      }
+      @if (showCellBackgroundSection()) {
+        <div class="ate-table-handle-menu-section">
+          <ate-cell-bg-palette
+            [activeColor]="targetBgColor()"
+            (colorSelected)="setTargetBgColor($event)" />
+        </div>
+      }
+      @if (showTableBordersSection()) {
+        <div class="ate-table-handle-menu-section">
+          <ate-table-border-controls
+            [borderStyle]="tableBorderStyle()"
+            [borderColor]="tableBorderColor()"
+            (borderStyleSelected)="setBorderStyle($event)"
+            (borderColorSelected)="setBorderColor($event)" />
+        </div>
       }
     </div>
   `,
@@ -847,6 +879,12 @@ function sameCell(a: AteTableCell | null, b: AteTableCell | null): boolean {
         margin: 4px 6px;
         background: var(--ate-menu-border, rgba(0, 0, 0, 0.08));
       }
+
+      .ate-table-handle-menu-section {
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px solid var(--ate-menu-border, rgba(0, 0, 0, 0.08));
+      }
     `,
   ],
 })
@@ -917,8 +955,56 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
   });
 
   readonly tableActions = computed(() => {
-    const { toggleHeaderRow, toggleHeaderColumn, deleteTable } = this.tableMenu();
-    return toggleHeaderRow !== false || toggleHeaderColumn !== false || deleteTable !== false;
+    const { toggleHeaderRow, toggleHeaderColumn, tableBorders, deleteTable } = this.tableMenu();
+    return (
+      toggleHeaderRow !== false ||
+      toggleHeaderColumn !== false ||
+      tableBorders !== false ||
+      deleteTable !== false
+    );
+  });
+
+  readonly showCellBackgroundSection = computed(() => {
+    const kind = this.menu()?.kind;
+    return (kind === "row" || kind === "column") && this.tableMenu().cellBackground !== false;
+  });
+
+  readonly showTableBordersSection = computed(
+    () => this.menu()?.kind === "table" && this.tableMenu().tableBorders !== false
+  );
+
+  readonly targetBgColor = computed<string | null>(() => {
+    this.version();
+    const target = this.menu();
+    const editor = this.editor();
+    if (!target || (target.kind !== "row" && target.kind !== "column") || editor.isDestroyed) {
+      return null;
+    }
+    return untracked(() => getTableTargetBackgroundColor(editor.state, target));
+  });
+
+  readonly tableBorderStyle = computed<AteTableBorderStyle | null>(() => {
+    this.version();
+    const target = this.menu();
+    const editor = this.editor();
+    if (!target || editor.isDestroyed) {
+      return null;
+    }
+    const table = untracked(() => tableAt(editor.state.doc, target.tablePos));
+    const raw = table?.attrs["borderStyle"];
+    return isTableBorderStyle(raw) && raw !== "all" ? raw : null;
+  });
+
+  readonly tableBorderColor = computed<string | null>(() => {
+    this.version();
+    const target = this.menu();
+    const editor = this.editor();
+    if (!target || editor.isDestroyed) {
+      return null;
+    }
+    const table = untracked(() => tableAt(editor.state.doc, target.tablePos));
+    const raw = table?.attrs["borderColor"];
+    return typeof raw === "string" && raw.trim() ? raw.trim() : null;
   });
 
   readonly rowGap = computed(() => this.gapState("row"));
@@ -1627,6 +1713,42 @@ export class AteTableHandlesComponent implements AfterViewInit, OnDestroy {
 
   private toggle(target: AteTableHandleTarget, action: AteTableHandleAction) {
     runTableHandleAction(this.editor().view, target, action);
+  }
+
+  setTargetBgColor(color: string | null) {
+    const target = this.menu();
+    const editor = this.editor();
+    if (!target || editor.isDestroyed) {
+      return;
+    }
+    const tr = setTableTargetBackgroundColor(editor.state, target, color);
+    if (tr) {
+      editor.view.dispatch(tr);
+    }
+  }
+
+  setBorderStyle(borderStyle: AteTableBorderStyle) {
+    const target = this.menu();
+    const editor = this.editor();
+    if (!target || editor.isDestroyed) {
+      return;
+    }
+    const tr = setTableStyleAt(editor.state, target.tablePos, { borderStyle });
+    if (tr) {
+      editor.view.dispatch(tr);
+    }
+  }
+
+  setBorderColor(borderColor: string | null) {
+    const target = this.menu();
+    const editor = this.editor();
+    if (!target || editor.isDestroyed) {
+      return;
+    }
+    const tr = setTableStyleAt(editor.state, target.tablePos, { borderColor });
+    if (tr) {
+      editor.view.dispatch(tr);
+    }
   }
 
   private sort(target: AteTableHandleTarget, dir: AteTableSortDirection) {

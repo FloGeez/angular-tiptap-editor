@@ -123,6 +123,21 @@
   --ate-table-header-color: var(--ate-text);
   --ate-table-cell-background: var(--ate-surface);
   --ate-table-cell-selected-background: var(--ate-primary-light);
+  --ate-table-cell-bg-gray: rgba(100, 116, 139, 0.08);
+  --ate-table-cell-bg-accent: color-mix(in srgb, var(--ate-primary) 7%, transparent);
+  --ate-table-cell-bg-blue: rgba(59, 130, 246, 0.1);
+  --ate-table-cell-bg-green: rgba(34, 197, 94, 0.1);
+  --ate-table-cell-bg-amber: rgba(245, 158, 11, 0.12);
+  --ate-table-cell-bg-red: rgba(239, 68, 68, 0.1);
+  --ate-table-cell-bg-purple: rgba(168, 85, 247, 0.1);
+  --ate-table-border-muted: color-mix(in srgb, var(--ate-border) 55%, transparent);
+  --ate-table-border-strong: color-mix(in srgb, var(--ate-text) 28%, transparent);
+  --ate-table-border-primary: color-mix(in srgb, var(--ate-primary) 45%, var(--ate-border));
+  --ate-table-border-blue: rgba(59, 130, 246, 0.45);
+  --ate-table-border-green: rgba(34, 197, 94, 0.45);
+  --ate-table-border-amber: rgba(245, 158, 11, 0.5);
+  --ate-table-border-red: rgba(239, 68, 68, 0.45);
+  --ate-table-border-purple: rgba(168, 85, 247, 0.45);
   --ate-table-resize-handle-color: var(--ate-primary);
   --ate-table-row-hover-background: var(--ate-primary-lighter);
   --ate-table-handle-background: var(--ate-surface);
@@ -188,4 +203,20 @@ body.dark,
   --ate-button-active: var(--ate-surface-secondary);
   --ate-scrollbar-thumb: var(--ate-surface-tertiary);
   --ate-scrollbar-thumb-hover: var(--ate-text-muted);
+
+  --ate-table-cell-bg-gray: rgba(148, 163, 184, 0.14);
+  --ate-table-cell-bg-accent: color-mix(in srgb, var(--ate-primary) 16%, transparent);
+  --ate-table-cell-bg-blue: rgba(59, 130, 246, 0.2);
+  --ate-table-cell-bg-green: rgba(34, 197, 94, 0.2);
+  --ate-table-cell-bg-amber: rgba(245, 158, 11, 0.22);
+  --ate-table-cell-bg-red: rgba(239, 68, 68, 0.2);
+  --ate-table-cell-bg-purple: rgba(168, 85, 247, 0.2);
+  --ate-table-border-muted: color-mix(in srgb, var(--ate-border) 55%, transparent);
+  --ate-table-border-strong: color-mix(in srgb, var(--ate-text) 34%, transparent);
+  --ate-table-border-primary: color-mix(in srgb, var(--ate-primary) 55%, var(--ate-border));
+  --ate-table-border-blue: rgba(96, 165, 250, 0.5);
+  --ate-table-border-green: rgba(74, 222, 128, 0.5);
+  --ate-table-border-amber: rgba(251, 191, 36, 0.55);
+  --ate-table-border-red: rgba(248, 113, 113, 0.5);
+  --ate-table-border-purple: rgba(192, 132, 252, 0.5);
 }

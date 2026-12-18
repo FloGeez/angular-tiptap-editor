@@ -1,9 +1,19 @@
-import { Component, input, ChangeDetectionStrategy, computed } from "@angular/core";
+import { Component, input, ChangeDetectionStrategy, computed, signal } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { type Editor } from "@tiptap/core";
+import type { Instance as TippyInstance } from "tippy.js";
 import { AteButtonComponent } from "../../ui/ate-button.component";
 import { AteSeparatorComponent } from "../../ui/ate-separator.component";
 import { AteBaseBubbleMenu } from "../base/ate-base-bubble-menu";
+import {
+  type AteTableBorderStyle,
+  isTableBorderStyle,
+} from "../../../extensions/ate-table.extension";
+import { getSelectedCellsBackgroundColor } from "../../../extensions/ate-table-handles.extension";
+import {
+  AteCellBgPaletteComponent,
+  AteTableBorderControlsComponent,
+} from "./ate-table-style-controls.component";
 
 import {
   AteTableBubbleMenuConfig,
@@ -15,9 +25,15 @@ import { ATE_DEFAULT_TABLE_MENU_CONFIG } from "../../../config/ate-editor.config
   selector: "ate-table-bubble-menu",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, AteButtonComponent, AteSeparatorComponent],
+  imports: [
+    CommonModule,
+    AteButtonComponent,
+    AteSeparatorComponent,
+    AteCellBgPaletteComponent,
+    AteTableBorderControlsComponent,
+  ],
   template: `
-    <div #menuRef class="bubble-menu" (mousedown)="$event.preventDefault()">
+    <div #menuRef class="bubble-menu ate-table-bubble-menu" (mousedown)="$event.preventDefault()">
       <!-- Row actions -->
       @if (tableBubbleMenuConfig().addRowBefore !== false) {
         <ate-button
@@ -90,6 +106,59 @@ import { ATE_DEFAULT_TABLE_MENU_CONFIG } from "../../../config/ate-editor.config
           (buttonClick)="onCommand('toggleHeaderColumn', $event)"></ate-button>
       }
       @if (
+        tableBubbleMenuConfig().cellBackground !== false ||
+        tableBubbleMenuConfig().tableBorders !== false
+      ) {
+        @if (tableBubbleMenuConfig().separator !== false) {
+          <ate-separator />
+        }
+        @if (tableBubbleMenuConfig().cellBackground !== false) {
+          <ate-button
+            data-ate-table-bg-trigger
+            [title]="t().cellBackground || 'Background'"
+            [active]="openPanel() === 'bg'"
+            (buttonClick)="togglePanel('bg', $event)">
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z" />
+              <path d="m5 2 5 5" />
+              <path d="M2 13h15" />
+              <path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z" />
+            </svg>
+          </ate-button>
+        }
+        @if (tableBubbleMenuConfig().tableBorders !== false) {
+          <ate-button
+            data-ate-table-borders-trigger
+            [title]="t().tableBorders || 'Borders'"
+            [active]="openPanel() === 'borders'"
+            (buttonClick)="togglePanel('borders', $event)">
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M12 3v18" />
+              <path d="M3 12h18" />
+            </svg>
+          </ate-button>
+        }
+      }
+      @if (
         tableBubbleMenuConfig().separator !== false && tableBubbleMenuConfig().deleteTable !== false
       ) {
         <ate-separator />
@@ -104,14 +173,48 @@ import { ATE_DEFAULT_TABLE_MENU_CONFIG } from "../../../config/ate-editor.config
           [disabled]="!state().can.deleteTable"
           (buttonClick)="onCommand('deleteTable', $event)"></ate-button>
       }
+
+      @if (openPanel() === "bg" && tableBubbleMenuConfig().cellBackground !== false) {
+        <div class="ate-table-bubble-subrow">
+          <ate-cell-bg-palette
+            [compact]="true"
+            [activeColor]="activeCellBg()"
+            (colorSelected)="setCellBg($event)" />
+        </div>
+      }
+      @if (openPanel() === "borders" && tableBubbleMenuConfig().tableBorders !== false) {
+        <div class="ate-table-bubble-subrow">
+          <ate-table-border-controls
+            [borderStyle]="tableBorderStyle()"
+            [borderColor]="tableBorderColor()"
+            (borderStyleSelected)="setBorderStyle($event)"
+            (borderColorSelected)="setBorderColor($event)" />
+        </div>
+      }
     </div>
   `,
+  styles: [
+    `
+      .ate-table-bubble-menu {
+        flex-wrap: wrap;
+        max-width: 440px;
+      }
+
+      .ate-table-bubble-subrow {
+        flex-basis: 100%;
+        padding-top: 4px;
+        margin-top: 4px;
+        border-top: 1px solid var(--ate-border, #e2e8f0);
+      }
+    `,
+  ],
 })
 export class AteTableBubbleMenuComponent extends AteBaseBubbleMenu {
   // Alias for template
   readonly t = this.i18nService.table;
 
   config = input<AteTableBubbleMenuConfig>(ATE_DEFAULT_TABLE_MENU_CONFIG);
+  readonly openPanel = signal<"bg" | "borders" | null>(null);
 
   tableBubbleMenuConfig = computed(() => {
     const c = this.config();
@@ -121,6 +224,66 @@ export class AteTableBubbleMenuComponent extends AteBaseBubbleMenu {
     });
     return result as Required<AteTableBubbleMenuConfig>;
   });
+
+  readonly activeCellBg = computed(() => {
+    this.state();
+    const editor = this.editor();
+    return editor.isDestroyed ? null : getSelectedCellsBackgroundColor(editor.state);
+  });
+
+  readonly tableBorderStyle = computed<AteTableBorderStyle | null>(() => {
+    const table = this.currentTableAttrs();
+    const raw = table?.["borderStyle"];
+    return isTableBorderStyle(raw) && raw !== "all" ? raw : null;
+  });
+
+  readonly tableBorderColor = computed<string | null>(() => {
+    const table = this.currentTableAttrs();
+    const raw = table?.["borderColor"];
+    return typeof raw === "string" && raw.trim() ? raw.trim() : null;
+  });
+
+  togglePanel(panel: "bg" | "borders", event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.openPanel.update(current => (current === panel ? null : panel));
+    queueMicrotask(() => this.tippyInstance?.popperInstance?.update());
+  }
+
+  setCellBg(color: string | null): void {
+    this.editor().chain().focus().setCellBackgroundColor(color).run();
+    this.updateMenu();
+  }
+
+  setBorderStyle(borderStyle: AteTableBorderStyle): void {
+    this.editor().chain().focus().setTableBorderStyle(borderStyle).run();
+    this.updateMenu();
+  }
+
+  setBorderColor(borderColor: string | null): void {
+    this.editor().chain().focus().setTableBorderColor(borderColor).run();
+    this.updateMenu();
+  }
+
+  protected override onTippyHide(_instance: TippyInstance): void {
+    this.openPanel.set(null);
+  }
+
+  private currentTableAttrs(): Record<string, unknown> | null {
+    this.state();
+    const editor = this.editor();
+    if (editor.isDestroyed) {
+      return null;
+    }
+    const { $from } = editor.state.selection;
+    for (let depth = $from.depth; depth >= 0; depth--) {
+      const node = $from.node(depth);
+      if (node.type.name === "table") {
+        return node.attrs;
+      }
+    }
+    return null;
+  }
 
   override shouldShow(): boolean {
     const { selection, nodes, isEditable, isFocused } = this.state();

@@ -1,8 +1,12 @@
-import { Component, input, ChangeDetectionStrategy, computed } from "@angular/core";
+import { Component, input, ChangeDetectionStrategy, computed, signal } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { type Editor } from "@tiptap/core";
+import type { Instance as TippyInstance } from "tippy.js";
 import { AteButtonComponent } from "../../ui/ate-button.component";
+import { AteSeparatorComponent } from "../../ui/ate-separator.component";
 import { AteBaseBubbleMenu } from "../base/ate-base-bubble-menu";
+import { getSelectedCellsBackgroundColor } from "../../../extensions/ate-table-handles.extension";
+import { AteCellBgPaletteComponent } from "./ate-table-style-controls.component";
 
 import { AteCellBubbleMenuConfig } from "../../../models/ate-bubble-menu.model";
 import { ATE_DEFAULT_CELL_MENU_CONFIG } from "../../../config/ate-editor.config";
@@ -11,9 +15,9 @@ import { ATE_DEFAULT_CELL_MENU_CONFIG } from "../../../config/ate-editor.config"
   selector: "ate-cell-bubble-menu",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, AteButtonComponent],
+  imports: [CommonModule, AteButtonComponent, AteSeparatorComponent, AteCellBgPaletteComponent],
   template: `
-    <div #menuRef class="bubble-menu" (mousedown)="$event.preventDefault()">
+    <div #menuRef class="bubble-menu ate-cell-bubble-menu" (mousedown)="$event.preventDefault()">
       <!-- Cell specific actions -->
       @if (cellBubbleMenuConfig().mergeCells !== false && !state().selection.isSingleCell) {
         <ate-button
@@ -29,8 +33,60 @@ import { ATE_DEFAULT_CELL_MENU_CONFIG } from "../../../config/ate-editor.config"
           [disabled]="!state().can.splitCell"
           (buttonClick)="onCommand('splitCell', $event)"></ate-button>
       }
+      @if (cellBubbleMenuConfig().cellBackground !== false) {
+        @if (
+          (cellBubbleMenuConfig().mergeCells !== false && !state().selection.isSingleCell) ||
+          (cellBubbleMenuConfig().splitCell !== false && state().selection.isSingleCell)
+        ) {
+          <ate-separator />
+        }
+        <ate-button
+          data-ate-cell-bg-trigger
+          [title]="i18n().table().cellBackground || 'Background'"
+          [active]="bgOpen()"
+          (buttonClick)="toggleBg($event)">
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            <path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z" />
+            <path d="m5 2 5 5" />
+            <path d="M2 13h15" />
+            <path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z" />
+          </svg>
+        </ate-button>
+      }
+      @if (cellBubbleMenuConfig().cellBackground !== false && bgOpen()) {
+        <div class="ate-cell-bg-subrow">
+          <ate-cell-bg-palette
+            [compact]="true"
+            [activeColor]="activeCellBg()"
+            (colorSelected)="setCellBg($event)" />
+        </div>
+      }
     </div>
   `,
+  styles: [
+    `
+      .ate-cell-bubble-menu {
+        flex-wrap: wrap;
+        max-width: 260px;
+      }
+
+      .ate-cell-bg-subrow {
+        flex-basis: 100%;
+        padding-top: 4px;
+        margin-top: 2px;
+        border-top: 1px solid var(--ate-border, #e2e8f0);
+      }
+    `,
+  ],
 })
 export class AteCellBubbleMenuComponent extends AteBaseBubbleMenu {
   // Inputs
@@ -39,10 +95,34 @@ export class AteCellBubbleMenuComponent extends AteBaseBubbleMenu {
   cellBubbleMenuConfig = computed(() => ({
     mergeCells: this.config().mergeCells ?? true,
     splitCell: this.config().splitCell ?? true,
+    cellBackground: this.config().cellBackground ?? true,
   }));
+
+  readonly bgOpen = signal(false);
+  readonly activeCellBg = computed(() => {
+    this.state();
+    const editor = this.editor();
+    return editor.isDestroyed ? null : getSelectedCellsBackgroundColor(editor.state);
+  });
 
   // Signals
   readonly i18n = () => this.i18nService;
+
+  toggleBg(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.bgOpen.update(open => !open);
+    queueMicrotask(() => this.tippyInstance?.popperInstance?.update());
+  }
+
+  setCellBg(color: string | null): void {
+    this.editor().chain().focus().setCellBackgroundColor(color).run();
+    this.updateMenu();
+  }
+
+  protected override onTippyHide(_instance: TippyInstance): void {
+    this.bgOpen.set(false);
+  }
 
   override shouldShow(): boolean {
     const { selection, nodes, isEditable, isFocused } = this.state();

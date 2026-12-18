@@ -88,6 +88,8 @@ export const ATE_DEFAULT_TABLE_MENU_CONFIG: AteTableBubbleMenuConfig = {
   deleteColumn: true,
   toggleHeaderRow: true,
   toggleHeaderColumn: true,
+  cellBackground: true,
+  tableBorders: true,
   deleteTable: true,
   separator: true,
 };
@@ -96,6 +98,7 @@ export const ATE_DEFAULT_TABLE_MENU_CONFIG: AteTableBubbleMenuConfig = {
 export const ATE_DEFAULT_CELL_MENU_CONFIG: AteCellBubbleMenuConfig = {
   mergeCells: true,
   splitCell: true,
+  cellBackground: true,
 };
 
 // Default image upload configuration

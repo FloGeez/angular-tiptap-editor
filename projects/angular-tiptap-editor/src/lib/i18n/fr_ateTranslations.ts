@@ -196,6 +196,15 @@ export const FRENCH_TRANSLATIONS: AteTranslations = {
     moveColumn: "Déplacer la colonne",
     filteredMove:
       "Avec un filtre actif, les lignes et les colonnes ne peuvent pas être déplacées : effacez les filtres.",
+    cellBackground: "Arrière-plan",
+    cellBackgroundDefault: "Arrière-plan par défaut",
+    tableBorders: "Bordures",
+    borderStyleAll: "Toutes les bordures",
+    borderStyleHorizontal: "Lignes horizontales",
+    borderStyleOuter: "Contour extérieur",
+    borderStyleNone: "Sans bordures",
+    borderColor: "Couleur des bordures",
+    borderColorDefault: "Couleur de bordure par défaut",
   },
   imageUpload: {
     selectImage: "Sélectionner une image",

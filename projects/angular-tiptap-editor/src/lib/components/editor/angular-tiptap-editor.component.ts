@@ -542,6 +542,25 @@ import { shouldFallbackBlockControlsInside } from "../../utils/ate-block-control
           var(--ate-primary, #2563eb),
           transparent 90%
         );
+        --ate-table-cell-bg-gray: rgba(100, 116, 139, 0.08);
+        --ate-table-cell-bg-accent: color-mix(in srgb, var(--ate-primary, #2563eb) 7%, transparent);
+        --ate-table-cell-bg-blue: rgba(59, 130, 246, 0.1);
+        --ate-table-cell-bg-green: rgba(34, 197, 94, 0.1);
+        --ate-table-cell-bg-amber: rgba(245, 158, 11, 0.12);
+        --ate-table-cell-bg-red: rgba(239, 68, 68, 0.1);
+        --ate-table-cell-bg-purple: rgba(168, 85, 247, 0.1);
+        --ate-table-border-muted: color-mix(in srgb, var(--ate-border, #e2e8f0) 55%, transparent);
+        --ate-table-border-strong: color-mix(in srgb, var(--ate-text, #2d3748) 28%, transparent);
+        --ate-table-border-primary: color-mix(
+          in srgb,
+          var(--ate-primary, #2563eb) 45%,
+          var(--ate-border, #e2e8f0)
+        );
+        --ate-table-border-blue: rgba(59, 130, 246, 0.45);
+        --ate-table-border-green: rgba(34, 197, 94, 0.45);
+        --ate-table-border-amber: rgba(245, 158, 11, 0.5);
+        --ate-table-border-red: rgba(239, 68, 68, 0.45);
+        --ate-table-border-purple: rgba(168, 85, 247, 0.45);
         --ate-table-resize-handle-color: var(--ate-primary, #2563eb);
         --ate-table-row-hover-background: color-mix(
           in srgb,
@@ -610,6 +629,22 @@ import { shouldFallbackBlockControlsInside } from "../../utils/ate-block-control
         --ate-button-active: var(--ate-surface-secondary);
         --ate-scrollbar-thumb: var(--ate-surface-tertiary);
         --ate-scrollbar-thumb-hover: var(--ate-text-muted);
+
+        --ate-table-cell-bg-gray: rgba(148, 163, 184, 0.14);
+        --ate-table-cell-bg-accent: color-mix(in srgb, var(--ate-primary) 16%, transparent);
+        --ate-table-cell-bg-blue: rgba(59, 130, 246, 0.2);
+        --ate-table-cell-bg-green: rgba(34, 197, 94, 0.2);
+        --ate-table-cell-bg-amber: rgba(245, 158, 11, 0.22);
+        --ate-table-cell-bg-red: rgba(239, 68, 68, 0.2);
+        --ate-table-cell-bg-purple: rgba(168, 85, 247, 0.2);
+        --ate-table-border-muted: color-mix(in srgb, var(--ate-border) 55%, transparent);
+        --ate-table-border-strong: color-mix(in srgb, var(--ate-text) 34%, transparent);
+        --ate-table-border-primary: color-mix(in srgb, var(--ate-primary) 55%, var(--ate-border));
+        --ate-table-border-blue: rgba(96, 165, 250, 0.5);
+        --ate-table-border-green: rgba(74, 222, 128, 0.5);
+        --ate-table-border-amber: rgba(251, 191, 36, 0.55);
+        --ate-table-border-red: rgba(248, 113, 113, 0.5);
+        --ate-table-border-purple: rgba(192, 132, 252, 0.5);
       }
 
       /* Host styles pour fillContainer */
@@ -1237,6 +1272,140 @@ import { shouldFallbackBlockControlsInside } from "../../utils/ate-block-control
         color: var(--ate-table-header-color);
       }
 
+      /* Cell background presets and custom CSS colors */
+      :host ::ng-deep .ProseMirror table td[data-bg-color],
+      :host ::ng-deep .ProseMirror table th[data-bg-color] {
+        background: var(--ate-cell-bg);
+      }
+
+      :host ::ng-deep .ProseMirror table td[data-bg-color="gray"],
+      :host ::ng-deep .ProseMirror table th[data-bg-color="gray"] {
+        background: var(--ate-table-cell-bg-gray);
+      }
+
+      :host ::ng-deep .ProseMirror table td[data-bg-color="accent"],
+      :host ::ng-deep .ProseMirror table th[data-bg-color="accent"] {
+        background: var(--ate-table-cell-bg-accent);
+      }
+
+      :host ::ng-deep .ProseMirror table td[data-bg-color="blue"],
+      :host ::ng-deep .ProseMirror table th[data-bg-color="blue"] {
+        background: var(--ate-table-cell-bg-blue);
+      }
+
+      :host ::ng-deep .ProseMirror table td[data-bg-color="green"],
+      :host ::ng-deep .ProseMirror table th[data-bg-color="green"] {
+        background: var(--ate-table-cell-bg-green);
+      }
+
+      :host ::ng-deep .ProseMirror table td[data-bg-color="amber"],
+      :host ::ng-deep .ProseMirror table th[data-bg-color="amber"] {
+        background: var(--ate-table-cell-bg-amber);
+      }
+
+      :host ::ng-deep .ProseMirror table td[data-bg-color="red"],
+      :host ::ng-deep .ProseMirror table th[data-bg-color="red"] {
+        background: var(--ate-table-cell-bg-red);
+      }
+
+      :host ::ng-deep .ProseMirror table td[data-bg-color="purple"],
+      :host ::ng-deep .ProseMirror table th[data-bg-color="purple"] {
+        background: var(--ate-table-cell-bg-purple);
+      }
+
+      /* Table border color presets */
+      :host ::ng-deep .ProseMirror table[data-border-color="muted"] {
+        --ate-table-border-color: var(--ate-table-border-muted);
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-color="strong"] {
+        --ate-table-border-color: var(--ate-table-border-strong);
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-color="primary"] {
+        --ate-table-border-color: var(--ate-table-border-primary);
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-color="blue"] {
+        --ate-table-border-color: var(--ate-table-border-blue);
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-color="green"] {
+        --ate-table-border-color: var(--ate-table-border-green);
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-color="amber"] {
+        --ate-table-border-color: var(--ate-table-border-amber);
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-color="red"] {
+        --ate-table-border-color: var(--ate-table-border-red);
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-color="purple"] {
+        --ate-table-border-color: var(--ate-table-border-purple);
+      }
+
+      /* Table border styles (explicit td/th selectors so ShadowCss never adds _ngcontent attributes) */
+      :host ::ng-deep .ProseMirror table[data-border-style="horizontal"] {
+        border-radius: 0;
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-style="horizontal"] td,
+      :host ::ng-deep .ProseMirror table[data-border-style="horizontal"] th,
+      :host ::ng-deep .ProseMirror table[data-border-style="horizontal"] tr:first-child td,
+      :host ::ng-deep .ProseMirror table[data-border-style="horizontal"] tr:first-child th,
+      :host ::ng-deep .ProseMirror table[data-border-style="horizontal"] td:first-child,
+      :host ::ng-deep .ProseMirror table[data-border-style="horizontal"] th:first-child {
+        border-left-color: transparent;
+        border-right-color: transparent;
+        border-top-color: transparent;
+        border-radius: 0;
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] td,
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] th,
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] tr:first-child td,
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] tr:first-child th,
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] td:first-child,
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] th:first-child {
+        border-color: transparent;
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] tr:first-child td,
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] tr:first-child th {
+        border-top-color: var(--ate-table-border-color);
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] tr:last-child td,
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] tr:last-child th {
+        border-bottom-color: var(--ate-table-border-color);
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] td:first-child,
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] th:first-child {
+        border-left-color: var(--ate-table-border-color);
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] td:last-child,
+      :host ::ng-deep .ProseMirror table[data-border-style="outer"] th:last-child {
+        border-right-color: var(--ate-table-border-color);
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-style="none"] {
+        border-radius: 0;
+      }
+
+      :host ::ng-deep .ProseMirror table[data-border-style="none"] td,
+      :host ::ng-deep .ProseMirror table[data-border-style="none"] th,
+      :host ::ng-deep .ProseMirror table[data-border-style="none"] tr:first-child td,
+      :host ::ng-deep .ProseMirror table[data-border-style="none"] tr:first-child th,
+      :host ::ng-deep .ProseMirror table[data-border-style="none"] td:first-child,
+      :host ::ng-deep .ProseMirror table[data-border-style="none"] th:first-child {
+        border-color: transparent;
+        border-radius: 0;
+      }
+
       /* Cellules sélectionnées */
       :host ::ng-deep .ProseMirror table .selectedCell:after {
         background: var(--ate-table-cell-selected-background);
@@ -1382,7 +1551,7 @@ import { shouldFallbackBlockControlsInside } from "../../utils/ate-block-control
       }
 
       /* Styles pour les lignes avec hover */
-      :host ::ng-deep .ProseMirror table tbody tr:hover td {
+      :host ::ng-deep .ProseMirror table tbody tr:hover td:not([data-bg-color]) {
         background-color: var(--ate-table-row-hover-background);
       }
     `,
@@ -2379,7 +2548,7 @@ export class AngularTiptapEditorComponent implements AfterViewInit, OnDestroy {
       ...(this.finalEnableColumns()
         ? [AteColumns.configure({ schema }), AteColumn.configure({ schema })]
         : []),
-      AteTableExtension,
+      AteTableExtension.configure({ schema }),
       AteSourceStyles.configure({ styleAttribute: this.finalKeepsBlockStyles() }),
       AteTableSort.configure({
         enableSort: () => untracked(() => this.finalEnableTableSort()),

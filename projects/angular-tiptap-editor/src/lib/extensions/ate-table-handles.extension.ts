@@ -22,6 +22,11 @@ import {
 import type { EditorView } from "@tiptap/pm/view";
 import { protectsHiddenRows } from "../utils/ate-table-hidden-rows.utils";
 import {
+  type AteTableBorderStyle,
+  applyCellBackground,
+  stripInlineStyleProperty,
+} from "./ate-table.extension";
+import {
   canSortTable,
   pinTableRows,
   rowsShownBySelection,
@@ -561,6 +566,145 @@ export function selectTableHandleTarget(view: EditorView, target: AteTableHandle
     shown.map(row => tableRowPos(table, target.tablePos, row))
   );
   view.dispatch(tr);
+}
+
+function targetCellPositions(
+  state: EditorState,
+  target: AteTableHandleTarget
+): { pos: number; node: PMNode }[] {
+  if (target.kind === "table") {
+    return [];
+  }
+  const table = tableAt(state.doc, target.tablePos);
+  if (!table) {
+    return [];
+  }
+  const span = tableHandleSpan(state, target) ?? { from: target.index, to: target.index + 1 };
+  const map = TableMap.get(table);
+  const seen = new Set<number>();
+  const cells: { pos: number; node: PMNode }[] = [];
+  const rowStart = target.kind === "row" ? span.from : 0;
+  const rowEnd = target.kind === "row" ? span.to : map.height;
+  const colStart = target.kind === "column" ? span.from : 0;
+  const colEnd = target.kind === "column" ? span.to : map.width;
+
+  for (let row = rowStart; row < rowEnd; row++) {
+    for (let col = colStart; col < colEnd; col++) {
+      const offset = map.map[row * map.width + col];
+      if (seen.has(offset)) {
+        continue;
+      }
+      seen.add(offset);
+      const node = table.nodeAt(offset);
+      if (node) {
+        cells.push({ pos: target.tablePos + 1 + offset, node });
+      }
+    }
+  }
+  return cells;
+}
+
+/** Updates `backgroundColor` across every cell of a row or column handle target. */
+export function setTableTargetBackgroundColor(
+  state: EditorState,
+  target: AteTableHandleTarget,
+  color: string | null
+): Transaction | null {
+  const cells = targetCellPositions(state, target);
+  if (!cells.length) {
+    return null;
+  }
+  const tr = state.tr;
+  for (const cell of cells) {
+    applyCellBackground(tr, cell.pos, cell.node.attrs, color);
+  }
+  return tr;
+}
+
+/** Returns the shared cell `backgroundColor` if every cell in `target` matches, else `null`. */
+export function getTableTargetBackgroundColor(
+  state: EditorState,
+  target: AteTableHandleTarget
+): string | null {
+  const cells = targetCellPositions(state, target);
+  if (!cells.length) {
+    return null;
+  }
+  const first = cells[0].node.attrs["backgroundColor"];
+  const normalized = typeof first === "string" && first.trim() ? first.trim() : null;
+  if (!normalized) {
+    return null;
+  }
+  for (let i = 1; i < cells.length; i++) {
+    const raw = cells[i].node.attrs["backgroundColor"];
+    const current = typeof raw === "string" && raw.trim() ? raw.trim() : null;
+    if (current !== normalized) {
+      return null;
+    }
+  }
+  return normalized;
+}
+
+/** Returns the shared cell `backgroundColor` across the current `CellSelection` or active cell. */
+export function getSelectedCellsBackgroundColor(state: EditorState): string | null {
+  const { selection } = state;
+  if (selection instanceof CellSelection) {
+    let first: string | null | undefined;
+    let allMatch = true;
+    selection.forEachCell(cell => {
+      if (!allMatch) {
+        return;
+      }
+      const raw = cell.attrs["backgroundColor"];
+      const current = typeof raw === "string" && raw.trim() ? raw.trim() : null;
+      if (first === undefined) {
+        first = current;
+      } else if (current !== first) {
+        allMatch = false;
+      }
+    });
+    return allMatch && first ? first : null;
+  }
+  const { $from } = selection;
+  for (let depth = $from.depth; depth >= 0; depth--) {
+    const node = $from.node(depth);
+    if (node.type.name === "tableCell" || node.type.name === "tableHeader") {
+      const raw = node.attrs["backgroundColor"];
+      return typeof raw === "string" && raw.trim() ? raw.trim() : null;
+    }
+  }
+  return null;
+}
+
+/** Updates `borderStyle` and/or `borderColor` on the `table` node at `tablePos`. */
+export function setTableStyleAt(
+  state: EditorState,
+  tablePos: number,
+  attrs: { borderStyle?: AteTableBorderStyle | null; borderColor?: string | null }
+): Transaction | null {
+  const table = tableAt(state.doc, tablePos);
+  if (!table) {
+    return null;
+  }
+  const tr = state.tr;
+  if ("borderStyle" in attrs) {
+    const style = attrs.borderStyle;
+    tr.setNodeAttribute(tablePos, "borderStyle", style && style !== "all" ? style : null);
+  }
+  if ("borderColor" in attrs) {
+    const color = attrs.borderColor?.trim() || null;
+    tr.setNodeAttribute(tablePos, "borderColor", color);
+    if (typeof table.attrs["style"] === "string") {
+      const nextStyle = stripInlineStyleProperty(
+        table.attrs["style"],
+        "--ate-table-border-color"
+      );
+      if (nextStyle !== table.attrs["style"]) {
+        tr.setNodeAttribute(tablePos, "style", nextStyle);
+      }
+    }
+  }
+  return tr;
 }
 
 /**

@@ -210,6 +210,15 @@ export interface AteTranslations {
     moveRow: string;
     moveColumn: string;
     filteredMove: string;
+    cellBackground?: string;
+    cellBackgroundDefault?: string;
+    tableBorders?: string;
+    borderStyleAll?: string;
+    borderStyleHorizontal?: string;
+    borderStyleOuter?: string;
+    borderStyleNone?: string;
+    borderColor?: string;
+    borderColorDefault?: string;
   };
 
   // Image Upload

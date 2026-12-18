@@ -207,6 +207,15 @@ export const GERMAN_TRANSLATIONS: AteTranslations = {
     moveColumn: "Spalte verschieben",
     filteredMove:
       "Bei aktivem Filter können Zeilen und Spalten nicht verschoben werden: Filter löschen.",
+    cellBackground: "Hintergrund",
+    cellBackgroundDefault: "Standardhintergrund",
+    tableBorders: "Rahmen",
+    borderStyleAll: "Alle Rahmen",
+    borderStyleHorizontal: "Horizontale Linien",
+    borderStyleOuter: "Außenrahmen",
+    borderStyleNone: "Ohne Rahmen",
+    borderColor: "Rahmenfarbe",
+    borderColorDefault: "Standard-Rahmenfarbe",
   },
 
   imageUpload: {

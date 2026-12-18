@@ -72,6 +72,8 @@ export const ATE_TABLE_BUBBLE_MENU_KEYS = [
   "deleteTable",
   "toggleHeaderRow",
   "toggleHeaderColumn",
+  "cellBackground",
+  "tableBorders",
   "separator",
 ] as const;
 
@@ -82,7 +84,7 @@ export type AteTableBubbleMenuConfig = Partial<Record<AteTableBubbleMenuKey, boo
 /**
  * Clés des options du menu de cellule
  */
-export const ATE_CELL_BUBBLE_MENU_KEYS = ["mergeCells", "splitCell"] as const;
+export const ATE_CELL_BUBBLE_MENU_KEYS = ["mergeCells", "splitCell", "cellBackground"] as const;
 
 export type AteCellBubbleMenuKey = (typeof ATE_CELL_BUBBLE_MENU_KEYS)[number];
 

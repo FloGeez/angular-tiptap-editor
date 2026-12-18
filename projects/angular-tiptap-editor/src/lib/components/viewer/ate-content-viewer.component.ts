@@ -226,15 +226,124 @@ import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
 
       :host ::ng-deep .ate-content-viewer th,
       :host ::ng-deep .ate-content-viewer td {
-        border: 1px solid var(--ate-border);
+        border: 1px solid var(--ate-table-border-color, var(--ate-border));
         padding: 0.55em 0.75em;
         text-align: left;
         vertical-align: top;
       }
 
       :host ::ng-deep .ate-content-viewer th {
-        background: var(--ate-surface-secondary);
+        background: var(--ate-table-header-background, var(--ate-surface-secondary));
         font-weight: 600;
+      }
+
+      :host ::ng-deep .ate-content-viewer table td[data-bg-color],
+      :host ::ng-deep .ate-content-viewer table th[data-bg-color] {
+        background: var(--ate-cell-bg);
+      }
+
+      :host ::ng-deep .ate-content-viewer table td[data-bg-color="gray"],
+      :host ::ng-deep .ate-content-viewer table th[data-bg-color="gray"] {
+        background: var(--ate-table-cell-bg-gray, rgba(100, 116, 139, 0.08));
+      }
+
+      :host ::ng-deep .ate-content-viewer table td[data-bg-color="accent"],
+      :host ::ng-deep .ate-content-viewer table th[data-bg-color="accent"] {
+        background: var(--ate-table-cell-bg-accent, color-mix(in srgb, var(--ate-primary) 7%, transparent));
+      }
+
+      :host ::ng-deep .ate-content-viewer table td[data-bg-color="blue"],
+      :host ::ng-deep .ate-content-viewer table th[data-bg-color="blue"] {
+        background: var(--ate-table-cell-bg-blue, rgba(59, 130, 246, 0.1));
+      }
+
+      :host ::ng-deep .ate-content-viewer table td[data-bg-color="green"],
+      :host ::ng-deep .ate-content-viewer table th[data-bg-color="green"] {
+        background: var(--ate-table-cell-bg-green, rgba(34, 197, 94, 0.1));
+      }
+
+      :host ::ng-deep .ate-content-viewer table td[data-bg-color="amber"],
+      :host ::ng-deep .ate-content-viewer table th[data-bg-color="amber"] {
+        background: var(--ate-table-cell-bg-amber, rgba(245, 158, 11, 0.12));
+      }
+
+      :host ::ng-deep .ate-content-viewer table td[data-bg-color="red"],
+      :host ::ng-deep .ate-content-viewer table th[data-bg-color="red"] {
+        background: var(--ate-table-cell-bg-red, rgba(239, 68, 68, 0.1));
+      }
+
+      :host ::ng-deep .ate-content-viewer table td[data-bg-color="purple"],
+      :host ::ng-deep .ate-content-viewer table th[data-bg-color="purple"] {
+        background: var(--ate-table-cell-bg-purple, rgba(168, 85, 247, 0.1));
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-color="muted"] {
+        --ate-table-border-color: var(--ate-table-border-muted);
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-color="strong"] {
+        --ate-table-border-color: var(--ate-table-border-strong);
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-color="primary"] {
+        --ate-table-border-color: var(--ate-table-border-primary);
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-color="blue"] {
+        --ate-table-border-color: var(--ate-table-border-blue);
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-color="green"] {
+        --ate-table-border-color: var(--ate-table-border-green);
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-color="amber"] {
+        --ate-table-border-color: var(--ate-table-border-amber);
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-color="red"] {
+        --ate-table-border-color: var(--ate-table-border-red);
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-color="purple"] {
+        --ate-table-border-color: var(--ate-table-border-purple);
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-style="horizontal"] td,
+      :host ::ng-deep .ate-content-viewer table[data-border-style="horizontal"] th {
+        border-left-color: transparent;
+        border-right-color: transparent;
+        border-top-color: transparent;
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-style="outer"] td,
+      :host ::ng-deep .ate-content-viewer table[data-border-style="outer"] th {
+        border-color: transparent;
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-style="outer"] tr:first-child td,
+      :host ::ng-deep .ate-content-viewer table[data-border-style="outer"] tr:first-child th {
+        border-top-color: var(--ate-table-border-color, var(--ate-border));
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-style="outer"] tr:last-child td,
+      :host ::ng-deep .ate-content-viewer table[data-border-style="outer"] tr:last-child th {
+        border-bottom-color: var(--ate-table-border-color, var(--ate-border));
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-style="outer"] td:first-child,
+      :host ::ng-deep .ate-content-viewer table[data-border-style="outer"] th:first-child {
+        border-left-color: var(--ate-table-border-color, var(--ate-border));
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-style="outer"] td:last-child,
+      :host ::ng-deep .ate-content-viewer table[data-border-style="outer"] th:last-child {
+        border-right-color: var(--ate-table-border-color, var(--ate-border));
+      }
+
+      :host ::ng-deep .ate-content-viewer table[data-border-style="none"] td,
+      :host ::ng-deep .ate-content-viewer table[data-border-style="none"] th {
+        border-color: transparent;
       }
 
       :host ::ng-deep .ate-content-viewer [data-ate-columns] {

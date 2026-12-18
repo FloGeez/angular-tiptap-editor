@@ -96,3 +96,11 @@ Everything works from the keyboard: `Shift+F10` in a cell focuses its row handle
 | `--ate-table-preview-insert-color`        | The line where a row or column will be inserted |
 | `--ate-table-drag-source-background`      | The row or column being dragged                 |
 | `--ate-table-drag-ghost-background`       | The ghost that follows the pointer              |
+
+## Cell backgrounds and table borders
+
+Tables support theme-aware cell background tints (`gray`, `accent`, `blue`, `green`, `amber`, `red`, `purple`, or any custom CSS color) and table border layouts (`all`, `horizontal`, `outer`, `none`) with custom border colors (`muted`, `strong`, `primary`, `blue`, `green`, `amber`, `red`, `purple`, or any custom CSS color).
+
+- **From the UI**: use the Background swatches in row/column handle menus, cell range bars, or the table bubble menu, and the Borders controls in the table handle menu or table bubble menu.
+- **From code**: call `editor.commands.setCellBackgroundColor("accent")`, `editor.commands.setTableBorderStyle("horizontal")`, and `editor.commands.setTableBorderColor("primary")`.
+- **Rendering & Markdown**: styling renders identically in `<ate-content-viewer>` and automatically switches between light and dark theme tokens (`--ate-table-cell-bg-*` and `--ate-table-border-*`). Styled tables serialize as HTML during Markdown export so their appearance round-trips cleanly.

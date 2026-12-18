@@ -25,11 +25,11 @@ const COMPARE_LIVING_HTML = `
 <p>How /ATE compares with the rich-text editors most used in Angular apps: ngx-tiptap, CKEditor 5 and TinyMCE. The table is an /ATE table: filter it by group from the column menu, or reorder rows by their handle to put your criteria first.</p>
 
 <h2>Feature by feature</h2>
-<table>
+<table data-border-style="horizontal">
   <tr>
     <th>Group</th>
     <th>Capability</th>
-    <th>/ATE</th>
+    <th data-bg-color="accent">/ATE</th>
     <th>ngx-tiptap</th>
     <th>CKEditor 5</th>
     <th>TinyMCE</th>
@@ -37,7 +37,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Angular DX</td>
     <td>Angular architecture</td>
-    <td>Signals, OnPush, Zoneless</td>
+    <td data-bg-color="accent">Signals, OnPush, Zoneless</td>
     <td>Thin directive wrapper</td>
     <td>Official wrapper</td>
     <td>Official wrapper</td>
@@ -45,7 +45,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Angular DX</td>
     <td>Angular components as nodes</td>
-    <td>Angular NodeView (DI + Signals)</td>
+    <td data-bg-color="accent">Angular NodeView (DI + Signals)</td>
     <td>Custom NodeView</td>
     <td>Custom plugin</td>
     <td>HTML widgets only</td>
@@ -53,7 +53,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Angular DX</td>
     <td>Ready-to-use UI &amp; Notion mode</td>
-    <td>Toolbar, bubbles, seamless</td>
+    <td data-bg-color="accent">Toolbar, bubbles, seamless</td>
     <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
     <td>Classic / balloon / inline</td>
     <td>Classic / inline</td>
@@ -61,7 +61,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Angular DX</td>
     <td>Reactive Forms (CVA)</td>
-    <td>Built-in (CVA)</td>
+    <td data-bg-color="accent">Built-in (CVA)</td>
     <td>Built-in (CVA)</td>
     <td>Built-in (CVA)</td>
     <td>Built-in (CVA)</td>
@@ -69,7 +69,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Authoring</td>
     <td>Word &amp; Excel paste</td>
-    <td><span data-component="inlinePill" data-label="Keep / Merge / Clean" data-tone="green"></span></td>
+    <td data-bg-color="accent"><span data-component="inlinePill" data-label="Keep / Merge / Clean" data-tone="green"></span></td>
     <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
     <td><span data-component="inlinePill" data-label="Paid paste" data-tone="amber"></span></td>
     <td><span data-component="inlinePill" data-label="Paid PowerPaste" data-tone="amber"></span></td>
@@ -77,7 +77,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Authoring</td>
     <td>Pro tables (drag, sort, filter)</td>
-    <td><span data-component="inlinePill" data-label="Built-in · MIT" data-tone="green"></span></td>
+    <td data-bg-color="accent"><span data-component="inlinePill" data-label="Built-in · MIT" data-tone="green"></span></td>
     <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
     <td><span data-component="inlinePill" data-label="Paid add-on" data-tone="amber"></span></td>
     <td><span data-component="inlinePill" data-label="Paid add-on" data-tone="amber"></span></td>
@@ -85,7 +85,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Authoring</td>
     <td>Block handles &amp; slash menu</td>
-    <td>Notion handles + / commands</td>
+    <td data-bg-color="accent">Notion handles + / commands</td>
     <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
     <td><span data-component="inlinePill" data-label="Paid slash" data-tone="amber"></span></td>
     <td><span data-component="inlinePill" data-label="Paid slash" data-tone="amber"></span></td>
@@ -93,7 +93,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Authoring</td>
     <td>Floating Table of Contents</td>
-    <td>Scroll-spy floating TOC</td>
+    <td data-bg-color="accent">Scroll-spy floating TOC</td>
     <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
     <td><span data-component="inlinePill" data-label="Paid outline" data-tone="amber"></span></td>
     <td><span data-component="inlinePill" data-label="Paid TOC" data-tone="amber"></span></td>
@@ -101,7 +101,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Media &amp; SSR</td>
     <td>Multi-image batch resize</td>
-    <td>Multi-select + batch resize</td>
+    <td data-bg-color="accent">Multi-select + batch resize</td>
     <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
     <td>Single image resize</td>
     <td>Single image resize</td>
@@ -109,7 +109,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Media &amp; SSR</td>
     <td>Lossless Markdown</td>
-    <td>@tiptap/markdown + HTML fallback</td>
+    <td data-bg-color="accent">@tiptap/markdown + HTML fallback</td>
     <td>Manual setup</td>
     <td>GFM plugin</td>
     <td>Limited / plugin</td>
@@ -117,7 +117,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Media &amp; SSR</td>
     <td>SSR-safe HTML viewer</td>
-    <td>Zero-JS &lt;ate-content-viewer&gt;</td>
+    <td data-bg-color="accent">Zero-JS &lt;ate-content-viewer&gt;</td>
     <td>Manual rendering</td>
     <td>Content stylesheet</td>
     <td>Content stylesheet</td>
@@ -125,7 +125,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Media &amp; SSR</td>
     <td>Dark mode &amp; i18n</td>
-    <td>CSS tokens + 6 locales built-in</td>
+    <td data-bg-color="accent">CSS tokens + 6 locales built-in</td>
     <td><span data-component="inlinePill" data-label="Build yourself" data-tone="slate"></span></td>
     <td>Built-in</td>
     <td>Built-in</td>
@@ -133,7 +133,7 @@ const COMPARE_LIVING_HTML = `
   <tr>
     <td>Licensing</td>
     <td>Commercial-free license</td>
-    <td><span data-component="inlinePill" data-label="100% MIT" data-tone="green"></span></td>
+    <td data-bg-color="accent"><span data-component="inlinePill" data-label="100% MIT" data-tone="green"></span></td>
     <td><span data-component="inlinePill" data-label="MIT" data-tone="green"></span></td>
     <td>GPLv2+ or commercial</td>
     <td>GPLv2+ or commercial</td>
@@ -167,11 +167,11 @@ const COMPARE_SSR_HTML = `
 <h1>Compare editors</h1>
 <p>How /ATE compares with ngx-tiptap, CKEditor 5 and TinyMCE.</p>
 <h2>Feature by feature</h2>
-<table>
+<table data-border-style="horizontal">
   <tr>
     <th>Group</th>
     <th>Capability</th>
-    <th>/ATE</th>
+    <th data-bg-color="accent">/ATE</th>
     <th>ngx-tiptap</th>
     <th>CKEditor 5</th>
     <th>TinyMCE</th>
@@ -179,7 +179,7 @@ const COMPARE_SSR_HTML = `
   <tr>
     <td>Angular DX</td>
     <td>Angular architecture</td>
-    <td>Signals, OnPush, Zoneless</td>
+    <td data-bg-color="accent">Signals, OnPush, Zoneless</td>
     <td>Thin directive wrapper</td>
     <td>Official wrapper</td>
     <td>Official wrapper</td>
@@ -187,7 +187,7 @@ const COMPARE_SSR_HTML = `
   <tr>
     <td>Authoring</td>
     <td>Word &amp; Excel paste</td>
-    <td>Keep / Merge / Clean prompt (MIT)</td>
+    <td data-bg-color="accent">Keep / Merge / Clean prompt (MIT)</td>
     <td>Build yourself</td>
     <td>Paid enhanced paste</td>
     <td>Paid PowerPaste</td>
@@ -195,7 +195,7 @@ const COMPARE_SSR_HTML = `
   <tr>
     <td>Authoring</td>
     <td>Pro tables (drag, sort, filter)</td>
-    <td>Built-in (MIT)</td>
+    <td data-bg-color="accent">Built-in (MIT)</td>
     <td>Build yourself</td>
     <td>Paid add-on</td>
     <td>Paid add-on</td>
@@ -203,7 +203,7 @@ const COMPARE_SSR_HTML = `
   <tr>
     <td>Licensing</td>
     <td>Commercial-free license</td>
-    <td>100% MIT</td>
+    <td data-bg-color="accent">100% MIT</td>
     <td>MIT</td>
     <td>GPLv2+ or commercial</td>
     <td>GPLv2+ or commercial</td>

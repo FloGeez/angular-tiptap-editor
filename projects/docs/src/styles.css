@@ -961,11 +961,9 @@ app-doc-source-swap .swap.split .home-shell :is(.ProseMirror, .ate-content-viewe
 
 .compare-shell .ProseMirror table th:nth-child(3) {
   box-shadow: inset 0 2px 0 var(--doc-primary);
-  background: color-mix(in srgb, var(--doc-primary) 7%, var(--doc-surface-subtle));
 }
 
 .compare-shell .ProseMirror table td:nth-child(3) {
-  background: color-mix(in srgb, var(--doc-primary) 4%, transparent);
   font-weight: 500;
 }
 

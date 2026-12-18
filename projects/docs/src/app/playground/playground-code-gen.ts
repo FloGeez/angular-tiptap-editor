@@ -367,6 +367,8 @@ export const TABLE_BUBBLE_MENU_ITEM_LIST: PlaygroundItemMeta<AteTableBubbleMenuK
   { key: "deleteColumn", label: "Delete column", icon: "deleteColumn" },
   { key: "toggleHeaderRow", label: "Header row", icon: "toggleHeaderRow" },
   { key: "toggleHeaderColumn", label: "Header column", icon: "toggleHeaderColumn" },
+  { key: "cellBackground", label: "Cell background", icon: "highlight" },
+  { key: "tableBorders", label: "Table borders", icon: "table" },
   { key: "deleteTable", label: "Delete table", icon: "deleteTable" },
   { key: "separator", label: "Separators", icon: "separator" },
 ];
@@ -374,6 +376,7 @@ export const TABLE_BUBBLE_MENU_ITEM_LIST: PlaygroundItemMeta<AteTableBubbleMenuK
 export const CELL_BUBBLE_MENU_ITEM_LIST: PlaygroundItemMeta<AteCellBubbleMenuKey>[] = [
   { key: "mergeCells", label: "Merge cells", icon: "mergeCells" },
   { key: "splitCell", label: "Split cell", icon: "splitCell" },
+  { key: "cellBackground", label: "Cell background", icon: "highlight" },
 ];
 
 export const SLASH_COMMAND_ITEM_LIST: PlaygroundItemMeta<AteSlashCommandKey>[] = [
